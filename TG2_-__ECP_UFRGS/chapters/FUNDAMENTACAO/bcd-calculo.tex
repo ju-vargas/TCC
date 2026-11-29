@@ -2,14 +2,56 @@
 % ---------------------------------------------------------------------
 \subsection{Algorithm Steps}\label{subsubsec:bcd-etapas}
 % ---------------------------------------------------------------------
-The BCD-MMSE has three phases: preprocessing, iterations, and filtering. The preprocessing calculates the initial equalizer $\mathbf W^0$ with the covariance of the block-diagonal noise, that is, each DU uses only its $\mathbf R_{cc}$ \cite{zhao2021-globecom,zhao2025jsac}:
+The BCD-MMSE has three phases: preprocessing, iterations, and filtering. The preprocessing calculates the initial equalizer $\mathbf W^0$\textcolor{GREEN}{, called BDAC-MMSE,} with \textcolor{GREEN}{a block-diagonal approximation of the noise covariance}, that is, each DU uses only its $\hat{\mathbf R}_{cc}$ \cite{zhao2021-globecom,zhao2025jsac}. \textcolor{red}{Each DU calculates a $K \times K$ matrix $\mathbf X_c$ from its channel $\mathbf H_c$ and the inverse of $\hat{\mathbf R}_{cc}$.} The DUs sum these matrices along the chain. \textcolor{red}{The last DU inverts the sum and sends the result $\mathbf P$ to all DUs (Figure~\ref{fig:bcd-etapas}(a)). From $\mathbf P$, each DU calculates its block $\mathbf W_c^0$.} This equalizer loses performance under colored noise, but serves as a starting point for BCD-MMSE. \textcolor{red}{With the blocks $\mathbf W_c^0$, the DUs also compute the initial values of the interaction variables, $\mathbf A_0^0$ and $\mathbf b_{0,i}^0$~\eqref{eq:bcd_interacao}, which DU 1 uses in the first iteration.}
+% FONTE: zhao2021-globecom L90-94 (aproximação bloco-diagonal, Eq. 6 = W^0); zhao2025jsac paper.md:136-140
+%   (Eq. 7, BDAC-MMSE: soma de H_c^H R_cc^-1 H_c, inversão e broadcast).
+% FONTE: zhao2025jsac Algoritmo 3, paper.md:407-433 (inicialização de A e b); nota 6, :450.
 
-% FONTE: zhao2021-globecom L90-94 (aproximação bloco-diagonal, Eq. 6 = W^0).
-\begin{equation}\label{eq:bdac}
-\mathbf W^0 = \left(\sum_{c=1}^{C}\mathbf H_c^H\mathbf R_{cc}^{-1}\mathbf H_c + \frac{1}{E_s}\mathbf I\right)^{-1}\left[\mathbf H_1^H\mathbf R_{11}^{-1}, \ldots, \mathbf H_C^H\mathbf R_{CC}^{-1}\right].
+\textcolor{red}{In each iteration $\mathrm{iter}$, DU $c$ updates its block by~\cite{zhao2025jsac}:}
+% FONTE: zhao2025jsac Eq. 30, paper.md:504; :447 (exceto o recebido do DU anterior, tudo é local).
+\begin{multline}
+  \mathbf{W}_c^{\mathrm{iter}} = \Bigg(
+    E_s \Big(\mathbf{I}_K - \underbrace{\mathbf{A}_{c-1}^{\mathrm{iter}}}_{\textcolor{red}{\text{interaction variable}}}
+    + \underbrace{\mathbf{W}_c^{\mathrm{iter}-1}}_{\textcolor{red}{\text{previous block}}}\mathbf{H}_c\Big)\mathbf{H}_c^H \\
+    - \frac{1}{N}\sum_{i=1}^{N}
+      \Big(\underbrace{\mathbf{b}_{c-1,i}^{\mathrm{iter}}}_{\textcolor{red}{\text{interaction variable}}} - \mathbf{W}_c^{\mathrm{iter}-1}\mathbf{n}_c^i\Big)
+      \left(\mathbf{n}_c^i\right)^H
+  \Bigg)\underbrace{\mathbf G_c^{-1}}_{\textcolor{red}{\text{local matrix}}},
+  \label{eq:bcd_update}
+\end{multline}
+\textcolor{red}{where $\mathbf W_c^{\mathrm{iter}-1}$ is the block of DU $c$ in the previous iteration ($\mathbf W_c^0$ in the first one), $\mathbf n_c^i$ are the noise samples of cluster $c$ (Section~\ref{subsec:rcc-local}), $\mathbf A_{c-1}^{\mathrm{iter}}$ and $\mathbf b_{c-1,i}^{\mathrm{iter}}$ are the interaction variables received from the previous DU \eqref{eq:bcd_interacao}--\eqref{eq:b_update}, and $\mathbf G_c$ is the local matrix~\eqref{eq:Gc}. Section~\ref{subsec:bcd} explains where~\eqref{eq:bcd_update} comes from.}
+
+\textcolor{red}{The interaction variables are the sums, over all DUs, of the channels and of the noise samples equalized by each block. Without the indices of DU and iteration, they are \cite{zhao2025jsac}:}
+\begin{equation}\label{eq:bcd_interacao}
+\color{red}
+\mathbf A = \sum_{c=1}^{C}\mathbf W_c\mathbf H_c, \qquad
+\mathbf b_i = \sum_{c=1}^{C}\mathbf W_c\mathbf n_c^i, \quad i = 1,\ldots,N.
 \end{equation}
+\textcolor{red}{With them, the equalizer output for the vector $\mathbf s$ of symbols transmitted by the $K$ users \eqref{eq:systemmodel} and the $i$-th noise sample is $\mathbf W\mathbf H\mathbf s + \mathbf W\mathbf n^i = \mathbf A\mathbf s + \mathbf b_i$. $\mathbf A$ shows how the transmitted symbols reach the output, and $\mathbf b_i$ is the noise that remains. The error $\mathbf A\mathbf s + \mathbf b_i - \mathbf s$ is zero when $\mathbf A = \mathbf I_K$ and $\mathbf b_i = \mathbf 0$. The DUs exchange these sums instead of their channels and noise samples.}
+% FONTE: zhao2025jsac Eqs. 24-25, paper.md:379-388 (erro W H s + W n^i - s, W em blocos W_c); :447 (somas das matrizes de
+%   canal e amostras comprimidas) e :398 (só essas somas vêm de fora).
+\textcolor{red}{Each DU contributes one term to each sum. After updating its block, DU $c$ replaces its old term with the new one in the} interaction variables
+\begin{align}
+  \mathbf{A}_c^{\mathrm{iter}} &= \mathbf{A}_{c-1}^{\mathrm{iter}}
+    - \mathbf{W}_c^{\mathrm{iter}-1}\mathbf{H}_c
+    + \mathbf{W}_c^{\mathrm{iter}}\mathbf{H}_c, \label{eq:A_update} \\
+  \mathbf{b}_{c,i}^{\mathrm{iter}} &= \mathbf{b}_{c-1,i}^{\mathrm{iter}}
+    - \mathbf{W}_c^{\mathrm{iter}-1}\mathbf{n}_c^i
+    + \mathbf{W}_c^{\mathrm{iter}}\mathbf{n}_c^i, \quad i = 1,\ldots,N,
+  \label{eq:b_update}
+\end{align}
+and forwards them to DU $c+1$.
+\textcolor{GREEN}{The size of the interaction variables} does not depend on the number of antennas $M$: $\mathbf A_c$ is $K \times K$, and the $N$ vectors $\mathbf b_{c,i}$ have size $K$~\cite{zhao2025jsac}.
+% FONTE: zhao2025jsac Eqs. 28-29, paper.md:441-444; :571 (tamanho independe de M).
 
-Each DU calculates the matrix $K \times K$ $\mathbf H_c^H\hat{\mathbf R}_{cc}^{-1}\mathbf H_c$. The DUs sum these matrices along the chain. The last DU reverses the sum and sends the result to all DUs (Figure~\ref{fig:bcd-etapas}(a)). Each DU uses this result to calculate its block $\mathbf W_c^0$. This equalizer loses performance under colored noise, but serves as a starting point for BCD-MMSE. Finally, $\mathbf A_0^0$ is the sum of $\mathbf W_c^0\mathbf H_c$ of all DUs, and $\mathbf b_{0,i}^0$ is the sum of $\mathbf W_c^0\mathbf n_c^i$ \cite{zhao2025jsac}.
+\textcolor{red}{The local matrix $\mathbf G_c$, of size $M_c \times M_c$, is}
+\begin{equation}\label{eq:Gc}
+\mathbf G_c=
+E_s\mathbf H_c\mathbf H_c^H+
+\hat{\mathbf R}_{cc}.
+\end{equation}
+$\mathbf G_c$ contains only $\mathbf H_c$ and $\hat{\mathbf R}_{cc}$ \eqref{eq:Rcc_est}, which are local (Figure~\ref{fig:rn-blocos}). \textcolor{GREEN}{Between iterations, only the blocks $\mathbf W_j$ change, and $\mathbf G_c$ does not contain them. Thus,} $\mathbf G_c$ does not depend on the iteration $\mathrm{iter}$~\cite{zhao2025jsac}. \textcolor{GREEN}{The DU inverts it} once per coherence block and uses the inverse in all iterations.
+% FONTE: Eq. 30, paper.md:504 (G_c sem índice de iteração); zhao2021-globecom L152 (Eq. 8, mesma inversa).
 
 Each iteration updates the DUs in order, from $c = 1$ to $C$, by \eqref{eq:bcd_update}, \eqref{eq:A_update} and \eqref{eq:b_update}. DU 1 receives $\mathbf A_C$ and $\mathbf b_{C,i}$ from DU $C$ (Figure~\ref{fig:bcd-etapas}(b)). The algorithm can stop when the mean squared error \eqref{eq:lmmse_opt} hardly changes between two iterations. Bandwidth and computation also limit the number of iterations $T$. Two to three iterations are enough for the SER to get close to that of the centralized LMMSE, and one iteration already gives good performance \cite{zhao2025jsac}.
 
@@ -25,7 +67,7 @@ Each iteration updates the DUs in order, from $c = 1$ to $C$, by \eqref{eq:bcd_u
 % FONTE: figura de Images/FLUXO/src/bcd_etapas.tex. (a) zhao2025jsac paper.md:136-140 (Eq. 7);
 %   modelo B, software/Restrições - Parâmetros.csv, linhas 56-65. (b) Algoritmo 3, paper.md:407-433 e :450.
 
-The filter phase calculates $\tilde{\mathbf s}$ by \eqref{eq:bcd_filtro}.
+The \textcolor{GREEN}{filtering} phase calculates $\tilde{\mathbf s}$ by \eqref{eq:bcd_filtro}.
 
 % FONTE: zhao2025jsac paper.md: Eq. 7, :132-140; Algoritmo 3, :407-433; nota 6, :450; iterações, :449, :461 e :585.
 %   Inversão K x K na última DU: software/Restrições - Parâmetros.csv, linhas 56-65 (modelo B).
@@ -36,57 +78,15 @@ The filter phase calculates $\tilde{\mathbf s}$ by \eqref{eq:bcd_filtro}.
 % ---------------------------------------------------------------------
 \subsection{Block Update}\label{subsec:bcd}
 % ---------------------------------------------------------------------
-DU $c$ updates its block in iteration $\mathrm{iter}$ as~\cite{zhao2021-globecom,zhao2025jsac}:
-% FONTE: zhao2021-globecom L152 (Eq. 8, mesma inversa (E_s H_c H_c^H + R_cc)^-1).
-\begin{multline}
-  \mathbf{W}_c^{\mathrm{iter}} = \left(
-    E_s \left(\mathbf{I}_K - \mathbf{A}_{c-1}^{\mathrm{iter}}
-    + \mathbf{W}_c^{\mathrm{iter}-1}\mathbf{H}_c\right)\mathbf{H}_c^H
-    - \frac{1}{N}\sum_{i=1}^{N}
-      \left(\mathbf{b}_{c-1,i}^{\mathrm{iter}} - \mathbf{W}_c^{\mathrm{iter}-1}\mathbf{n}_c^i\right)
-      \left(\mathbf{n}_c^i\right)^H
-  \right) \\
-  \times
-  \underbrace{
-    \left(E_s \mathbf{H}_c \mathbf{H}_c^H
-    + \hat{\mathbf{R}}_{cc}\right)^{-1}
-  }_{\text{local } M_c \times M_c \text{ inversion}},
-  \label{eq:bcd_update}
-\end{multline}
-where $\mathbf{A}_{c-1}^{\mathrm{iter}} \in \mathbb{C}^{K \times K}$ and
-$\{\mathbf{b}_{c-1,i}^{\mathrm{iter}} \in \mathbb{C}^{K \times 1}\}_{i=1}^{N}$
-are interaction variables received from the previous DU, and
-$\hat{\mathbf{R}}_{cc}$ is given by~\eqref{eq:Rcc_est}. After updating $\mathbf{W}_c^{\mathrm{iter}}$,
-DU $c$ computes the updated interaction variables
-\begin{align}
-  \mathbf{A}_c^{\mathrm{iter}} &= \mathbf{A}_{c-1}^{\mathrm{iter}}
-    - \mathbf{W}_c^{\mathrm{iter}-1}\mathbf{H}_c
-    + \mathbf{W}_c^{\mathrm{iter}}\mathbf{H}_c, \label{eq:A_update} \\
-  \mathbf{b}_{c,i}^{\mathrm{iter}} &= \mathbf{b}_{c-1,i}^{\mathrm{iter}}
-    - \mathbf{W}_c^{\mathrm{iter}-1}\mathbf{n}_c^i
-    + \mathbf{W}_c^{\mathrm{iter}}\mathbf{n}_c^i, \quad i = 1,\ldots,N,
-  \label{eq:b_update}
-\end{align}
-and forwards them to DU $c+1$~\cite{zhao2025jsac}.
-
-By~\eqref{eq:b_update}, $\mathbf b_{c,i}$ is the sum of $\mathbf W_j\mathbf n_j^i$ over all DUs $j$, where $\mathbf n_j^i$ is the $i$-th noise sample of cluster $j$. \textcolor{blue}{Each term $\mathbf W_j\mathbf n_j^i(\mathbf n_c^i)^H$ in the average of~\eqref{eq:bcd_update} results in $\mathbf W_j\hat{\mathbf R}_{jc}$.} Thus, DU $c$ uses the off-diagonal blocks without estimating them (Figure~\ref{fig:rn-blocos}) \cite{zhao2025jsac}.
-% FONTE: zhao2025jsac paper.md:447; Algoritmo 3 (b_0^0) e Eq. eq:b_update.
-% FONTE (conta): (1/N) sum_i W_j n_j^i (n_c^i)^H = W_j R_jc.
-
-$\mathbf G_c$ is the matrix inverted in~\eqref{eq:bcd_update}:
-\begin{equation}\label{eq:Gc}
-\mathbf G_c=
-E_s\mathbf H_c\mathbf H_c^H+
-\hat{\mathbf R}_{cc}.
-\end{equation}
-$\mathbf G_c$ does not depend on the iteration $\mathrm{iter}$ \cite{zhao2025jsac}. Thus, the DU inverts $\mathbf G_c$ once per coherence block and uses the inverse in all iterations.
-% FONTE: Eq. 30, paper.md:504 (G_c sem índice de iteração).
+DU $c$ minimizes the mean squared error \eqref{eq:lmmse_opt} with respect to its block $\mathbf W_c$, while the blocks of the other DUs remain fixed~\cite{zhao2021-globecom,zhao2025jsac}. \textcolor{red}{The solution depends on the off-diagonal blocks $\hat{\mathbf R}_{jc}$ of the noise covariance (Figure~\ref{fig:rn-blocos}).} DU $c$ cannot compute $\hat{\mathbf R}_{jc}$, because it does not have the samples $\mathbf n_j^i$ of the other clusters (Section~\ref{subsec:rcc-local}). \textcolor{red}{However, these blocks appear only multiplied by the blocks $\mathbf W_j$ of the other DUs, and this product needs only the noise samples equalized by those DUs. DU $c$ receives these samples in $\mathbf b_{c-1,i}$, and the equalized channels in $\mathbf A_{c-1}$. Both variables also include the term of DU $c$ from the previous iteration~\eqref{eq:bcd_interacao}. Subtracting this term gives~\eqref{eq:bcd_update}~\cite{zhao2025jsac}.}
+% FONTE: zhao2025jsac Eq. 26, paper.md:454, com (1/N) sum_i W_j n_j^i (n_c^i)^H = W_j R_jc; :447 (só sum W_j H_j e
+%   sum W_j n_j^i vêm de fora); Eq. 30, paper.md:504. zhao2021-globecom L152 (Eq. 8).
 
 % ---------------------------------------------------------------------
 \subsection{Complexity}\label{subsubsec:bcd-complexidade}
 % ---------------------------------------------------------------------
 
-Preprocessing costs $\mathcal{O}(M_c^3 + N M_c^2)$ in each DU. Each iteration costs $\mathcal{O}(NMK + M M_c K)$ summed over all DUs \cite{zhao2025jsac}. The matrices of the algorithm have complex entries. \textcolor{blue}{Table~\ref{tab:bcd-complexidade} gives the number of products between two complex numbers, called complex multiplications, for each part.} Several parts depend on $N$, which changes with the test condition (Table~\ref{tab:n-maximo}).
+Preprocessing costs $\mathcal{O}(M_c^3 + N M_c^2)$ in each DU. Each iteration costs $\mathcal{O}(NMK + M M_c K)$ summed over all DUs \cite{zhao2025jsac}. The matrices of the algorithm have complex entries. Table~\ref{tab:bcd-complexidade} gives the number of products between two complex numbers, called complex multiplications, for each part. Several parts depend on $N$, which changes with the test condition (Table~\ref{tab:n-maximo}).
 
 \begin{table}[htbp]
 \caption{Complex multiplications per PRB and per $T_c$ in each DU.}

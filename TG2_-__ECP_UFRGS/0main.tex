@@ -58,9 +58,17 @@
 \raggedbottom
 \usepackage{booktabs}         % tabelas com \toprule, \midrule e \bottomrule
 \usepackage{multirow}         % células mescladas nas tabelas
+\usepackage{listings}         % código C das figuras de arquitetura (Metodologia)
+\definecolor{PRAGMA}{HTML}{1F5FA8} % azul das diretivas HLS (não usar vermelho/verde: marcas de revisão)
+\lstdefinestyle{hls}{language=C, basicstyle=\ttfamily\footnotesize, keywordstyle=\bfseries,
+  commentstyle=\color{gray}, columns=fixed, keepspaces=true, showstringspaces=false,
+  aboveskip=0pt, belowskip=0pt, moredelim=[is][\color{PRAGMA}]{`}{`}} % `...`: pragma em azul
 \usepackage[normalem]{ulem}     % texto riscado (\sout) nas revisões do capítulo
 \definecolor{RED}{rgb}{1,0,0} % a classe põe títulos de capítulo em maiúsculas: \textcolor{red} vira \textcolor{RED}
 \definecolor{GREEN}{rgb}{0,0.55,0} % revisão de estilo (skill academic-writing-review)
+\definecolor{ORIENT}{rgb}{0.85,0,0.85} % trechos comentados pelo orientador; numero = thread em comentarios.json
+\DeclareRobustCommand{\orientmark}[1]{\textcolor{ORIENT}{\textsuperscript{[#1]}}}
+\DeclareRobustCommand{\orient}[2]{\textcolor{ORIENT}{#2}\orientmark{#1}}
 % Larguras do sumario fixas. O tocstyle (tocindentauto) recalcula essas larguras
 % a cada passada e so estabiliza na 5a; fixando, o Overleaf converge em 3.
 % Se aparecer figura/tabela/secao com numeracao mais larga (ex.: Figure 4.10) e o
@@ -161,10 +169,12 @@
 % palavras-chave
 % iniciar todas com letras minúsculas, exceto no caso de abreviaturas
 % 
-\keyword{formatação eletrônica de documentos}
-\keyword{\LaTeX}
-\keyword{ABNT}
-\keyword{UFRGS}
+\keyword{Massive MIMO}
+\keyword{Decentralized baseband processing}
+\keyword{Colored noise}
+\keyword{Matrix inversion}
+\keyword{FPGA}
+\keyword{Fixed point}
 
 %\settowidth{\seclen}{1.10~}
 
@@ -181,39 +191,51 @@
 % \renewcommand{\coordname}{Coordenadora do Curso}
 \maketitle
 
-% dedicatoria
-% \clearpage
-% \begin{flushright}
-%     \mbox{}\vfill
-%     {\sffamily\itshape
-%       ``If I have seen farther than others,\\
-%       it is because I stood on the shoulders of giants.''\\}
-%     --- \textsc{Sir~Isaac Newton}
-% \end{flushright}
+% epígrafe (página com a citação)
+\clearpage
+\begin{flushright}
+    \mbox{}\vfill
+    {\sffamily\itshape
+     ``Quantas aspirações altas e nobres e lúcidas —
+
+Sim, verdadeiramente altas e nobres e lúcidas —,
+
+E quem sabe se realizáveis,
+
+Nunca verão a luz do sol real nem acharão ouvidos de gente?
+
+O mundo é para quem nasce para o conquistar
+
+E não para quem sonha que pode conquistá-lo, ainda que tenha razão.
+
+Tenho sonhado mais que o que Napoleão fez.
+
+Tenho apertado ao peito hipotético mais humanidades do que Cristo,
+
+Tenho feito filosofias em segredo que nenhum Kant escreveu.
+
+Mas sou, e talvez serei sempre, o da mansarda,
+
+Ainda que não more nela''}\\
+    --- \textsc{Fernando Pessoa}
+\end{flushright}
 
 % agradecimentos
-%\chapter*{Agradecimentos}
-%Agradeço ao \LaTeX\ por não ter vírus de macro\ldots
+\chapter*{Agradecimentos}
+Agradeço aos meus pais, Antônio e Genicelda, que jamais deixam de acreditar no que eu posso fazer. Aos amigos, que jamais me deixaram desacreditar. Em especial, aos que caminharam comigo desde o início da faculdade: Arthur, Júlia e João; e às que caminham comigo desde sempre: Amanda, Fernanda, Larissa e Lizandra. Por fim, ao meu companheiro Brunno, a quem escolhi para caminhar ao meu lado pela vida.
 
-
+Dedico este trabalho aos meus professores, daquelas que me ensinaram a contar àqueles que me ensinaram a escrever este trabalho.
 
 % resumo na língua do documento
 \begin{abstract}
-    Este documento é um exemplo de como formatar documentos para o
-    Instituto de Informática da UFRGS usando as classes \LaTeX\
-    disponibilizadas pelo UTUG\@. Ao mesmo tempo, pode servir de consulta
-    para comandos mais genéricos. \emph{O texto do resumo não deve
-      conter mais do que 500 palavras.}
+In massive MIMO base stations with decentralized baseband processing, the antenna array is split into clusters, each processed by its own distributed unit (DU). The BCD-MMSE algorithm performs LMMSE equalization in this architecture under colored noise, which comes from the interference of users in neighboring cells. In this algorithm, each DU inverts the matrix $\mathbf G_c$ once per physical resource block in every coherence block. This work implements a fixed-point inversion based on the Cholesky decomposition on the XCU50 FPGA. The fixed-point formats were chosen with a Python simulator, using as criterion the SNR increase over the floating-point inversion, with a looser limit of 3~dB and a strict limit of 0.1~dB. The evaluation covers three base station setups, with 128 or 256 antennas divided into 8 or 16 clusters, and six test conditions, with carrier frequencies of 3.5 or 28~GHz and user speeds from 1.5 to 123~km/h, which set the coherence time. For each test condition, an architecture was designed with high-level synthesis to meet the throughput required by the coherence time. The chosen formats have between 18 and 30 bits. Clusters of 32 antennas need larger formats than clusters of 16, because they operate at a lower SNR, where the elements of $\mathbf G_c$ are larger. Every architecture that fits in the FPGA meets the throughput of its test condition. With clusters of 16 antennas, the formats of both limits fit in the XCU50 in all test conditions, except for the strict limit with 256 antennas and users at 123~km/h, in which the required 30-bit format does not fit in the FPGA. Power and energy depend more on the test condition, which defines the architecture, than on the format. Counting the collection of the noise samples and the inversion, only the two conditions with the shortest coherence time stay below the 1~ms latency expected by the ITU-R. These two conditions use systolic arrays, and their energy per inversion, from 1.8 to 3.9~$\mu$J, is close to that of the other parallel architectures and 6 to 9 times lower than that of the least parallel one, for the same format.
 \end{abstract}
 
 % resumo na outra língua
 % como parametros devem ser passados o titulo e as palavras-chave
 % na outra língua, separadas por vírgulas
-\begin{englishabstract}{Using \LaTeX\ to Prepare Documents at II/UFRGS}{Electronic document preparation. \LaTeX. ABNT. UFRGS}
-    This document is an example on how to prepare documents at II/UFRGS
-    using the \LaTeX\ classes provided by the UTUG\@. At the same time, it
-    may serve as a guide for general-purpose commands. \emph{The text in
-      the abstract should not contain more than 500~words.}
+\begin{englishabstract}{Acelerador em Hardware para Inversão de Matrizes na Equalização LMMSE de MIMO Massivo Descentralizado sob Ruído Colorido}{MIMO massivo. Processamento de banda base descentralizado. Ruído colorido. Inversão de matrizes. FPGA. Ponto fixo}
+Em estações base de MIMO massivo com processamento de banda base descentralizado, o arranjo de antenas é dividido em clusters, cada um processado pela sua própria unidade distribuída (DU). O algoritmo BCD-MMSE faz a equalização LMMSE nessa arquitetura sob ruído colorido, que vem da interferência de usuários de células vizinhas. Nesse algoritmo, cada DU inverte a matriz $\mathbf G_c$ uma vez por bloco de recursos físicos em cada bloco de coerência. Este trabalho implementa na FPGA XCU50 uma inversão em ponto fixo baseada na decomposição de Cholesky. Os formatos de ponto fixo foram escolhidos com um simulador em Python, usando como critério o aumento de SNR em relação à inversão em ponto flutuante, com um limite folgado de 3~dB e um limite estrito de 0,1~dB. A avaliação abrange três configurações de estação base, com 128 ou 256 antenas divididas em 8 ou 16 clusters, e seis condições de teste, com frequências de portadora de 3,5 ou 28~GHz e velocidades dos usuários de 1,5 a 123~km/h, que definem o tempo de coerência. Para cada condição de teste, uma arquitetura foi projetada com síntese de alto nível para atender à vazão exigida pelo tempo de coerência. Os formatos escolhidos têm entre 18 e 30 bits. Clusters de 32 antenas precisam de formatos maiores que clusters de 16, porque operam em SNR mais baixa, onde os elementos de $\mathbf G_c$ são maiores. Todas as arquiteturas que cabem na FPGA atendem à vazão da sua condição de teste. Com clusters de 16 antenas, os formatos dos dois limites cabem na XCU50 em todas as condições de teste, exceto no limite estrito com 256 antenas e usuários a 123~km/h, no qual o formato necessário, de 30 bits, não cabe na FPGA. A potência e a energia dependem mais da condição de teste, que define a arquitetura, do que do formato. Contando a coleta das amostras de ruído e a inversão, só as duas condições com o menor tempo de coerência ficam abaixo da latência de 1~ms esperada pelo ITU-R. Essas duas condições usam arranjos sistólicos, e a energia por inversão deles, de 1,8 a 3,9~$\mu$J, é próxima à das outras arquiteturas paralelas e de 6 a 9 vezes menor que a da arquitetura menos paralela, no mesmo formato.
 \end{englishabstract}
 
 % lista de figuras

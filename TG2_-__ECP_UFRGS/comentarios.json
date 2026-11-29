@@ -1,5 +1,1156 @@
 [
   {
+    "n": 1,
+    "threadId": "6b05825bdeea777c03000001",
+    "docId": "6afd5f2d47c35fdcc4264d28",
+    "path": "chapters/FUNDAMENTACAO/bcd-calculo.tex",
+    "position": 5810,
+    "line": 82,
+    "column": 64,
+    "selectedText": "\\cite{zhao2025jsac}. Thus, the DU inverts $\\mathbf G_c$ once per coherence block and uses the inverse in all iterations.",
+    "resolved": false,
+    "messages": [
+      {
+        "id": "6b05825cf6d52f777e63672d",
+        "content": "a matemática aqui é bem densa. Tive dificuldade de ver onde os Rij, com i!=j, foram usados e pelo que eles foram substituídos - principalmente com essa última observação de que Gc não depende das iterações",
+        "timestamp": 1795523164099,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "edited_at": 1795523227734,
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 77,
+      "endLine": 87,
+      "before": [
+        "\\begin{equation}\\label{eq:Gc}",
+        "\\mathbf G_c=",
+        "E_s\\mathbf H_c\\mathbf H_c^H+",
+        "\\hat{\\mathbf R}_{cc}.",
+        "\\end{equation}"
+      ],
+      "line": "$\\mathbf G_c$ does not depend on the iteration $\\mathrm{iter}$ \\cite{zhao2025jsac}. Thus, the DU inverts $\\mathbf G_c$ once per coherence block and uses the inverse in all iterations.",
+      "after": [
+        "% FONTE: Eq. 30, paper.md:504 (G_c sem índice de iteração).",
+        "",
+        "% ---------------------------------------------------------------------",
+        "\\subsection{Complexity}\\label{subsubsec:bcd-complexidade}",
+        "% ---------------------------------------------------------------------"
+      ]
+    }
+  },
+  {
+    "n": 2,
+    "threadId": "6b0565993883ea3a17000001",
+    "docId": "6afb3b4f6c4111248eb6fdc4",
+    "path": "chapters/FUNDAMENTACAO/bloco-coerencia.tex",
+    "position": 553,
+    "line": 3,
+    "column": 70,
+    "selectedText": "Table~\\ref{tab:n-maximo} shows h",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b0565c22a433d83988176a6",
+        "content": "essa tabela tá muuuito longe, precisa ficar mais próxima dessa referência a ela",
+        "timestamp": 1795515842007,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 1,
+      "endLine": 8,
+      "before": [
+        "\\subsubsection{Coherence Block}\\label{subsec:bloco-coerencia}",
+        "The frequency interval over which the channel remains approximately constant is called the Coherence Bandwidth ($B_c$). A coherence block is a region with duration $T_c$ and bandwidth $B_c$. Within the coherence block, the effect of the channel on the signal is the same as multiplying by a complex gain \\cite{marzetta2016fundamentals} (Figure~\\ref{fig:bloco-coerencia}). This work uses $B_c = 1$ PRB \\cite{zhao2025jsac}."
+      ],
+      "line": "The number of OFDM symbols in a coherence block is limited by $T_c$. Table~\\ref{tab:n-maximo} shows how many OFDM symbols fit within $T_c$ for each test condition, with subcarrier spacings of 30 kHz (FR1) and 120 kHz (FR2) \\cite{3gpp-ts38104}.",
+      "after": [
+        "",
+        "% FONTE: SCS: TS 38.104 Tab. 5.3.5-1 (n78) e 5.3.5-2 (n257).",
+        "% FONTE: Marzetta et al., Seções 2.1.2 e 2.1.3, pp. 21-22.",
+        "\\begin{figure}[!ht]",
+        "\\caption{Time-frequency plane divided into coherence blocks.}"
+      ]
+    }
+  },
+  {
+    "n": 3,
+    "threadId": "6b057f1cc0b29c2584000001",
+    "docId": "6afd5f31d3d45b501d999661",
+    "path": "chapters/FUNDAMENTACAO/condicionamento.tex",
+    "position": 908,
+    "line": 11,
+    "column": 148,
+    "selectedText": "o inverse when $N<M$, ",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b057f1d59411fa807305dd2",
+        "content": "seria bom recapitular aqui o que é N, pelo menos",
+        "timestamp": 1795522333025,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 6,
+      "endLine": 16,
+      "before": [
+        "",
+        "\\[",
+        "\\operatorname{rank}(\\widehat{\\mathbf R}_n) \\leq \\min(M,N)",
+        "\\]",
+        ""
+      ],
+      "line": "\\textcolor{GREEN}{A matrix is singular, and has no inverse, when its rank is strictly less than its dimension.} Thus, $\\widehat{\\mathbf R}_n$ has no inverse when $N<M$, and $\\hat{\\mathbf R}_{cc}$ has no inverse when $N<M_c$.",
+      "after": [
+        "",
+        "",
+        "The number of antennas in a massive MIMO system can exceed the number of samples in a coherence block (Table~\\ref{tab:n-maximo})\\textcolor{GREEN}{, and the estimate then has no inverse. Ledoit-Wolf shrinkage makes the estimate invertible.} It blends $\\widehat{\\mathbf R}_n$ with a multiple of the identity matrix, using a weight calculated from the samples themselves \\cite{ledoit-wolf}.",
+        "% FONTE: N da Tabela tab:n-maximo (24 a 2400 REs de DM-RS por PRB, 0 nos HST).",
+        "% FONTE: Ledoit e Wolf (2004). Simulador: m5_noise.shrink."
+      ]
+    }
+  },
+  {
+    "n": 4,
+    "threadId": "6b057fad9205091c1d000001",
+    "docId": "6afd5f31d3d45b501d999661",
+    "path": "chapters/FUNDAMENTACAO/condicionamento.tex",
+    "position": 1174,
+    "line": 14,
+    "column": 187,
+    "selectedText": "Ledoit-Wolf shrinkage makes the estimate invertible.",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b057fae16530b6df2d11bb7",
+        "content": "o que é isso?",
+        "timestamp": 1795522478293,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 9,
+      "endLine": 19,
+      "before": [
+        "\\]",
+        "",
+        "\\textcolor{GREEN}{A matrix is singular, and has no inverse, when its rank is strictly less than its dimension.} Thus, $\\widehat{\\mathbf R}_n$ has no inverse when $N<M$, and $\\hat{\\mathbf R}_{cc}$ has no inverse when $N<M_c$.",
+        "",
+        ""
+      ],
+      "line": "The number of antennas in a massive MIMO system can exceed the number of samples in a coherence block (Table~\\ref{tab:n-maximo})\\textcolor{GREEN}{, and the estimate then has no inverse. Ledoit-Wolf shrinkage makes the estimate invertible.} It blends $\\widehat{\\mathbf R}_n$ with a multiple of the identity matrix, using a weight calculated from the samples themselves \\cite{ledoit-wolf}.",
+      "after": [
+        "% FONTE: N da Tabela tab:n-maximo (24 a 2400 REs de DM-RS por PRB, 0 nos HST).",
+        "% FONTE: Ledoit e Wolf (2004). Simulador: m5_noise.shrink.",
+        "",
+        "The condition number of a matrix is the ratio between its largest and smallest singular values \\cite{tse-viswanath}. The error in matrix inversion using a low number of bits increases with the condition number, and this number is linked to the ratio of interference to noise \\cite{osinsky2023}. This ratio is measured in this work via the IoTh (Section~\\ref{subsec:ioth}).",
+        "% FONTE: Tse e Viswanath, Seção 7.1.2, p. 295; Osinsky et al. 2023, p. 1603."
+      ]
+    }
+  },
+  {
+    "n": 5,
+    "threadId": "6b046d6257714a0055000001",
+    "docId": "6af210165aba6262ab5c40d8",
+    "path": "chapters/FUNDAMENTACAO/dbp.tex",
+    "position": 1535,
+    "line": 21,
+    "column": 264,
+    "selectedText": "This work employs a daisy-chain topology.",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b046d8be10a5f41159fcd31",
+        "content": "why?",
+        "timestamp": 1795452299118,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 16,
+      "endLine": 23,
+      "before": [
+        "",
+        "\\begin{equation}",
+        "M = \\sum_{c=1}^{C} M_c    ",
+        "\\end{equation}",
+        ""
+      ],
+      "line": "There are two main topologies for the DBP: star, in which all DUs are connected to a central unit (CU), and daisy-chain, in which the DUs are connected in series via unidirectional links and pass intermediate data along  \\cite{rodriguezsanchez2020,zhao2025jsac}. This work employs a daisy-chain topology.",
+      "after": [
+        "% FONTE: zhao2025jsac paper.md:87-89 e :367; rodriguezsanchez2020 L167.",
+        ""
+      ]
+    }
+  },
+  {
+    "n": 6,
+    "threadId": "6b056e10b2d647199a000001",
+    "docId": "6af2063d5aba6262ab564616",
+    "path": "chapters/FUNDAMENTACAO/equalizacao.tex",
+    "position": 926,
+    "line": 19,
+    "column": 87,
+    "selectedText": " M",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b056e392a433d839881797c",
+        "content": "maximum likelihood",
+        "timestamp": 1795518009541,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 14,
+      "endLine": 24,
+      "before": [
+        "where $\\mathcal{S}^{K}$ is the set of all possible combinations of",
+        "constellation symbols transmitted by the $K$ users, and",
+        "$\\left\\|\\cdot\\right\\|_2^2$ denotes the sum",
+        "of the squared magnitudes of all entries of a vector (squared Euclidean norm).",
+        ""
+      ],
+      "line": "This method yields the lowest possible bit error rate without channel coding. However, MIMO detection is NP-hard \\cite{zero-forcing}, and an exhaustive search over $\\mathcal{S}^{K}$ has a complexity of $\\mathcal{O}(|\\mathcal{S}|^K)$, making the ML detector impractical for systems with a large number of",
+      "after": [
+        "users or high-order modulation schemes~\\cite{bello2022algorithms}.",
+        "% FONTE: wang2021tlbdinsa p. 2971.",
+        "",
+        "\\subsection{Filters}\\label{subsec:filtros}\\label{subsubsec:wiener}",
+        ""
+      ]
+    }
+  },
+  {
+    "n": 7,
+    "threadId": "6b056ed49304eb4586000001",
+    "docId": "6af2063d5aba6262ab564616",
+    "path": "chapters/FUNDAMENTACAO/equalizacao.tex",
+    "position": 2745,
+    "line": 39,
+    "column": 382,
+    "selectedText": " ",
+    "resolved": false,
+    "messages": [
+      {
+        "id": "6b056efdf6d52f777e636262",
+        "content": "in general",
+        "timestamp": 1795518205488,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 34,
+      "endLine": 44,
+      "before": [
+        "",
+        "The $k$-th row of $\\mathbf W$ contains the weights used to estimate the symbol for UE $k$. Linear equalizers differ in the criterion used to select these weights \\cite{tse-viswanath}.",
+        "% FONTE: oppenheim2010wiener p. 195, Eq. 11.1; tse-viswanath pp. 351 e 358.",
+        "",
+        "\\subsubsection{Zero-Forcing Equalizer}\\label{subsubsec:zf}"
+      ],
+      "line": "The Zero-Forcing (ZF) equalizer aims to eliminate interference between the UEs, without considering noise \\cite{tse-viswanath}. To do this, it inverts the channel: multiplying $\\mathbf y$ by the inverse of $\\mathbf H$ undoes the mixing of the UE signals and leaves only the corresponding UE symbol at each output. However, $\\mathbf H$ is an $M \\times K$ matrix, which is not square and has no inverse. ZF uses the pseudo-inverse of $\\mathbf H$ instead, which has the same effect of separating the symbols \\cite{zero-forcing}:",
+      "after": [
+        "% FONTE: tse-viswanath pp. 351-352 e 358.",
+        "\\begin{equation}",
+        "\\mathbf{W}_\\text{ZF}=",
+        "\\left(\\mathbf{H}^H\\mathbf{H}\\right)^{-1}\\mathbf{H}^H,",
+        "\\label{eq:zf_filter}"
+      ]
+    }
+  },
+  {
+    "n": 8,
+    "threadId": "6b057041d6d8a2579a000001",
+    "docId": "6af2063d5aba6262ab564616",
+    "path": "chapters/FUNDAMENTACAO/equalizacao.tex",
+    "position": 5152,
+    "line": 90,
+    "column": 1,
+    "selectedText": "where $\\mathbf{n}$ is modeled as a zero-mean random vector with covariance\nmatrix $\\mathbf{R}_n = \\mathbb{E}[\\mathbf{n}\\mathbf{n}^H]$ ",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b05706afcef1eea59c559b4",
+        "content": "estranho explicar desse jeito, considerando que o que aparece na equação é Rn e não n",
+        "timestamp": 1795518570202,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 85,
+      "endLine": 95,
+      "before": [
+        "\\frac{1}{E_s}\\mathbf{I}",
+        "\\right)^{-1}",
+        "\\mathbf{H}^H\\mathbf{R}_n^{-1}",
+        "\\label{eq:lmmse_solution}",
+        "\\end{equation}"
+      ],
+      "line": "where $\\mathbf{n}$ is modeled as a zero-mean random vector with covariance",
+      "after": [
+        "matrix $\\mathbf{R}_n = \\mathbb{E}[\\mathbf{n}\\mathbf{n}^H]$ (Section~\\ref{subsubsec:interferencia}), and $E_s$",
+        "denotes the average energy per transmitted symbol. The LMMSE approaches the ZF with low noise \\cite{tse-viswanath}.",
+        "% FONTE: tse-viswanath p. 361.",
+        "",
+        "\\textcolor{GREEN}{The LMMSE equalizer is slightly more complex than ZF, as it also requires estimating} the noise covariance matrix $\\mathbf{R}_n$ to compute the filter. Both equalizers share the same asymptotic complexity"
+      ]
+    }
+  },
+  {
+    "n": 9,
+    "threadId": "6b0573bd7b990b0491000001",
+    "docId": "6af2063d5aba6262ab564616",
+    "path": "chapters/FUNDAMENTACAO/equalizacao.tex",
+    "position": 5540,
+    "line": 95,
+    "column": 56,
+    "selectedText": "complex",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b0573be16530b6df2d118ec",
+        "content": "costly, talvez? para não contradizer a discussão de complexidade da próxima frase",
+        "timestamp": 1795519422542,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 90,
+      "endLine": 100,
+      "before": [
+        "where $\\mathbf{n}$ is modeled as a zero-mean random vector with covariance",
+        "matrix $\\mathbf{R}_n = \\mathbb{E}[\\mathbf{n}\\mathbf{n}^H]$ (Section~\\ref{subsubsec:interferencia}), and $E_s$",
+        "denotes the average energy per transmitted symbol. The LMMSE approaches the ZF with low noise \\cite{tse-viswanath}.",
+        "% FONTE: tse-viswanath p. 361.",
+        ""
+      ],
+      "line": "\\textcolor{GREEN}{The LMMSE equalizer is slightly more complex than ZF, as it also requires estimating} the noise covariance matrix $\\mathbf{R}_n$ to compute the filter. Both equalizers share the same asymptotic complexity",
+      "after": [
+        "$\\mathcal{O}(K^3)$, dominated by the matrix inversion, but the LMMSE",
+        "generally achieves a lower BER than ZF~\\cite{li-tradeofs}.",
+        "% FONTE: li-tradeofs Fig. 5(a).",
+        "",
+        "The equalization"
+      ]
+    }
+  },
+  {
+    "n": 10,
+    "threadId": "6b058937ec3aa9183c000001",
+    "docId": "6afb3b54c465c7c9ee825f5e",
+    "path": "chapters/FUNDAMENTACAO/fpga.tex",
+    "position": 2322,
+    "line": 17,
+    "column": 461,
+    "selectedText": " the \\texttt{complete} type stores each element in FFs \\cite{kastner-hls}.",
+    "resolved": false,
+    "messages": [
+      {
+        "id": "6b058937fcef1eea59c55f94",
+        "content": "tu não usou dataflow também?",
+        "timestamp": 1795524919941,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 12,
+      "endLine": 22,
+      "before": [
+        "\\subsection{High-Level Synthesis}\\label{subsec:hls}",
+        "% ---------------------------------------------------------------------",
+        "High-level synthesis (HLS) starts from a description of the circuit behavior in C or C++ and creates the RTL (Register-Transfer Level) design in Verilog or VHDL. The HLS tool decides which operations run in parallel, where to insert registers to reach the clock frequency, and how to store the data in memory. Logic synthesis then translates the RTL into a netlist of FPGA elements, and placement and routing map each element to a resource of the device \\cite{kastner-hls}. Directives (pragmas) guide the HLS decisions, for example the pipelining of loops \\cite{ug1399}.",
+        "% FONTE: Kastner et al. 2018, pp. 11-13; UG1399, pp. 13-14.",
+        ""
+      ],
+      "line": "This work also uses loop unrolling and array partitioning. The \\texttt{unroll} directive creates several copies of the loop body, which can run in parallel. The copies need to read their data in the same cycle, but a BRAM allows few accesses per cycle. The \\texttt{array\\_partition} directive divides the array into smaller memories, which the circuit accesses at the same time. The \\texttt{cyclic} type distributes the elements among the memories in turn, and the \\texttt{complete} type stores each element in FFs \\cite{kastner-hls}.",
+      "after": [
+        "% FONTE: Kastner et al. 2018, p. 41 e pp. 88-90.",
+        "",
+        "% ---------------------------------------------------------------------",
+        "\\subsection{Static and Dynamic Power}\\label{subsec:potencia}",
+        "% ---------------------------------------------------------------------"
+      ]
+    }
+  },
+  {
+    "n": 11,
+    "threadId": "6b0589a74a66a01b92000001",
+    "docId": "6afb3b54c465c7c9ee825f5e",
+    "path": "chapters/FUNDAMENTACAO/fpga.tex",
+    "position": 3251,
+    "line": 29,
+    "column": 94,
+    "selectedText": "me.",
+    "resolved": false,
+    "messages": [
+      {
+        "id": "6b0589a78c963b50dd742c8c",
+        "content": "by a factor greater than the power increase",
+        "timestamp": 1795525031931,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 24,
+      "endLine": 34,
+      "before": [
+        "",
+        "An average power $P$ held for a time $t$ consumes the energy",
+        "\\begin{equation}\\label{eq:energia}",
+        "E = P\\, t.",
+        "\\end{equation}"
+      ],
+      "line": "A circuit with more power can consume less energy per task if it finishes the task in less time.",
+      "after": [
+        "% FONTE (conta): E = P t.",
+        "% FONTE: UG907 v2022.2, pp. 6 e 21.",
+        "",
+        "\\subsection{Fixed-Point Representation}\\label{subsubsec:ponto-fixo}",
+        "The Vitis HLS type \\texttt{ap\\_fixed}$\\langle W, I\\rangle$ represents a fixed-point number with $W$ bits in total. The integer part has $I$ bits \\cite{kastner-hls}, and the fractional part has $F = W - I$ bits. This work writes the format as $\\langle W, I\\rangle$."
+      ]
+    }
+  },
+  {
+    "n": 12,
+    "threadId": "6b056ce05ffec03200000001",
+    "docId": "6afb3b59edf7d9d5cc8abff2",
+    "path": "chapters/FUNDAMENTACAO/ioth-snr.tex",
+    "position": 817,
+    "line": 9,
+    "column": 82,
+    "selectedText": "power",
+    "resolved": false,
+    "messages": [
+      {
+        "id": "6b056d08a1faa691242eb213",
+        "content": "nesse contexto aqui, não seria mais preciso chamar de thermal noise variance?",
+        "timestamp": 1795517704726,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 4,
+      "endLine": 14,
+      "before": [
+        "\\mathrm{IoTh}=10\\log_{10}\\left(\\frac{\\beta+N_0}{\\sigma^2}\\right),\\label{eq:iot}",
+        "\\end{equation}",
+        "where $N_0=\\sigma^2$ is the thermal noise power \\cite{zhao2021-globecom}. The ITU-R uses the IoTh as an uplink design constraint for 5G systems, with an average value of at most 10~dB \\cite{itu-m2412}. The larger the IoTh, the larger the off-diagonal elements of $\\mathbf R_n$ in Equation~\\ref{eq:Rn} \\cite{zhao2025jsac}.",
+        "% FONTE: zhao2025jsac paper.md:577; zhao2021-globecom L207; ITU-R M.2412-0 Sec. 7.1, p. 8.",
+        ""
+      ],
+      "line": "The \\textcolor{GREEN}{SNR} compares the energy per symbol with the thermal noise power \\cite{goldsmith}:",
+      "after": [
+        "\\begin{equation}",
+        "\\mathrm{SNR}=10\\log_{10}\\left(\\frac{E_s}{\\sigma^2}\\right).",
+        "\\label{eq:snr}",
+        "\\end{equation}",
+        "The higher the SNR, the lower the symbol error probability \\cite{tse-viswanath}."
+      ]
+    }
+  },
+  {
+    "n": 13,
+    "threadId": "6b046b1826c36a2fcb000001",
+    "docId": "6af210675aba6262ab5c6faa",
+    "path": "chapters/FUNDAMENTACAO/modelo-de-sistema.tex",
+    "position": 2824,
+    "line": 40,
+    "column": 220,
+    "selectedText": "decoded",
+    "resolved": false,
+    "messages": [
+      {
+        "id": "6b046b411000f4b371d1f928",
+        "content": "by the channel decoder (é isso?)",
+        "timestamp": 1795451713847,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 35,
+      "endLine": 43,
+      "before": [
+        "received at the BS~\\cite{rodriguezsanchez2020}.",
+        "",
+        "Each received element $y_m$ corresponds to the linear combination of the $K$ symbols",
+        "transmitted by all users, weighted by the coefficients of the channel matrix $\\mathbf{H}$ of antenna $m$, plus the noise contribution $n_m$.",
+        ""
+      ],
+      "line": "The baseband processing of the uplink in the BS has several tasks: converting signals between time and frequency domains, compensating for signal imperfections, recovering symbols, and detecting the data, which is then decoded \\cite{decentralized2017}.",
+      "after": [
+        "",
+        "\\textcolor{GREEN}{To recover the symbols, the BS combines the signals from all antennas. The various antennas only \\textcolor{GREEN}{improve the reception} when the BS knows the channel response of each UE, because this knowledge allows combining the signals coherently \\cite{bjornson-mimo}. This step is equalization, which estimates the vector $\\mathbf{s}$ from $\\mathbf{y}$ minimizing the detection error. The detection stage then transforms the estimated symbols into bits according to the adopted encoding.}",
+        ""
+      ]
+    }
+  },
+  {
+    "n": 14,
+    "threadId": "6b05783fae1a2417cc000001",
+    "docId": "6afd5f3efba295582eee1d05",
+    "path": "chapters/FUNDAMENTACAO/rcc-local.tex",
+    "position": 2506,
+    "line": 30,
+    "column": 229,
+    "selectedText": "which is not feasible in massive MIMO",
+    "resolved": false,
+    "messages": [
+      {
+        "id": "6b057840a1faa691242eb4e9",
+        "content": "pq? e referência",
+        "timestamp": 1795520576440,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 25,
+      "endLine": 35,
+      "before": [
+        "\\sum_{i=1}^{N}",
+        "\\mathbf n_c^i(\\mathbf n_c^i)^H.",
+        "\\label{eq:Rcc_est}",
+        "\\end{equation}",
+        ""
+      ],
+      "line": "Off-diagonal blocks, $\\mathbf R_{\\mathrm{row},\\mathrm{col}}$ with $\\mathrm{row} \\neq \\mathrm{col}$, combine the noise from two clusters. To estimate them, the DUs would have to exchange $N$ samples for each of the $M$ antennas, which is not feasible in massive MIMO. BCD-MMSE therefore does not exchange samples. Each DU uses only the samples from its cluster and passes the results $\\mathbf A_c$ and $\\mathbf b_{c,i}$ to the next DU in the chain (Figure~\\ref{fig:bcd-etapas}(b) and Section~\\ref{subsec:bcd}). \\textcolor{GREEN}{The results are $\\mathbf A_c$, of size $K \\times K$, and $N$ vectors $\\mathbf b_{c,i}$ of size $K$, so their size does not depend on the number of antennas $M$ \\cite{zhao2025jsac}.}",
+      "after": [
+        "",
+        "% FONTE: zhao2025jsac paper.md:39-41, :125, :130 e :571.",
+        "",
+        "\\begin{figure}[!ht]",
+        "\\caption[Blocks of $\\mathbf R_n$.]{Blocks of $\\mathbf R_n$, with $C \\times C$ blocks of $M_c \\times M_c$ elements. In red, the blocks that DU 3 needs.}"
+      ]
+    }
+  },
+  {
+    "n": 15,
+    "threadId": "6b0579b863cdd85c68000001",
+    "docId": "6afd5f3efba295582eee1d05",
+    "path": "chapters/FUNDAMENTACAO/rcc-local.tex",
+    "position": 2592,
+    "line": 30,
+    "column": 315,
+    "selectedText": "ach DU uses only the samples from its cluster and passes the results $\\mathbf A_c$ and $\\mathbf b_{c,i}$ to the next DU in the chain (Figure~\\ref{fig:bcd-etapas}(b) and Section~\\ref{subsec:bcd}). \\textcolor{GREEN}",
+    "resolved": false,
+    "messages": [
+      {
+        "id": "6b0579b916530b6df2d11a51",
+        "content": "essa seção ficou com um problema, ela não está muito auto-contida. O que são Ac e bc,i (não só as suas dimensões)? Por que isso é necessário (e suficiente)?",
+        "timestamp": 1795520953390,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 25,
+      "endLine": 35,
+      "before": [
+        "\\sum_{i=1}^{N}",
+        "\\mathbf n_c^i(\\mathbf n_c^i)^H.",
+        "\\label{eq:Rcc_est}",
+        "\\end{equation}",
+        ""
+      ],
+      "line": "Off-diagonal blocks, $\\mathbf R_{\\mathrm{row},\\mathrm{col}}$ with $\\mathrm{row} \\neq \\mathrm{col}$, combine the noise from two clusters. To estimate them, the DUs would have to exchange $N$ samples for each of the $M$ antennas, which is not feasible in massive MIMO. BCD-MMSE therefore does not exchange samples. Each DU uses only the samples from its cluster and passes the results $\\mathbf A_c$ and $\\mathbf b_{c,i}$ to the next DU in the chain (Figure~\\ref{fig:bcd-etapas}(b) and Section~\\ref{subsec:bcd}). \\textcolor{GREEN}{The results are $\\mathbf A_c$, of size $K \\times K$, and $N$ vectors $\\mathbf b_{c,i}$ of size $K$, so their size does not depend on the number of antennas $M$ \\cite{zhao2025jsac}.}",
+      "after": [
+        "",
+        "% FONTE: zhao2025jsac paper.md:39-41, :125, :130 e :571.",
+        "",
+        "\\begin{figure}[!ht]",
+        "\\caption[Blocks of $\\mathbf R_n$.]{Blocks of $\\mathbf R_n$, with $C \\times C$ blocks of $M_c \\times M_c$ elements. In red, the blocks that DU 3 needs.}"
+      ]
+    }
+  },
+  {
+    "n": 16,
+    "threadId": "6b04710a1bfcbb3ade000001",
+    "docId": "6afd5f405393573dd5e23fc1",
+    "path": "chapters/FUNDAMENTACAO/simbolos.tex",
+    "position": 279,
+    "line": 2,
+    "column": 202,
+    "selectedText": "subcarri",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b047133736cf275aa68942d",
+        "content": "OFDM subcarriers",
+        "timestamp": 1795453235483,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 1,
+      "endLine": 7,
+      "before": [
+        "\\subsection{Symbols (\\texorpdfstring{$\\mathbf s$}{s})}\\label{subsec:simbolos}"
+      ],
+      "line": "A symbol represents a group of bits. Modulation defines how each group of bits is converted into a symbol \\cite{goldsmith}. In 5G NR, symbols are transmitted within a resource grid, which is formed by subcarriers in the frequency domain and OFDM symbols in the time domain \\cite{3gpp-ts38211}.",
+      "after": [
+        "% FONTE: Goldsmith, p. 127 e pp. 141-142; TS 38.211 v18.6.0, Sec. 4.4.2.",
+        "",
+        "\\subsubsection{Modulation}\\label{subsubsec:modulacao}",
+        "\\textcolor{GREEN}{Digital modulation transforms the information bits into a signal that can be transmitted over a channel.} Each group of bits is represented as a point on the complex plane, with an in-phase and a quadrature component. Each point is a symbol, and the set of all such points is called a constellation. In QAM (Quadrature Amplitude Modulation), information is encoded in both amplitude and phase, whereas in PSK (Phase-Shift Keying) it is encoded solely in the phase \\cite{goldsmith}.",
+        "% FONTE: Goldsmith, p. 127 e pp. 141-142."
+      ]
+    }
+  },
+  {
+    "n": 17,
+    "threadId": "6b05625afc2432020c000001",
+    "docId": "6afd5f405393573dd5e23fc1",
+    "path": "chapters/FUNDAMENTACAO/simbolos.tex",
+    "position": 624,
+    "line": 6,
+    "column": 125,
+    "selectedText": "Each group of bits is represented as a point on the complex plane, with an in-phase and a quadrature component.",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b056283f6d52f777e635e40",
+        "content": "isso vale para QAM e PSK (não é assim para FSK)",
+        "timestamp": 1795515011028,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 1,
+      "endLine": 11,
+      "before": [
+        "\\subsection{Symbols (\\texorpdfstring{$\\mathbf s$}{s})}\\label{subsec:simbolos}",
+        "A symbol represents a group of bits. Modulation defines how each group of bits is converted into a symbol \\cite{goldsmith}. In 5G NR, symbols are transmitted within a resource grid, which is formed by subcarriers in the frequency domain and OFDM symbols in the time domain \\cite{3gpp-ts38211}.",
+        "% FONTE: Goldsmith, p. 127 e pp. 141-142; TS 38.211 v18.6.0, Sec. 4.4.2.",
+        "",
+        "\\subsubsection{Modulation}\\label{subsubsec:modulacao}"
+      ],
+      "line": "\\textcolor{GREEN}{Digital modulation transforms the information bits into a signal that can be transmitted over a channel.} Each group of bits is represented as a point on the complex plane, with an in-phase and a quadrature component. Each point is a symbol, and the set of all such points is called a constellation. In QAM (Quadrature Amplitude Modulation), information is encoded in both amplitude and phase, whereas in PSK (Phase-Shift Keying) it is encoded solely in the phase \\cite{goldsmith}.",
+      "after": [
+        "% FONTE: Goldsmith, p. 127 e pp. 141-142.",
+        "",
+        "The number of points in a constellation determines how many bits each symbol carries. The modulation schemes used in this work, QPSK (Quadrature Phase-Shift Keying) and 16-QAM, have 4 and 16 points, respectively, and carry 2 and 4 bits per symbol (Figure~\\ref{fig:constelacoes}). Each symbol is transmitted with an average energy $E_s$ \\cite{zhao2025jsac}. The error probability depends on the minimum distance between the points. With the same energy, the points of 16-QAM are closer to each other, so 16-QAM needs a higher SNR than QPSK for the same error probability \\cite{tse-viswanath}.",
+        "% FONTE: tse-viswanath p. 56 (Eq. 3.24), p. 57 (Fig. 3.3), p. 60 (Tab. 3.1), p. 386 (Eq. 9.12).",
+        ""
+      ]
+    }
+  },
+  {
+    "n": 18,
+    "threadId": "6b05634a9c980c598d000001",
+    "docId": "6afd5f405393573dd5e23fc1",
+    "path": "chapters/FUNDAMENTACAO/simbolos.tex",
+    "position": 2713,
+    "line": 24,
+    "column": 477,
+    "selectedText": "This part",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b056373f6d52f777e635e8d",
+        "content": "que part? tá meio estranha essa frase",
+        "timestamp": 1795515251474,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 19,
+      "endLine": 29,
+      "before": [
+        "\\legend{Source: adapted from \\citesp{goldsmith} and \\citesp{3gpp-ts38211}.}",
+        "\\end{figure}",
+        "% FONTE: Goldsmith, Fig. 5.18, p. 149; Tse e Viswanath, p. 57 (Fig. 3.3); TS 38.211 v18.6.0, Secs. 5.1.3 e 5.1.4.",
+        "",
+        "\\subsubsection{Resource Grid}\\label{subsubsec:grade-recursos}"
+      ],
+      "line": "These symbols are transmitted in 5G NR using Orthogonal Frequency Division Multiplexing (OFDM), a transmission technique that divides the frequency band into orthogonal subcarriers, each carrying one symbol \\cite{tse-viswanath}. A Resource Element (RE) is one subcarrier during one OFDM symbol. A Resource Block (RB) consists of 12 consecutive subcarriers. \\textcolor{GREEN}{The \\textcolor{GREEN}{PRBs} are the RBs inside the part of the band configured for the transmission. This part has from 1 to 275 RBs \\cite{3gpp-ts38211, lin-lee-5g}.} The number of PRBs in a transmission is denoted as $N_{\\text{PRB}}$. \\textcolor{GREEN}{$N_{\\text{PRB}} = 275$, the maximum number of RBs, is the worst case for 5G NR, since the receiver processes each PRB \\cite{zhao2025jsac}.}",
+      "after": [
+        "% FONTE: Tse e Viswanath, Seção 3.4.4, p. 99; TS 38.211 Secs. 4.4.3, 4.4.4.1 e 4.4.4.4; Lin e Lee, p. 367; zhao2025jsac paper.md:640.",
+        "",
+        "In the time domain, OFDM symbols are grouped into slots, each containing 14 symbols. \\textcolor{GREEN}{The data of the UEs} is transmitted on the Physical Uplink Shared Channel (PUSCH) \\cite{3gpp-ts38211}. A UE transmits the PUSCH only in the slots that the \\textcolor{GREEN}{BS} assigns to it. In Time Division Duplex (TDD), the uplink and the downlink use the same frequency band, but at different times \\cite{lin-lee-5g}. Therefore, only the uplink slots can carry the PUSCH in TDD.",
+        "% FONTE: Lin e Lee, pp. 104 e 293; TS 38.211 Tab. 4.3.2-1 e Sec. 6.3.1.",
+        ""
+      ]
+    }
+  },
+  {
+    "n": 19,
+    "threadId": "6b056402a3a2864a35000001",
+    "docId": "6afd5f405393573dd5e23fc1",
+    "path": "chapters/FUNDAMENTACAO/simbolos.tex",
+    "position": 2866,
+    "line": 24,
+    "column": 630,
+    "selectedText": "$N_{\\text{PRB}} = 275$,",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b05642bf6d52f777e635ec2",
+        "content": "In whis work, we consider N_PRB = ...",
+        "timestamp": 1795515435242,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 19,
+      "endLine": 29,
+      "before": [
+        "\\legend{Source: adapted from \\citesp{goldsmith} and \\citesp{3gpp-ts38211}.}",
+        "\\end{figure}",
+        "% FONTE: Goldsmith, Fig. 5.18, p. 149; Tse e Viswanath, p. 57 (Fig. 3.3); TS 38.211 v18.6.0, Secs. 5.1.3 e 5.1.4.",
+        "",
+        "\\subsubsection{Resource Grid}\\label{subsubsec:grade-recursos}"
+      ],
+      "line": "These symbols are transmitted in 5G NR using Orthogonal Frequency Division Multiplexing (OFDM), a transmission technique that divides the frequency band into orthogonal subcarriers, each carrying one symbol \\cite{tse-viswanath}. A Resource Element (RE) is one subcarrier during one OFDM symbol. A Resource Block (RB) consists of 12 consecutive subcarriers. \\textcolor{GREEN}{The \\textcolor{GREEN}{PRBs} are the RBs inside the part of the band configured for the transmission. This part has from 1 to 275 RBs \\cite{3gpp-ts38211, lin-lee-5g}.} The number of PRBs in a transmission is denoted as $N_{\\text{PRB}}$. \\textcolor{GREEN}{$N_{\\text{PRB}} = 275$, the maximum number of RBs, is the worst case for 5G NR, since the receiver processes each PRB \\cite{zhao2025jsac}.}",
+      "after": [
+        "% FONTE: Tse e Viswanath, Seção 3.4.4, p. 99; TS 38.211 Secs. 4.4.3, 4.4.4.1 e 4.4.4.4; Lin e Lee, p. 367; zhao2025jsac paper.md:640.",
+        "",
+        "In the time domain, OFDM symbols are grouped into slots, each containing 14 symbols. \\textcolor{GREEN}{The data of the UEs} is transmitted on the Physical Uplink Shared Channel (PUSCH) \\cite{3gpp-ts38211}. A UE transmits the PUSCH only in the slots that the \\textcolor{GREEN}{BS} assigns to it. In Time Division Duplex (TDD), the uplink and the downlink use the same frequency band, but at different times \\cite{lin-lee-5g}. Therefore, only the uplink slots can carry the PUSCH in TDD.",
+        "% FONTE: Lin e Lee, pp. 104 e 293; TS 38.211 Tab. 4.3.2-1 e Sec. 6.3.1.",
+        ""
+      ]
+    }
+  },
+  {
+    "n": 20,
+    "threadId": "6b0464d2cc2f691040000001",
+    "docId": "6af2064b27ac81d41c899608",
+    "path": "chapters/INTRODUCAO.tex",
+    "position": 260,
+    "line": 5,
+    "column": 70,
+    "selectedText": "wireless",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b0464fb7c91135729b3a8b4",
+        "content": "mobile",
+        "timestamp": 1795450107020,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 1,
+      "endLine": 10,
+      "before": [
+        "% #####################################################################",
+        "\\chapter{Introduction}\\label{chap:introducao}",
+        "% #####################################################################",
+        ""
+      ],
+      "line": "The evolution toward fifth-generation (5G) and sixth-generation (6G) wireless",
+      "after": [
+        "systems demands ever-increasing spectral efficiency and data throughput. This demand drives",
+        "the adoption of Massive Multi-User Multiple-Input Multiple-Output (MU-MIMO) as",
+        "a key enabling technology. In massive MIMO, the Base Station (BS) has hundreds of antennas and serves \\textcolor{GREEN}{multiple} users (User Equipments, UEs) at the same time~\\cite{decentralized2017,jeon2019}.",
+        "% FONTE: decentralized2017 (decentralized architecture/li2017_jetcas/*.md) L27 (\"equip the BS with",
+        "%   hundreds or thousands of antenna elements, which increases the spatial resolution\"); jeon2019 L16"
+      ]
+    }
+  },
+  {
+    "n": 21,
+    "threadId": "6b0464f43b0d006822000001",
+    "docId": "6af2064b27ac81d41c899608",
+    "path": "chapters/INTRODUCAO.tex",
+    "position": 506,
+    "line": 8,
+    "column": 67,
+    "selectedText": "has",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b04651d7c91135729b3a8c0",
+        "content": "can have",
+        "timestamp": 1795450141233,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 3,
+      "endLine": 13,
+      "before": [
+        "% #####################################################################",
+        "",
+        "The evolution toward fifth-generation (5G) and sixth-generation (6G) wireless",
+        "systems demands ever-increasing spectral efficiency and data throughput. This demand drives",
+        "the adoption of Massive Multi-User Multiple-Input Multiple-Output (MU-MIMO) as"
+      ],
+      "line": "a key enabling technology. In massive MIMO, the Base Station (BS) has hundreds of antennas and serves \\textcolor{GREEN}{multiple} users (User Equipments, UEs) at the same time~\\cite{decentralized2017,jeon2019}.",
+      "after": [
+        "% FONTE: decentralized2017 (decentralized architecture/li2017_jetcas/*.md) L27 (\"equip the BS with",
+        "%   hundreds or thousands of antenna elements, which increases the spatial resolution\"); jeon2019 L16",
+        "%   (\"serving tens or hundreds of user equipments\").",
+        "Linear Minimum",
+        "Mean-Square Error (LMMSE) equalization is widely adopted in uplink detection for its near-optimal"
+      ]
+    }
+  },
+  {
+    "n": 22,
+    "threadId": "6b0465dded062d2ea5000001",
+    "docId": "6af2064b27ac81d41c899608",
+    "path": "chapters/INTRODUCAO.tex",
+    "position": 3056,
+    "line": 31,
+    "column": 572,
+    "selectedText": "ls",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b046606cb4a14f1e9386d01",
+        "content": "during the coherence time",
+        "timestamp": 1795450374321,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 26,
+      "endLine": 36,
+      "before": [
+        "The Block Coordinate Descent",
+        "MMSE (BCD-MMSE) algorithm was introduced in 2021 as the first decentralized LMMSE equalizer to operate",
+        "under colored noise~\\cite{zhao2021-globecom}.",
+        "% FONTE: zhao2025jsac paper.md:11 (versão anterior no GLOBECOM, dez. 2021) e :37 (\"for the first time",
+        "%   consider the more practical colored noise case\")."
+      ],
+      "line": "In BCD-MMSE, each DU inverts the \\textcolor{GREEN}{$M_c \\times M_c$} complex matrix $\\mathbf G_c$, formed by the channel and by the noise covariance estimated in its cluster. The inversion is performed once per Physical Resource Block (PRB) \\textcolor{GREEN}{in each coherence block. A PRB is} a group of 12 consecutive subcarriers~\\cite{3gpp-ts38211}\\textcolor{GREEN}{, and a coherence block is} the time and frequency region in which the channel \\textcolor{GREEN}{remains approximately constant}~\\cite{marzetta2016fundamentals}. The result is used in all received symbols~\\cite{zhao2025jsac}.",
+      "after": [
+        "% FONTE: zhao2025jsac paper.md:561 (equalização reutilizada por N_coh símbolos). PRB: simbolos.tex:24.",
+        "%   G_c: bcd-calculo.tex eq:Gc (E_s H_c H_c^H + R_cc). Bloco de coerência: bloco-coerencia.tex:2.",
+        "%   BS e UE: modelo-de-sistema.tex:1. UEs não-alvo em células vizinhas: covariancia.tex:31. Por PRB: amostras-tc.tex (\"R_cc is unique per PRB within each",
+        "%   coherence time\"). Outras inversões: requisitos-tempo.tex:43 e simulacao.tex:62.",
+        "Hardware implementations of matrix inversion already exist in MIMO detectors, \\textcolor{GREEN}{some using} Cholesky decomposition, an exact inversion method\\textcolor{GREEN}{. None of them is} in the context of BCD-MMSE (Chapter~\\ref{chap:relatedwork}). Field-Programmable Gate Arrays (FPGAs) are"
+      ]
+    }
+  },
+  {
+    "n": 23,
+    "threadId": "6b04666c9e77601c22000001",
+    "docId": "6af2064b27ac81d41c899608",
+    "path": "chapters/INTRODUCAO.tex",
+    "position": 3694,
+    "line": 36,
+    "column": 176,
+    "selectedText": ". N",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b0466955b170c4a5c4fcb87",
+        "content": ", but none of them is used..",
+        "timestamp": 1795450517548,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "edited_at": 1795450526216,
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 31,
+      "endLine": 41,
+      "before": [
+        "In BCD-MMSE, each DU inverts the \\textcolor{GREEN}{$M_c \\times M_c$} complex matrix $\\mathbf G_c$, formed by the channel and by the noise covariance estimated in its cluster. The inversion is performed once per Physical Resource Block (PRB) \\textcolor{GREEN}{in each coherence block. A PRB is} a group of 12 consecutive subcarriers~\\cite{3gpp-ts38211}\\textcolor{GREEN}{, and a coherence block is} the time and frequency region in which the channel \\textcolor{GREEN}{remains approximately constant}~\\cite{marzetta2016fundamentals}. The result is used in all received symbols~\\cite{zhao2025jsac}.",
+        "% FONTE: zhao2025jsac paper.md:561 (equalização reutilizada por N_coh símbolos). PRB: simbolos.tex:24.",
+        "%   G_c: bcd-calculo.tex eq:Gc (E_s H_c H_c^H + R_cc). Bloco de coerência: bloco-coerencia.tex:2.",
+        "%   BS e UE: modelo-de-sistema.tex:1. UEs não-alvo em células vizinhas: covariancia.tex:31. Por PRB: amostras-tc.tex (\"R_cc is unique per PRB within each",
+        "%   coherence time\"). Outras inversões: requisitos-tempo.tex:43 e simulacao.tex:62."
+      ],
+      "line": "Hardware implementations of matrix inversion already exist in MIMO detectors, \\textcolor{GREEN}{some using} Cholesky decomposition, an exact inversion method\\textcolor{GREEN}{. None of them is} in the context of BCD-MMSE (Chapter~\\ref{chap:relatedwork}). Field-Programmable Gate Arrays (FPGAs) are",
+      "after": [
+        "a promising target for this operation. They offer higher computing efficiency and lower transfer latency than GPUs~\\cite{jeon2019,li2019cd}.",
+        "% FONTE: zhao2025jsac paper.md:33; jeon2019 L438 e L510; li2019cd L216.",
+        "",
+        "This work proposes and evaluates a fixed-point FPGA accelerator for the inversion of $\\mathbf G_c$. The system considered has a single cell, that is, the area served by one BS. \\textcolor{GREEN}{For simplicity,} the non-target UEs \\textcolor{GREEN}{are placed} in the same cell as the UEs served by the BS (target UEs). The accelerator uses Cholesky decomposition, which works with a non-diagonal noise covariance.",
+        ""
+      ]
+    }
+  },
+  {
+    "n": 24,
+    "threadId": "6b04664ff401912396000001",
+    "docId": "6af2064b27ac81d41c899608",
+    "path": "chapters/INTRODUCAO.tex",
+    "position": 3854,
+    "line": 37,
+    "column": 38,
+    "selectedText": ". T",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b046678736cf275aa68910e",
+        "content": ", as they offer..",
+        "timestamp": 1795450488581,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 32,
+      "endLine": 42,
+      "before": [
+        "% FONTE: zhao2025jsac paper.md:561 (equalização reutilizada por N_coh símbolos). PRB: simbolos.tex:24.",
+        "%   G_c: bcd-calculo.tex eq:Gc (E_s H_c H_c^H + R_cc). Bloco de coerência: bloco-coerencia.tex:2.",
+        "%   BS e UE: modelo-de-sistema.tex:1. UEs não-alvo em células vizinhas: covariancia.tex:31. Por PRB: amostras-tc.tex (\"R_cc is unique per PRB within each",
+        "%   coherence time\"). Outras inversões: requisitos-tempo.tex:43 e simulacao.tex:62.",
+        "Hardware implementations of matrix inversion already exist in MIMO detectors, \\textcolor{GREEN}{some using} Cholesky decomposition, an exact inversion method\\textcolor{GREEN}{. None of them is} in the context of BCD-MMSE (Chapter~\\ref{chap:relatedwork}). Field-Programmable Gate Arrays (FPGAs) are"
+      ],
+      "line": "a promising target for this operation. They offer higher computing efficiency and lower transfer latency than GPUs~\\cite{jeon2019,li2019cd}.",
+      "after": [
+        "% FONTE: zhao2025jsac paper.md:33; jeon2019 L438 e L510; li2019cd L216.",
+        "",
+        "This work proposes and evaluates a fixed-point FPGA accelerator for the inversion of $\\mathbf G_c$. The system considered has a single cell, that is, the area served by one BS. \\textcolor{GREEN}{For simplicity,} the non-target UEs \\textcolor{GREEN}{are placed} in the same cell as the UEs served by the BS (target UEs). The accelerator uses Cholesky decomposition, which works with a non-diagonal noise covariance.",
+        "",
+        "First, a Python simulator selects the fixed-point format by the increase in Signal-to-Noise Ratio (SNR) relative to the 64-bit floating-point inversion, measured on the Symbol Error Rate (SER) curves\\textcolor{GREEN}{. Two thresholds are used} for this increase: one in which the SER curve is almost identical to the floating-point one (0.1dB), and another with the largest acceptable increase (3dB). Then, the accelerator is implemented with architectures for UEs of different mobility, that is, different movement speeds. Each architecture is sized to invert the $\\mathbf G_c$ matrices of one DU, one per PRB, within the duration of the coherence block, before the next set of noise samples arrives. The architectures are evaluated by resource usage, power, energy per inversion, throughput, and delay. Finally, the formats and the architectures are compared by SNR increase, power, and energy."
+      ]
+    }
+  },
+  {
+    "n": 25,
+    "threadId": "6b0467d8bbcf7e3438000001",
+    "docId": "6af2064b27ac81d41c899608",
+    "path": "chapters/INTRODUCAO.tex",
+    "position": 4135,
+    "line": 40,
+    "column": 105,
+    "selectedText": "system considered",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b0468007c91135729b3a9ba",
+        "content": "considered system",
+        "timestamp": 1795450880967,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 35,
+      "endLine": 45,
+      "before": [
+        "%   coherence time\"). Outras inversões: requisitos-tempo.tex:43 e simulacao.tex:62.",
+        "Hardware implementations of matrix inversion already exist in MIMO detectors, \\textcolor{GREEN}{some using} Cholesky decomposition, an exact inversion method\\textcolor{GREEN}{. None of them is} in the context of BCD-MMSE (Chapter~\\ref{chap:relatedwork}). Field-Programmable Gate Arrays (FPGAs) are",
+        "a promising target for this operation. They offer higher computing efficiency and lower transfer latency than GPUs~\\cite{jeon2019,li2019cd}.",
+        "% FONTE: zhao2025jsac paper.md:33; jeon2019 L438 e L510; li2019cd L216.",
+        ""
+      ],
+      "line": "This work proposes and evaluates a fixed-point FPGA accelerator for the inversion of $\\mathbf G_c$. The system considered has a single cell, that is, the area served by one BS. \\textcolor{GREEN}{For simplicity,} the non-target UEs \\textcolor{GREEN}{are placed} in the same cell as the UEs served by the BS (target UEs). The accelerator uses Cholesky decomposition, which works with a non-diagonal noise covariance.",
+      "after": [
+        "",
+        "First, a Python simulator selects the fixed-point format by the increase in Signal-to-Noise Ratio (SNR) relative to the 64-bit floating-point inversion, measured on the Symbol Error Rate (SER) curves\\textcolor{GREEN}{. Two thresholds are used} for this increase: one in which the SER curve is almost identical to the floating-point one (0.1dB), and another with the largest acceptable increase (3dB). Then, the accelerator is implemented with architectures for UEs of different mobility, that is, different movement speeds. Each architecture is sized to invert the $\\mathbf G_c$ matrices of one DU, one per PRB, within the duration of the coherence block, before the next set of noise samples arrives. The architectures are evaluated by resource usage, power, energy per inversion, throughput, and delay. Finally, the formats and the architectures are compared by SNR increase, power, and energy.",
+        "% FONTE: limites: formato.tex:6. Tamanhos: setup-hardware.tex:20; 32x32 só sem otimização:",
+        "%   conclusao.tex e hardware.tex. Vazão e atraso: requisitos-tempo.tex:43 (subsec:restricao-vazao).",
+        "%   Célula: covariancia.tex:31. Ponto flutuante 64 bits e limites: formato.tex:3-6. Mobilidade:"
+      ]
+    }
+  },
+  {
+    "n": 26,
+    "threadId": "6b04682eebe9920cf5000001",
+    "docId": "6af2064b27ac81d41c899608",
+    "path": "chapters/INTRODUCAO.tex",
+    "position": 4809,
+    "line": 42,
+    "column": 363,
+    "selectedText": "the largest acceptable",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b046857736cf275aa6891a4",
+        "content": "a larger increase (não podemos argumentar que é a máxima aceitável)",
+        "timestamp": 1795450967804,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 37,
+      "endLine": 47,
+      "before": [
+        "a promising target for this operation. They offer higher computing efficiency and lower transfer latency than GPUs~\\cite{jeon2019,li2019cd}.",
+        "% FONTE: zhao2025jsac paper.md:33; jeon2019 L438 e L510; li2019cd L216.",
+        "",
+        "This work proposes and evaluates a fixed-point FPGA accelerator for the inversion of $\\mathbf G_c$. The system considered has a single cell, that is, the area served by one BS. \\textcolor{GREEN}{For simplicity,} the non-target UEs \\textcolor{GREEN}{are placed} in the same cell as the UEs served by the BS (target UEs). The accelerator uses Cholesky decomposition, which works with a non-diagonal noise covariance.",
+        ""
+      ],
+      "line": "First, a Python simulator selects the fixed-point format by the increase in Signal-to-Noise Ratio (SNR) relative to the 64-bit floating-point inversion, measured on the Symbol Error Rate (SER) curves\\textcolor{GREEN}{. Two thresholds are used} for this increase: one in which the SER curve is almost identical to the floating-point one (0.1dB), and another with the largest acceptable increase (3dB). Then, the accelerator is implemented with architectures for UEs of different mobility, that is, different movement speeds. Each architecture is sized to invert the $\\mathbf G_c$ matrices of one DU, one per PRB, within the duration of the coherence block, before the next set of noise samples arrives. The architectures are evaluated by resource usage, power, energy per inversion, throughput, and delay. Finally, the formats and the architectures are compared by SNR increase, power, and energy.",
+      "after": [
+        "% FONTE: limites: formato.tex:6. Tamanhos: setup-hardware.tex:20; 32x32 só sem otimização:",
+        "%   conclusao.tex e hardware.tex. Vazão e atraso: requisitos-tempo.tex:43 (subsec:restricao-vazao).",
+        "%   Célula: covariancia.tex:31. Ponto flutuante 64 bits e limites: formato.tex:3-6. Mobilidade:",
+        "%   condicoes-teste.tex (perfis de mobilidade). 275 por T_c: requisitos-tempo.tex (eq:restriction-flow).",
+        "%   Comparação: compromisso.tex (subsec:resultados-compromisso)."
+      ]
+    }
+  },
+  {
+    "n": 27,
+    "threadId": "6b04691efa29533dbe000001",
+    "docId": "6af2064b27ac81d41c899608",
+    "path": "chapters/INTRODUCAO.tex",
+    "position": 5308,
+    "line": 42,
+    "column": 862,
+    "selectedText": "by SNR increase, power, and energy.\n% FONTE: limites: formato.tex:6. Tamanhos: setup-hardware.tex:20; 32x32 só sem ",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b046947208e22f8cddc79fb",
+        "content": "assim, se tu quiser reorganizar esses dois parágrafos, eu sugiro: um pouco menos de detalhes técnicos (exemplo, que tu colocou non-target UEs na mesma célula, isso não é importante nesse ponto)\no que eu colocaria: uma coisa tipo (com bullets \"\\itemize\")\nThe main contributions os this work are:\n* The implementation of a matrix inversion accelerator based on the Cholesky...\n* An analysis of the impact of different quantizations on the SER ...\n* An analysis of the real-time feasibility of the use the implemented accelerators considering different...",
+        "timestamp": 1795451207308,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 37,
+      "endLine": 47,
+      "before": [
+        "a promising target for this operation. They offer higher computing efficiency and lower transfer latency than GPUs~\\cite{jeon2019,li2019cd}.",
+        "% FONTE: zhao2025jsac paper.md:33; jeon2019 L438 e L510; li2019cd L216.",
+        "",
+        "This work proposes and evaluates a fixed-point FPGA accelerator for the inversion of $\\mathbf G_c$. The system considered has a single cell, that is, the area served by one BS. \\textcolor{GREEN}{For simplicity,} the non-target UEs \\textcolor{GREEN}{are placed} in the same cell as the UEs served by the BS (target UEs). The accelerator uses Cholesky decomposition, which works with a non-diagonal noise covariance.",
+        ""
+      ],
+      "line": "First, a Python simulator selects the fixed-point format by the increase in Signal-to-Noise Ratio (SNR) relative to the 64-bit floating-point inversion, measured on the Symbol Error Rate (SER) curves\\textcolor{GREEN}{. Two thresholds are used} for this increase: one in which the SER curve is almost identical to the floating-point one (0.1dB), and another with the largest acceptable increase (3dB). Then, the accelerator is implemented with architectures for UEs of different mobility, that is, different movement speeds. Each architecture is sized to invert the $\\mathbf G_c$ matrices of one DU, one per PRB, within the duration of the coherence block, before the next set of noise samples arrives. The architectures are evaluated by resource usage, power, energy per inversion, throughput, and delay. Finally, the formats and the architectures are compared by SNR increase, power, and energy.",
+      "after": [
+        "% FONTE: limites: formato.tex:6. Tamanhos: setup-hardware.tex:20; 32x32 só sem otimização:",
+        "%   conclusao.tex e hardware.tex. Vazão e atraso: requisitos-tempo.tex:43 (subsec:restricao-vazao).",
+        "%   Célula: covariancia.tex:31. Ponto flutuante 64 bits e limites: formato.tex:3-6. Mobilidade:",
+        "%   condicoes-teste.tex (perfis de mobilidade). 275 por T_c: requisitos-tempo.tex (eq:restriction-flow).",
+        "%   Comparação: compromisso.tex (subsec:resultados-compromisso)."
+      ]
+    }
+  },
+  {
+    "n": 28,
     "threadId": "6afe0e8272078d1907000001",
     "docId": "6af20645d64bdb249db79ec5",
     "path": "chapters/METODOLOGIA/arquiteturas-hardware.tex",
@@ -7,7 +1158,7 @@
     "line": 1,
     "column": 54,
     "selectedText": "\\textcolor{red}{Besides the formats chosen in Section~\\ref{sec:resultados-formato},",
-    "resolved": false,
+    "resolved": true,
     "messages": [
       {
         "id": "6afe0e82baa8572e9e2f615d",
@@ -36,6 +1187,7 @@
     }
   },
   {
+    "n": 29,
     "threadId": "6afe0e8b83f11644ac000001",
     "docId": "6af20645d64bdb249db79ec5",
     "path": "chapters/METODOLOGIA/arquiteturas-hardware.tex",
@@ -43,7 +1195,7 @@
     "line": 1,
     "column": 138,
     "selectedText": "$\\langle 20,8\\rangle$ in \\texttt{AP\\_RND\\_ZERO}/\\texttt{AP\\_WRAP} and $\\langle 18,8\\rangle$ in \\texttt{AP\\_TRN}/\\texttt{AP\\_SAT} were also synthesized, and they appear in the hardware results and in the trade-off (Section~\\ref{subsec:resultados-compromisso}).",
-    "resolved": false,
+    "resolved": true,
     "messages": [
       {
         "id": "6afe0e8cb73afc2b65fa6bee",
@@ -72,6 +1224,7 @@
     }
   },
   {
+    "n": 30,
     "threadId": "6afe0fbd0bbd6f317b000001",
     "docId": "6af20645d64bdb249db79ec5",
     "path": "chapters/METODOLOGIA/arquiteturas-hardware.tex",
@@ -79,7 +1232,7 @@
     "line": 13,
     "column": 298,
     "selectedText": "When the number of matrices per cycle is less than $n$, groups of these matrices are processed in alternating cycles.",
-    "resolved": false,
+    "resolved": true,
     "messages": [
       {
         "id": "6afe0fbeb73afc2b65fa6c2c",
@@ -125,6 +1278,7 @@
     }
   },
   {
+    "n": 31,
     "threadId": "6afe10665cf539407b000001",
     "docId": "6af20645d64bdb249db79ec5",
     "path": "chapters/METODOLOGIA/arquiteturas-hardware.tex",
@@ -132,7 +1286,7 @@
     "line": 30,
     "column": 241,
     "selectedText": "extbf{Matrices per}\\\\\\textbf{cycle",
-    "resolved": false,
+    "resolved": true,
     "messages": [
       {
         "id": "6afe10664c0a0f4d03a4c650",
@@ -167,6 +1321,7 @@
     }
   },
   {
+    "n": 32,
     "threadId": "6afe12898082015db6000001",
     "docId": "6af20645d64bdb249db79ec5",
     "path": "chapters/METODOLOGIA/arquiteturas-hardware.tex",
@@ -174,7 +1329,7 @@
     "line": 118,
     "column": 1,
     "selectedText": "\\centering\n\\includegraphics{Images/FLUXO/hw_c2.pdf}",
-    "resolved": false,
+    "resolved": true,
     "messages": [
       {
         "id": "6afe1289369865f771e58bee",
@@ -209,6 +1364,7 @@
     }
   },
   {
+    "n": 33,
     "threadId": "6afe181ae1503f4357000001",
     "docId": "6af20645d64bdb249db79ec5",
     "path": "chapters/METODOLOGIA/arquiteturas-hardware.tex",
@@ -216,7 +1372,7 @@
     "line": 158,
     "column": 1,
     "selectedText": "\\includegraphics{Images/FLUXO/hw_c3.pdf}",
-    "resolved": false,
+    "resolved": true,
     "messages": [
       {
         "id": "6afe181a736cf275aa6774f1",
@@ -251,6 +1407,7 @@
     }
   },
   {
+    "n": 34,
     "threadId": "6afda3aa2d63752092000001",
     "docId": "6af2107595e09f03a50fb2e5",
     "path": "chapters/METODOLOGIA/condicoes-teste.tex",
@@ -258,7 +1415,7 @@
     "line": 1,
     "column": 189,
     "selectedText": " The simulation does not include a time axis",
-    "resolved": false,
+    "resolved": true,
     "messages": [
       {
         "id": "6afda3aa63086c379233da18",
@@ -287,6 +1444,7 @@
     }
   },
   {
+    "n": 35,
     "threadId": "6afd9d185c23dc5c9b000001",
     "docId": "6af2064710697dfb692431d0",
     "path": "chapters/METODOLOGIA/configuracoes.tex",
@@ -294,7 +1452,7 @@
     "line": 1,
     "column": 362,
     "selectedText": "QPSK or 16-QAM modulation",
-    "resolved": false,
+    "resolved": true,
     "messages": [
       {
         "id": "6afd9d19baa8572e9e2f3f99",
@@ -323,6 +1481,7 @@
     }
   },
   {
+    "n": 36,
     "threadId": "6afe0028fdbd2719c4000001",
     "docId": "6af2064439f8cb65add7e961",
     "path": "chapters/METODOLOGIA/formato.tex",
@@ -363,6 +1522,7 @@
     }
   },
   {
+    "n": 37,
     "threadId": "6afe04f512c14d5752000001",
     "docId": "6af2064439f8cb65add7e961",
     "path": "chapters/METODOLOGIA/formato.tex",
@@ -405,6 +1565,7 @@
     }
   },
   {
+    "n": 38,
     "threadId": "6afe05c5f004d361d7000001",
     "docId": "6af2064439f8cb65add7e961",
     "path": "chapters/METODOLOGIA/formato.tex",
@@ -447,6 +1608,7 @@
     }
   },
   {
+    "n": 39,
     "threadId": "6afe061d66167c15c7000001",
     "docId": "6af2064439f8cb65add7e961",
     "path": "chapters/METODOLOGIA/formato.tex",
@@ -489,6 +1651,7 @@
     }
   },
   {
+    "n": 40,
     "threadId": "6afe062cc47bbd2030000001",
     "docId": "6af2064439f8cb65add7e961",
     "path": "chapters/METODOLOGIA/formato.tex",
@@ -532,6 +1695,7 @@
     }
   },
   {
+    "n": 41,
     "threadId": "6afe065b60621960d0000001",
     "docId": "6af2064439f8cb65add7e961",
     "path": "chapters/METODOLOGIA/formato.tex",
@@ -585,6 +1749,7 @@
     }
   },
   {
+    "n": 42,
     "threadId": "6afe0788213d025984000001",
     "docId": "6af2064439f8cb65add7e961",
     "path": "chapters/METODOLOGIA/formato.tex",
@@ -639,6 +1804,7 @@
     }
   },
   {
+    "n": 43,
     "threadId": "6afe09aa69f8c93488000001",
     "docId": "6af2064439f8cb65add7e961",
     "path": "chapters/METODOLOGIA/formato.tex",
@@ -681,6 +1847,7 @@
     }
   },
   {
+    "n": 44,
     "threadId": "6afe0e446b3f4c3966000001",
     "docId": "6af2064439f8cb65add7e961",
     "path": "chapters/METODOLOGIA/formato.tex",
@@ -723,6 +1890,7 @@
     }
   },
   {
+    "n": 45,
     "threadId": "6afe0c0d33828745b4000001",
     "docId": "6af2064439f8cb65add7e961",
     "path": "chapters/METODOLOGIA/formato.tex",
@@ -766,6 +1934,7 @@
     }
   },
   {
+    "n": 46,
     "threadId": "6afe0d625d23484933000001",
     "docId": "6af2064439f8cb65add7e961",
     "path": "chapters/METODOLOGIA/formato.tex",
@@ -802,6 +1971,7 @@
     }
   },
   {
+    "n": 47,
     "threadId": "6afdfdf45a45da7f7f000001",
     "docId": "6af21081b4e42fbdeefc077f",
     "path": "chapters/METODOLOGIA/requisitos-tempo.tex",
@@ -845,6 +2015,7 @@
     }
   },
   {
+    "n": 48,
     "threadId": "6afdfe6f52fd4e23ea000001",
     "docId": "6af21081b4e42fbdeefc077f",
     "path": "chapters/METODOLOGIA/requisitos-tempo.tex",
@@ -884,6 +2055,7 @@
     }
   },
   {
+    "n": 49,
     "threadId": "6afd9af0cb88f94da7000001",
     "docId": "6af20649737291238b3d8a85",
     "path": "chapters/METODOLOGIA/setup-hardware.tex",
@@ -891,7 +2063,7 @@
     "line": 11,
     "column": 26,
     "selectedText": "described",
-    "resolved": false,
+    "resolved": true,
     "messages": [
       {
         "id": "6afd9af0baa8572e9e2f3ee5",
@@ -926,6 +2098,7 @@
     }
   },
   {
+    "n": 50,
     "threadId": "6afd90c5f7d8ce398c000001",
     "docId": "6af2108c7d7d5adceef442a3",
     "path": "chapters/METODOLOGIA/simulacao.tex",
@@ -933,7 +2106,7 @@
     "line": 17,
     "column": 1,
     "selectedText": "\\begin{figure}[!ht]\n\\caption{Simulation flow: QuaDRiGa channels, Python simulator and fixed-point inverse.}\n\\label{fig:fluxo_simulacao}\n\\vspace{4pt} % a classe zera o espaço entre a caption e a figura\n\\centering\n\\includegraphics{Images/FLUXO/simulacao_a.pdf}\n\\vspace{4pt}\n\\legend{Source: the author.}\n\\end{figure}",
-    "resolved": false,
+    "resolved": true,
     "messages": [
       {
         "id": "6afd90c633846f229dddd3ec",
@@ -968,6 +2141,7 @@
     }
   },
   {
+    "n": 51,
     "threadId": "6afd945ff3043d11a3000001",
     "docId": "6af2108c7d7d5adceef442a3",
     "path": "chapters/METODOLOGIA/simulacao.tex",
@@ -975,7 +2149,7 @@
     "line": 43,
     "column": 676,
     "selectedText": "The ZF does not utilize the noise samples $\\mathbf{n}^i$",
-    "resolved": false,
+    "resolved": true,
     "messages": [
       {
         "id": "6afd945f369865f771e56779",
@@ -1010,6 +2184,49 @@
     }
   },
   {
+    "n": 52,
+    "threadId": "6b05a09d6939092110000001",
+    "docId": "6afb3e28e513819da82c3ca1",
+    "path": "chapters/NOTA-SOBRE-IA.tex",
+    "position": 1300,
+    "line": 12,
+    "column": 224,
+    "selectedText": "que a autora tem.",
+    "resolved": false,
+    "messages": [
+      {
+        "id": "6b05a0c659411fa8073067c0",
+        "content": "aos quais a autora tem acesso",
+        "timestamp": 1795530950565,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 7,
+      "endLine": 16,
+      "before": [
+        "",
+        "\\textcolor{red}{O assistente ajudou a resumir as referências, a escrever e depurar o simulador e os scripts dos testes em ponto fixo, o código HLS e os scripts de síntese, implementação e potência. Ele também escreveu os scripts das figuras e tabelas e rascunhos de seções em português, que a autora reescreveu e traduziu.}",
+        "",
+        "\\textcolor{red}{A autora escolheu o tema, o escopo e o artigo base. Ela definiu os critérios de escolha dos formatos, a FPGA alvo e as arquiteturas testadas, fez as rodadas no servidor e decidiu o que cada figura conclui. A versão final do texto é dela.}",
+        ""
+      ],
+      "line": "\\textcolor{red}{O assistente errou em alguns pontos, como propor referências de memória e calcular um tempo com a média errada de ciclos. A autora corrigiu esses erros na revisão. Por isso, só entram citações de documentos que a autora tem.}",
+      "after": [
+        "",
+        "% CONFERIR: a autora confirma se essa frase vale para todo o texto.",
+        "\\textcolor{red}{Os números do texto vêm dos relatórios e dos registros das ferramentas, e não da resposta do assistente.}",
+        ""
+      ]
+    }
+  },
+  {
+    "n": 53,
     "threadId": "6b0092334edd71635c000001",
     "docId": "6afb3e28e513819da82c3ca1",
     "path": "chapters/NOTA-SOBRE-IA.tex",
@@ -1048,6 +2265,7 @@
     }
   },
   {
+    "n": 54,
     "threadId": "6b008e8ef98e955003000001",
     "docId": "6af2063134cd2d614271e860",
     "path": "chapters/RESULTADOS/compromisso.tex",
@@ -1090,6 +2308,7 @@
     }
   },
   {
+    "n": 55,
     "threadId": "6b008f83d5c3aa1442000001",
     "docId": "6af2063134cd2d614271e860",
     "path": "chapters/RESULTADOS/compromisso.tex",
@@ -1132,6 +2351,7 @@
     }
   },
   {
+    "n": 56,
     "threadId": "6aff24e1aaef357eae000001",
     "docId": "6af20635c3208b074a94adb0",
     "path": "chapters/RESULTADOS/formatos.tex",
@@ -1174,6 +2394,7 @@
     }
   },
   {
+    "n": 57,
     "threadId": "6aff299dec1c203ba6000001",
     "docId": "6af20635c3208b074a94adb0",
     "path": "chapters/RESULTADOS/formatos.tex",
@@ -1216,6 +2437,7 @@
     }
   },
   {
+    "n": 58,
     "threadId": "6aff2fbeee8f633ab9000001",
     "docId": "6af20635c3208b074a94adb0",
     "path": "chapters/RESULTADOS/formatos.tex",
@@ -1258,6 +2480,7 @@
     }
   },
   {
+    "n": 59,
     "threadId": "6b007f2d47715b3481000001",
     "docId": "6af20635c3208b074a94adb0",
     "path": "chapters/RESULTADOS/formatos.tex",
@@ -1300,6 +2523,7 @@
     }
   },
   {
+    "n": 60,
     "threadId": "6b008125a9853d6062000001",
     "docId": "6af20635c3208b074a94adb0",
     "path": "chapters/RESULTADOS/formatos.tex",
@@ -1342,6 +2566,7 @@
     }
   },
   {
+    "n": 61,
     "threadId": "6b00838bc656d10dcd000001",
     "docId": "6af20635c3208b074a94adb0",
     "path": "chapters/RESULTADOS/formatos.tex",
@@ -1384,6 +2609,7 @@
     }
   },
   {
+    "n": 62,
     "threadId": "6b008474408fdb2024000001",
     "docId": "6af20635c3208b074a94adb0",
     "path": "chapters/RESULTADOS/formatos.tex",
@@ -1424,6 +2650,7 @@
     }
   },
   {
+    "n": 63,
     "threadId": "6b0089093e42f234aa000001",
     "docId": "6af20638820d792999ee16ef",
     "path": "chapters/RESULTADOS/hardware.tex",
@@ -1466,6 +2693,7 @@
     }
   },
   {
+    "n": 64,
     "threadId": "6b0089c87dfbb0315d000001",
     "docId": "6af20638820d792999ee16ef",
     "path": "chapters/RESULTADOS/hardware.tex",
@@ -1508,6 +2736,7 @@
     }
   },
   {
+    "n": 65,
     "threadId": "6b008a86741f890332000001",
     "docId": "6af20638820d792999ee16ef",
     "path": "chapters/RESULTADOS/hardware.tex",
@@ -1550,6 +2779,7 @@
     }
   },
   {
+    "n": 66,
     "threadId": "6b008c8022b38e7fa2000001",
     "docId": "6af20638820d792999ee16ef",
     "path": "chapters/RESULTADOS/hardware.tex",
@@ -1592,6 +2822,7 @@
     }
   },
   {
+    "n": 67,
     "threadId": "6b00909a5dfd07629f000001",
     "docId": "6af20633820d792999ee1194",
     "path": "chapters/RESULTADOS/latencia-vazao.tex",
@@ -1634,6 +2865,7 @@
     }
   },
   {
+    "n": 68,
     "threadId": "6b0093e5b17de87691000001",
     "docId": "6af20633820d792999ee1194",
     "path": "chapters/RESULTADOS/latencia-vazao.tex",
@@ -1677,6 +2909,7 @@
     }
   },
   {
+    "n": 69,
     "threadId": "6b00912c08663c5286000001",
     "docId": "6af20633820d792999ee1194",
     "path": "chapters/RESULTADOS/latencia-vazao.tex",
@@ -1715,6 +2948,295 @@
         "",
         "The inversion of $\\mathbf G_c$, however, is only one part of the equalization, and equalization is only one of the baseband tasks of the BS (Section~\\ref{sec:sistemas-MIMO}). A complete delay analysis would need to add the time of the other tasks, of the covariance estimation, of the other steps of BCD-MMSE, and of the data exchange between the DUs, which this work does not consider (Section~\\ref{subsec:restricao-vazao}).",
         ""
+      ]
+    }
+  },
+  {
+    "n": 70,
+    "threadId": "6b0594ce5cbee42fc2000001",
+    "docId": "6b03bfe8143915e4ba26d87a",
+    "path": "chapters/TRABALHOS_RELACIONADOS/cholesky.tex",
+    "position": 1886,
+    "line": 14,
+    "column": 183,
+    "selectedText": "\\cite{gangarajaiah2017cholesky}.",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b0594f7f6d52f777e636c73",
+        "content": "ref quebrada",
+        "timestamp": 1795527927941,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 9,
+      "endLine": 19,
+      "before": [
+        "The BD-NS-EPA detector also inverts block-diagonal sub-matrices by Cholesky, in a 65~nm ASIC, with an average of 11 bits for each of the real and imaginary parts. Each inversion occupies 12.04~kGE of the 2,595~kGE of the detector \\cite{wang2023bdnsepa}.",
+        "% FONTE: wang2023bdnsepa (referencias/inversion avoidance/An_Efficient_Approximate_..._Neumann-Series.md):",
+        "%   L610 (receptor centralizado); Seç. \"BD-Matrix Inversion Based on Cholesky\" e Alg. 3, linha 7; L48 (ASIC);",
+        "%   L86 (canal com R e T), L425 (ordem 2 m_UE), L464 (128 x 32, m = 16, m_UE = 2, kappa = 0,05), L536 (11 bits em média nas partes real e imaginária), Tab. II e L603.",
+        ""
+      ],
+      "line": "A ZF detector uses a 28~nm ASIC unit that only factors the matrix, and another unit performs the substitution. It uses 13 bits and was sized for 20 million factorizations per second \\cite{gangarajaiah2017cholesky}.",
+      "after": [
+        "% FONTE: gangarajaiah2017cholesky (referencias/Cholesky/A_Cholesky_decomposition_based_..._adaptive_interpolation.md) L8, L17, L29 (AWGN), L170 (13 bits, 20 M CD/s, FBS à parte), Tab. II (L175-L190).",
+        "",
+        "The three detectors are centralized~\\cite{wang2021tlbdinsa,wang2023bdnsepa,gangarajaiah2017cholesky}.",
+        "% FONTE: wang2021tlbdinsa L593 (só uma BS; descentralizado como trabalho futuro); wang2023bdnsepa L610; gangarajaiah2017cholesky L8 (uma BS).",
+        "Table~\\ref{tab:hw_cholesky_cenario} shows the scenario of these detectors, and Table~\\ref{tab:hw_cholesky} compares only the inversion or the factorization, including LDL (Section~\\ref{sec:metodos-inversao})."
+      ]
+    }
+  },
+  {
+    "n": 71,
+    "threadId": "6b0594f95ea76475c2000001",
+    "docId": "6b03bfe8143915e4ba26d87a",
+    "path": "chapters/TRABALHOS_RELACIONADOS/cholesky.tex",
+    "position": 3411,
+    "line": 43,
+    "column": 44,
+    "selectedText": "\\citesp{wang2023bdnsepa}, \\citesp{gangarajaiah2017cholesky} ",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b05952216530b6df2d12201",
+        "content": "refs quebradas",
+        "timestamp": 1795527970755,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 38,
+      "endLine": 48,
+      "before": [
+        "\\hline",
+        "This work & 128/256 & 8/12 & 16/32 & TDL \\\\",
+        "\\hline",
+        "\\end{tabular}",
+        "\\vspace{4pt}"
+      ],
+      "line": "\\legend{Source: \\citesp{wang2021tlbdinsa}, \\citesp{wang2023bdnsepa}, \\citesp{gangarajaiah2017cholesky} and the author.}",
+      "after": [
+        "\\end{table}",
+        "",
+        "\\begin{table}[htbp]",
+        "\\centering",
+        "\\caption[Hardware results of the Cholesky inversion or factorization.]{Hardware results of the Cholesky inversion or factorization, without the rest of the detector. LDL: \\cite{ingemarsson2016ldl}. Gangarajaiah: \\cite{gangarajaiah2017cholesky}. This work: range across the formats; energy is the dynamic power times the interval between inversions (Section~\\ref{subsec:hw-potencia}). Block order: dimension of the inverted matrix. kGE: kilo gate-equivalent. $^{a}$Factorization only, without the substitution. $^{b}$Normalized by the authors to 28~nm and 0.8~V. $^{c}$Batch of 32 matrices. --: not reported.}"
+      ]
+    }
+  },
+  {
+    "n": 72,
+    "threadId": "6b05950cfc46cd02e1000001",
+    "docId": "6b03bfe8143915e4ba26d87a",
+    "path": "chapters/TRABALHOS_RELACIONADOS/cholesky.tex",
+    "position": 6698,
+    "line": 76,
+    "column": 46,
+    "selectedText": "\\citesp{wang2023bdnsepa}, \\citesp{gangarajaiah2017cholesky} and the author.}",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b0595357c227eade959a559",
+        "content": "refs quebradas",
+        "timestamp": 1795527989813,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 71,
+      "endLine": 81,
+      "before": [
+        "\\hline",
+        "No opt. & XCU50 & 32 & \\begin{tabular}[t]{@{}c@{}}4,162 to\\\\9,042\\end{tabular} & \\begin{tabular}[t]{@{}c@{}}2,268 to\\\\4,372\\end{tabular} & \\begin{tabular}[t]{@{}c@{}}83 to\\\\184\\end{tabular} & 100 & \\begin{tabular}[t]{@{}c@{}}138,897 to\\\\194,370\\end{tabular} & \\begin{tabular}[t]{@{}c@{}}2.25 to\\\\2.28\\end{tabular} & \\begin{tabular}[t]{@{}c@{}}48.61 to\\\\126.34\\end{tabular} \\\\",
+        "\\hline",
+        "\\end{tabular}",
+        "\\vspace{4pt}"
+      ],
+      "line": "\\legend{Source: \\citesp{ingemarsson2016ldl}, \\citesp{wang2023bdnsepa}, \\citesp{gangarajaiah2017cholesky} and the author.}",
+      "after": [
+        "\\end{table}",
+        "% FONTE: wang2021tlbdinsa L530-L546 (FPGA, m = 4 e m_UE = 2 em L582) e L564-L573 (ASIC);",
+        "%   wang2023bdnsepa Tab. II (L552-L566, coluna kappa = 0,05). Este trabalho: configuracoes.tex L1 (M, C, K),",
+        "%   condicoes-teste.tex (velocidades), arquiteturas-hardware.tex tab:hw-arquiteturas (ciclos), requisitos-tempo.tex L18 (100 MHz);",
+        "%   recursos e potência: hardware/resultados_servidor/resultados_vivado_servidor.csv (9090 e 114_sistolico, 16 x 16);"
+      ]
+    }
+  },
+  {
+    "n": 73,
+    "threadId": "6b059435ae482950bb000001",
+    "docId": "6b03bfe6e66cf4e20d07d095",
+    "path": "chapters/TRABALHOS_RELACIONADOS/inversao-metodos.tex",
+    "position": 222,
+    "line": 2,
+    "column": 156,
+    "selectedText": "but the substitutions are performed for each symbol~\\cite{li-tradeofs}.",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b05945f8926e5274538f893",
+        "content": "e o que isso significa e implica?",
+        "timestamp": 1795527775085,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 1,
+      "endLine": 7,
+      "before": [
+        "One work compares explicit and implicit Cholesky inversion in DBP."
+      ],
+      "line": "The implicit form only factors the matrix and solves the system by substitution. Its cubic term is five times smaller than that of the explicit inversion, but the substitutions are performed for each symbol~\\cite{li-tradeofs}.",
+      "after": [
+        "% FONTE: li-tradeofs L123 (10/3 U^3, explícita) e L131 (2/3 U^3 e 4U^2 por símbolo, implícita).",
+        "",
+        "The LDL factorization writes \\textcolor{GREEN}{an $N \\times N$ matrix} as $\\mathbf A = \\mathbf L\\mathbf D\\mathbf L^H$, with $\\mathbf D$ diagonal. It computes no square roots and uses only the $N$ values $1/D_i$, one for each diagonal element of $\\mathbf D$ \\cite{ingemarsson2016ldl}. The module of this work also obtains $\\mathbf D$, but computes $\\mathbf D^{1/2}$ to reach the Cholesky decomposition (Section~\\ref{subsec:hw-modulo}). Like LDL, SDF-SGR avoids the square root and replaces the divisions with shifts \\cite{yu2015inversion}.",
+        "% FONTE: ingemarsson2016ldl L25 (sem raiz, N recíprocos) e L47 (1/D nas células da diagonal); yu2015inversion L8; setup-hardware.tex L33 (etapas D e D^{1/2}).",
+        ""
+      ]
+    }
+  },
+  {
+    "n": 74,
+    "threadId": "6b05949de9825c4964000001",
+    "docId": "6b03bfe6e66cf4e20d07d095",
+    "path": "chapters/TRABALHOS_RELACIONADOS/inversao-metodos.tex",
+    "position": 792,
+    "line": 5,
+    "column": 402,
+    "selectedText": "(Section~\\ref{subsec:hw-modulo}). Like LDL, SDF-SGR avoids the square root and replaces the divisions with shifts \\cite{yu2015inversion}.",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b0594c68c963b50dd742fc6",
+        "content": "seria bom reforçar, nesta seção, por que tu escolheu usar a inversa por Cholesky",
+        "timestamp": 1795527878979,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 1,
+      "endLine": 7,
+      "before": [
+        "One work compares explicit and implicit Cholesky inversion in DBP.",
+        "The implicit form only factors the matrix and solves the system by substitution. Its cubic term is five times smaller than that of the explicit inversion, but the substitutions are performed for each symbol~\\cite{li-tradeofs}.",
+        "% FONTE: li-tradeofs L123 (10/3 U^3, explícita) e L131 (2/3 U^3 e 4U^2 por símbolo, implícita).",
+        ""
+      ],
+      "line": "The LDL factorization writes \\textcolor{GREEN}{an $N \\times N$ matrix} as $\\mathbf A = \\mathbf L\\mathbf D\\mathbf L^H$, with $\\mathbf D$ diagonal. It computes no square roots and uses only the $N$ values $1/D_i$, one for each diagonal element of $\\mathbf D$ \\cite{ingemarsson2016ldl}. The module of this work also obtains $\\mathbf D$, but computes $\\mathbf D^{1/2}$ to reach the Cholesky decomposition (Section~\\ref{subsec:hw-modulo}). Like LDL, SDF-SGR avoids the square root and replaces the divisions with shifts \\cite{yu2015inversion}.",
+      "after": [
+        "% FONTE: ingemarsson2016ldl L25 (sem raiz, N recíprocos) e L47 (1/D nas células da diagonal); yu2015inversion L8; setup-hardware.tex L33 (etapas D e D^{1/2}).",
+        ""
+      ]
+    }
+  },
+  {
+    "n": 75,
+    "threadId": "6b059582edc1b644e8000001",
+    "docId": "6b03bfedaf1e33b1fad107b7",
+    "path": "chapters/TRABALHOS_RELACIONADOS/lacuna.tex",
+    "position": 5245,
+    "line": 81,
+    "column": 57,
+    "selectedText": "The algorithm exists\\textcolor{GREEN}{, but it has no hardware implementation}~\\cite{zhao2025jsac}",
+    "resolved": true,
+    "messages": [
+      {
+        "id": "6b0595abfcef1eea59c56337",
+        "content": "essa frase tá muito claude..",
+        "timestamp": 1795528107352,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 76,
+      "endLine": 82,
+      "before": [
+        "%     Este trabalho: METODOLOGIA/setup-hardware.tex e RESULTADOS.",
+        "",
+        "None of the surveyed hardware works meets all three conditions of this work: (1)~colored noise",
+        "with a non-diagonal local covariance $\\hat{\\mathbf{R}}_{cc}$;",
+        "(2)~decentralized LMMSE equalization under the BCD-MMSE framework; and"
+      ],
+      "line": "(3)~FPGA implementation with measured resource metrics. The algorithm exists\\textcolor{GREEN}{, but it has no hardware implementation}~\\cite{zhao2025jsac}. This work fills this gap with a hardware analysis of the $M_c \\times M_c$ Cholesky inversion of BCD-MMSE.",
+      "after": [
+        ""
+      ]
+    }
+  },
+  {
+    "n": 76,
+    "threadId": "6b0593bc6e474d3f2d000001",
+    "docId": "6af2062f10697dfb692401a5",
+    "path": "chapters/TRABALHOS_RELACIONADOS/trabalhos_decentralizado.tex",
+    "position": 1361,
+    "line": 11,
+    "column": 168,
+    "selectedText": "RLS",
+    "resolved": false,
+    "messages": [
+      {
+        "id": "6b0593e5f6d52f777e636c0b",
+        "content": "e o que é isso, por sua vez?",
+        "timestamp": 1795527653952,
+        "user_id": "5b0440a6abb72139e3c9bca4",
+        "user": {
+          "id": "5b0440a6abb72139e3c9bca4",
+          "first_name": "gabriel.nazar",
+          "email": "gabriel.nazar@gmail.com"
+        }
+      }
+    ],
+    "context": {
+      "startLine": 6,
+      "endLine": 16,
+      "before": [
+        "in~\\cite{jeon2019}. In PD, a central unit sums the local vectors $\\mathbf H_c^H\\mathbf y_c$ and Gram matrices $\\mathbf H_c^H\\mathbf H_c$ (Section~\\ref{subsec:equalization}) and equalizes. In FD, each cluster equalizes locally, and the central unit takes a weighted average of the estimates \\cite{jeon2019}.",
+        "% FONTE: jeon2019 L53, L105 (y_c^MRC = H_c^H y_c e G_c = H_c^H H_c) e L119.",
+        "",
+        "Other works use the chain topology, in which the estimate passes from one cluster to the next. A recursive MMSE chain",
+        "uses an $M_c \\times M_c$ inversion per cluster, achieves"
+      ],
+      "line": "centralized-MMSE equivalence, and supports early termination based on channel quality~\\cite{zheng2022}. The Groupwise Recursive Least Squares (GRLS) algorithm extends RLS from one to several antennas per DU~\\cite{chen2024grls}.",
+      "after": [
+        "% FONTE: zheng2022 L8 (resumo); chen2024grls L8 (resumo).",
+        "",
+        "Some algorithms avoid the inversion.",
+        "In the daisy-chain coordinate-descent algorithm, each node updates the estimate with its own data, without a central node~\\cite{rodriguezsanchez2020}. The Kaczmarz method solves $\\mathbf y = \\mathbf H\\mathbf s$ one equation at a time: each node corrects the estimate with its own equation and passes it on. The Bayesian Distributed Kaczmarz algorithm also estimates and removes the noise at each iteration \\cite{croisfelt2021}.",
+        "% FONTE: croisfelt2021 L8 (resumo, receptor bayesiano) e L78-L79 (cada nó conhece a m-ésima equação; atualização de Kaczmarz)."
       ]
     }
   }

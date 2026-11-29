@@ -1,17 +1,24 @@
 
 \subsection{\texorpdfstring{SNR increase}{SNR increase}}\label{subsec:aumento-snr}
 
-\textcolor{blue}{The BCD-MMSE algorithm was simulated using both fixed-point and 64-bit floating-point matrix inversion to select the $\langle W, I\rangle$ format (Section~\ref{subsubsec:ponto-fixo}).} Only the inversion of $\mathbf G_c$ differs between the two simulations; however, the SNR and SER are measured for the entire uplink. Each format was evaluated based on the SNR increase, that is, the additional SNR required by the uplink to achieve an $\mathrm{SER} = 10^{-2}$ compared to the floating-point case. This increase corresponds to the horizontal distance between the two SER curves, which is the standard method for comparing two schemes \cite[p.~55]{tse-viswanath}. The increase is rounded to two decimal places.
+\textcolor{GREEN}{To select the $\langle W, I\rangle$ format (Section~\ref{subsubsec:ponto-fixo}), the BCD-MMSE algorithm was simulated with the inversion of $\mathbf G_c$ in fixed point and in 64-bit floating point. Only this inversion differs between the two simulations, but the SNR and SER are measured for the entire uplink.} Each format was evaluated \textcolor{GREEN}{by} the SNR increase\textcolor{GREEN}{: the additional SNR that the uplink needs to reach} an \orient{36}{$\mathrm{SER} = 10^{-2}$}\textcolor{GREEN}{,} compared to the floating-point case. \textcolor{red}{This work adopts $10^{-2}$ as the reference SER, a value also used to compare MIMO detectors \cite{wang2021tlbdinsa,wang2023bdnsepa,peng2020cgra}.} The increase is rounded to two decimal places.
+% FONTE: wang2021tlbdinsa L416 (BER 1e-2); wang2023bdnsepa L397 (BER 1e-2); peng2020cgra L313 (FER 1e-2).
 
-Two thresholds were employed. A 0.1~dB threshold represents a near-ideal format, where the SER curve is virtually identical to that of the floating-point implementation. A 3~dB threshold serves as the maximum acceptable increase. An increase of 3~dB is equivalent to doubling the power \cite[p.~73]{tse-viswanath}. \textcolor{blue}{Consequently, each UE would need to transmit with twice the energy per symbol at this threshold to compensate for the error introduced by the matrix inversion (Section~\ref{subsec:snr}).}
+Two thresholds were \textcolor{GREEN}{used for the increase}. A 0.1~dB threshold represents a near-ideal format, where the SER curve is virtually identical to that of the floating-point implementation. A 3~dB threshold \textcolor{GREEN}{is} the maximum acceptable increase. An increase of 3~dB is equivalent to doubling the power \cite{tse-viswanath}. \textcolor{GREEN}{At this threshold, each UE would need twice the energy per symbol} to compensate for the error introduced by the matrix inversion (Section~\ref{subsec:snr}).
+% FONTE: tse-viswanath p. 73 (3 dB = dobro da potência).
 
 
 
-\subsection{\texorpdfstring{Initial sweep}{Initial sweep}}
-The first stage involved varying the integer and fractional parts separately, while keeping the other part fixed (Table~\ref{tab:varredura-inicial}). Each size was tested across 35 combinations of quantization and overflow modes (Table~\ref{tab:modos-apfixed}), using the BCD-MMSE algorithm with both 1 and 4 iterations.
+\subsection{\texorpdfstring{\textcolor{red}{Candidate selection}}{Candidate selection}}\label{subsec:varredura-inicial}
+\orient{37}{\textcolor{red}{Simulating every word size $W$ (Section~\ref{subsubsec:ponto-fixo}) with all mode combinations of \texttt{ap\_fixed} in every link configuration and test condition would require too many simulations. The candidate selection therefore simulated a sample of word sizes and link configurations to find candidate formats for the validation (Section~\ref{subsec:validacao}). This sample was defined heuristically, so it does not guarantee that the candidates are the smallest possible formats; the validation then tested them in all link configurations.}}
+
+\textcolor{red}{The integer and fractional parts were varied separately (Table~\ref{tab:varredura-inicial}): $I$ in an integer sweep with $F = 32$, and $F$ in a fractional sweep with $I = 14$. The two sweeps share the word size with $I = 14$ and $F = 32$, so they test \orient{39}{18 word sizes}. Each word size was simulated with the \orient{40}{35 combinations of the 7 quantization modes and the 5 overflow modes} of \texttt{ap\_fixed} (Table~\ref{tab:modos-apfixed}), with 1 and 4 BCD-MMSE iterations. These simulations used only the SNR points around $\mathrm{SER} = 10^{-2}$.}
+% FONTE: v2_casos_extremos/parametros.json (snr_perto: true).
+% FONTE: software/testes/resultados/4_varredura_formatos/v2_casos_extremos/dados: 9 valores de I
+%   (F = 32) + 10 de F (I = 14, com F = 14 rodado em 2026-10-27) - 1 repetido (14_32) = 18.
 
 \begin{table}[htbp]
-\caption{Sizes tested in the initial sweep.}
+\caption{\textcolor{GREEN}{Word sizes} tested in the \textcolor{red}{candidate selection}.}
 \label{tab:varredura-inicial}
 \vspace{4pt} % a classe zera o espaço entre a caption e a tabela
 \centering
@@ -22,27 +29,23 @@ The first stage involved varying the integer and fractional parts separately, wh
 \textbf{Sweep} & \textbf{Integer bits} ({\boldmath $I$}) & \textbf{Fractional bits} ({\boldmath $F$}) \\
 \midrule
 Integer part & 6, 8, 10, 12, 14, 16, 20, 24, 32 & 32 \\
-Fractional part & 14 & 4, 6, 8, 10, 12, 16, 20, 24, 32 \\
+Fractional part & 14 & 4, 6, 8, 10, 12, \textcolor{red}{14,} 16, 20, 24, 32 \\
 \bottomrule
 \end{tabular}
 \vspace{4pt}
 \legend{Source: the author.}
 \end{table}
-% FONTE: 9 + 9 = 18 tamanhos, mas <46,14> (I = 14, F = 32) aparece nas duas
-%   varreduras: 17 tamanhos por varredura de configuração e condição.
 
-\subsection{\texorpdfstring{Configurations of the initial sweep}{Configurations of the initial sweep}}
-The initial sweep utilized the 16 configurations for which the floating-point SER curve reaches $10^{-2}$ within the $-10$ to $10$ dB range. Running all of these across the 5 test conditions would have resulted in 80 cases, each involving 17 sizes and 35 mode combinations; therefore, only 5 configurations were selected.
+\textcolor{red}{The SNR increase is measured relative to the operating point, the SNR at which the floating-point BCD-MMSE reaches $\mathrm{SER} = 10^{-2}$ (Section~\ref{subsec:aumento-snr}). Of the 24 link configurations, 16 have this point between $-10$ and $10$~dB.} \orient{41}{\textcolor{red}{The candidate selection used only 5 of these 16 link configurations, which reduces the cases from 80 to 25.}} \textcolor{red}{These 5 have the extreme values of $\mathbf G_c$ at the operating point (Table~\ref{tab:gc-ponto-operacao}).}
+% FONTE: G_c nos dois pontos da grade de SNR em torno do ponto de operação.
 
+\textcolor{red}{The integer part depends on the magnitude of the elements of $\mathbf G_c$. The circuit stores the real and \orient{42}{imaginary parts} of each element as two fixed-point numbers with the same format, so the integer bits are set by the largest absolute value among these parts in a matrix, here called the largest $|$part$|$. Each case uses the 99th percentile of this value, so that a few outlier matrices do not change the ranking. The largest $|$part$|$ is highest in link configurations 1G, 1H, 2E and 2F, and lowest in 1A.}
 
-The selection process relied on the $\mathbf{G}_c$ matrices at two SNR points surrounding the operating point (defined as $\mathrm{SER} = 10^{-2}$ in floating-point arithmetic). From each matrix, the largest absolute value between the real and imaginary parts of the elements was taken, since the circuit stores the two parts separately. This value is referred to here as the ``maximum $|$part$|$''. \textcolor{blue}{The 99th percentile of these values was used in each case to ensure that the overall ranking would not be disproportionately influenced by a few outlier matrices.} Larger elements necessitate a greater number of integer bits. Configurations 1G, 1H, 2E, and 2F contain the largest elements and are the most demanding, while configuration 1A contains the smallest elements and was used as a baseline (Table~\ref{tab:gc-ponto-operacao}).
-
-
-These configurations also span the extremes of precision requirements. With a limited number of bits, the rounding error in matrix inversion increases with the condition number \cite[p.~1603]{osinsky2023}. \textcolor{blue}{The matrix approaches a singular state when the smallest eigenvalue is very small, making the result more dependent on the fractional part (Section~\ref{subsubsec:ponto-fixo}).} Configurations 2E and 2F exhibit the highest condition numbers (at the 99th percentile), whereas configuration 1A features the smallest eigenvalues (at the 1st percentile).
-
+\textcolor{red}{The fractional part depends on the conditioning of the matrix. The rounding error of an inversion with few bits grows with the condition number~\cite{osinsky2023}. A very small eigenvalue brings the matrix close to singular, so the result depends more on the fractional part (Section~\ref{subsubsec:ponto-fixo}). Link configurations 2E and 2F have the largest condition numbers (99th percentile), and 1A has the smallest eigenvalues (1st percentile).}
+% FONTE: osinsky2023 p. 1603.
 
 \begin{table}[htbp]
-\caption[$\mathbf{G}_c$ at the operating point of the initial-sweep configurations.]{$\mathbf{G}_c$ at the operating point of the initial-sweep configurations. Subcolumns: $N$; carrier in GHz.}
+\caption[$\mathbf{G}_c$ at the operating point of the link configurations of the candidate selection.]{$\mathbf{G}_c$ at the operating point of the \textcolor{red}{link configurations of the candidate selection}. Subcolumns: $N$; carrier in GHz.}
 \label{tab:gc-ponto-operacao}
 \vspace{4pt} % a classe zera o espaço entre a caption e a tabela
 \centering
@@ -53,7 +56,7 @@ These configurations also span the extremes of precision requirements. With a li
 \toprule
  & \multicolumn{2}{c}{\textbf{SNR (dB)}} & \multicolumn{2}{c}{\textbf{Largest} {\boldmath $|$}\textbf{part}{\boldmath $|$}} & \multicolumn{2}{c}{\textbf{Condition number}} & \multicolumn{2}{c}{\textbf{Smallest eigenvalue}} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
-\textbf{Configuration} & \textbf{192; 3.5} & \textbf{168; 28} & \textbf{192; 3.5} & \textbf{168; 28} & \textbf{192; 3.5} & \textbf{168; 28} & \textbf{192; 3.5} & \textbf{168; 28} \\
+\textbf{\shortstack{\textcolor{red}{Link}\\configuration}} & \textbf{192; 3.5} & \textbf{168; 28} & \textbf{192; 3.5} & \textbf{168; 28} & \textbf{192; 3.5} & \textbf{168; 28} & \textbf{192; 3.5} & \textbf{168; 28} \\
 \midrule
 1A & $-2.6$ & $-2.4$ & 63   & 66   & 57  & 58  & 1.9  & 1.9 \\
 1G & $-9.3$ & $-9.1$ & 2266 & 2383 & 187 & 169 & 22.4 & 24.1 \\
@@ -67,13 +70,13 @@ These configurations also span the extremes of precision requirements. With a li
 
 \end{table}
 
-\subsection{\texorpdfstring{Synthesis and selection of formats for validation}{Synthesis and selection of formats for validation}}
+\textcolor{red}{Each word size was also synthesized in Vitis HLS with each mode combination. The resource usage of a circuit is that of its most used FPGA resource (LUT, DSP, FF or BRAM). The mode combinations were tested only to find the lowest resource usage of each word size within the threshold, whatever the mode combination. Each word size is therefore represented by this mode combination; a single mode combination per format is chosen only in the validation (Section~\ref{subsec:validacao}).}
 
-The sizes and modes of the initial sweep were also synthesized in Vitis HLS to measure resource occupancy (LUT, DSP, FF, and BRAM). The occupancy of each circuit is that of the most used resource in the FPGA. \textcolor{blue}{The integer and fractional parts with the lowest occupancy were chosen in each configuration and test condition, with an SNR increase of up to 3 dB and of up to 0.1 dB, in 1 and in 4 iterations.} Combining the two parts resulted in 10 formats (Table~\ref{tab:formatos-origem}).
+\textcolor{red}{For each case, number of iterations and threshold (3~dB and 0.1~dB), the integer part was chosen in the integer sweep: the $I$ of the word size with the lowest resource usage among those within the threshold. The fractional part was chosen in the same way in the fractional sweep. The format joins the two parts; for example, $\langle 24,12\rangle$ joins $I = 12$ with $F = 12$. This gives the 10 formats of Table~\ref{tab:formatos-origem}.}
 
 
 \begin{table}[htbp]
-\caption[Configurations in which each format was chosen in the initial sweep.]{Configurations in which each format was chosen in the initial sweep. Columns: SNR increase. No mark: all 5 test conditions. $^{a}$Only TDLB100-400. $^{b}$The other 4 conditions.}
+\caption[Format chosen for each link configuration in the candidate selection.]{\orient{43,44}{\textcolor{red}{Format chosen for each link configuration} in the \textcolor{red}{candidate selection}.} \textcolor{red}{Each word size uses its mode combination with the lowest resource usage.} Columns: SNR increase \textcolor{GREEN}{threshold}. No mark: all 5 test conditions. $^{a}$Only TDLB100-400. $^{b}$The other 4 conditions.}
 \label{tab:formatos-origem}
 \vspace{4pt} % a classe zera o espaço entre a caption e a tabela
 \centering
@@ -83,18 +86,12 @@ The sizes and modes of the initial sweep were also synthesized in Vitis HLS to m
 \toprule
  & \multicolumn{2}{c}{\textbf{1 iteration}} & \multicolumn{2}{c}{\textbf{4 iterations}} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-\textbf{Format} & \textbf{Up to 3~dB} & \textbf{Up to 0.1~dB} & \textbf{Up to 3~dB} & \textbf{Up to 0.1~dB} \\
+\textbf{\shortstack{\textcolor{red}{Link}\\configuration}} & \textbf{Up to 3~dB} & \textbf{Up to 0.1~dB} & \textbf{Up to 3~dB} & \textbf{Up to 0.1~dB} \\
 \midrule
-$\langle 14,6\rangle$  & 1A         & --                       & --             & --                       \\
-$\langle 16,6\rangle$  & --         & --                       & 1A             & --                       \\
-$\langle 18,8\rangle$  & --         & 1A                       & --             & --                       \\
-$\langle 20,8\rangle$  & --         & --                       & --             & 1A                       \\
-$\langle 22,12\rangle$ & 1H, 2E, 2F & --                       & --             & --                       \\
-$\langle 24,12\rangle$ & 1G         & 2E, 2F                   & 1G, 1H, 2E, 2F & --                       \\
-$\langle 26,12\rangle$ & --         & 1G$^{a}$, 1H$^{a}$       & --             & 2E, 2F                   \\
-$\langle 28,12\rangle$ & --         & --                       & --             & 1G$^{a}$, 1H$^{a}$       \\
-$\langle 28,14\rangle$ & --         & 1G$^{b}$, 1H$^{b}$       & --             & --                       \\
-$\langle 30,14\rangle$ & --         & --                       & --             & 1G$^{b}$, 1H$^{b}$       \\
+1A     & $\langle 14,6\rangle$  & $\langle 18,8\rangle$ & $\langle 16,6\rangle$  & $\langle 20,8\rangle$ \\
+1G     & $\langle 24,12\rangle$ & $\langle 26,12\rangle^{a}$, $\langle 28,14\rangle^{b}$ & $\langle 24,12\rangle$ & $\langle 28,12\rangle^{a}$, $\langle 30,14\rangle^{b}$ \\
+1H     & $\langle 22,12\rangle$ & $\langle 26,12\rangle^{a}$, $\langle 28,14\rangle^{b}$ & $\langle 24,12\rangle$ & $\langle 28,12\rangle^{a}$, $\langle 30,14\rangle^{b}$ \\
+2E, 2F & $\langle 22,12\rangle$ & $\langle 24,12\rangle$ & $\langle 24,12\rangle$ & $\langle 26,12\rangle$ \\
 \bottomrule
 \end{tabular}
 \vspace{4pt}
@@ -104,24 +101,29 @@ $\langle 30,14\rangle$ & --         & --                       & --             
 
 
 \subsection{\texorpdfstring{Validation}{Validation}}\label{subsec:validacao}
-The initial sweep fixed one part of the word while varying the other, and used only 5 configurations. This can change the most used resource and the best mode. Therefore, the 10 formats were simulated again, with the 35 mode combinations, in the 24 configurations and 5 test conditions.
+\textcolor{GREEN}{The two simplifications of the candidate selection} can change the most used resource and the best \textcolor{GREEN}{mode combination}. \textcolor{GREEN}{The 10 formats were therefore simulated with the 35 mode combinations} in the 24 \textcolor{red}{link configurations} \textcolor{red}{(combinations of BS setup and UE profile, Table~\ref{tab:paineis})} and \textcolor{red}{the} 5 test conditions. \textcolor{red}{These simulations used only the SNR points around $\mathrm{SER} = 10^{-2}$, as in the candidate selection.}
+% FONTE: grade curta (ponto da grade logo abaixo do ponto de operação até 4-7 dB acima) =
+%   varredura_formatos.grade_perto (--snr-perto, extra_direita 2), [4] v4 e
+%   v5; grade inteira = rodadas [5] (modo_fixo_3dB, _iot10, _qpsk_128, _qpsk_256) e
+%   rodada6_mapa_grade_inteira.sh (modo_fixo_mapa, 2026-11-08), semente 0 como a referência.
 
-In this step, BCD-MMSE used only 1 iteration. The 4 iterations of the initial sweep had already helped to choose the formats of the most demanding cases: $\langle 16,6\rangle$, $\langle 20,8\rangle$, $\langle 28,12\rangle$ and $\langle 30,14\rangle$ only appeared with 4 iterations (Table~\ref{tab:formatos-origem}). \textcolor{blue}{BCD-MMSE already has a good result in SER with 1 iteration.} Furthermore, the inverse of $\mathbf G_c$ is calculated once and used in all iterations, so the number of inversions does not change (Section~\ref{subsec:bcd}).
+In this step, BCD-MMSE used only 1 iteration\textcolor{GREEN}{, which already gives a good SER}. \textcolor{GREEN}{The} inverse of $\mathbf G_c$ is calculated once and used in all iterations \textcolor{GREEN}{(Section~\ref{subsubsec:bcd-etapas}), so the number of inversions and the inversion circuit are the same with 1 or 4 iterations}. \textcolor{GREEN}{Four formats came only from the candidate selection with 4 iterations}: $\langle 16,6\rangle$, $\langle 20,8\rangle$, $\langle 28,12\rangle$ and $\langle 30,14\rangle$ (Table~\ref{tab:formatos-origem}).
 
-The circuit has only one mode. Therefore, each format received a fixed mode in each group of configurations (Section~\ref{sec:configuracoes}). All configurations in a group use the same circuit. The mode was chosen according to the following criteria, in this order:
+\textcolor{GREEN}{Each format received one mode combination per} \orient{45}{\textcolor{red}{BS setup}} (Section~\ref{subsec:configuracoes-bs})\textcolor{red}{, chosen with all the cases of the BS setup. A circuit has a single mode combination, so the architectures of all test conditions use it. Choosing it per test condition, with the criteria below, would change only the mode combinations of $\langle 14,6\rangle$, $\langle 16,6\rangle$ and $\langle 18,8\rangle$ in BS setup 1, and none of the chosen formats. The mode combination per BS setup was therefore kept}.
+% FONTE: software/testes/modo_por_condicao.py (grade curta [4] v4/v5, 1 iteração).
+\textcolor{GREEN}{The} criteria \textcolor{GREEN}{were}, in this order:
 
 \begin{enumerate}
 
-\item the mode that leaves more pairs (configuration, test condition) with an increase in SNR of up to 3~dB. A pair that does not reach $\mathrm{SER} = 10^{-2}$ counts as out of bounds;
-\item the lowest resource occupancy, by the most used resource in the synthesis;
-\item  the quantization \texttt{AP\_RND\_ZERO}, which never uses more resources than the other tied modes;
+\item \textcolor{GREEN}{the most} \textcolor{red}{cases} \textcolor{GREEN}{within the 3~dB threshold}. A \textcolor{red}{case} that does not reach $\mathrm{SER} = 10^{-2}$ counts as \textcolor{GREEN}{outside the threshold};
+\item the lowest resource \textcolor{GREEN}{usage};
+\item  the quantization \textcolor{GREEN}{mode} \texttt{AP\_RND\_ZERO};
 
-\item the smallest increase in SNR in the worst pair;
-\item the order of the modes in the list.
+\item the smallest \textcolor{GREEN}{SNR increase} in the worst \textcolor{red}{case};
+\item the order of the \textcolor{GREEN}{mode combinations} in \textcolor{GREEN}{Table~\ref{tab:modos-apfixed}}.
 
 \end{enumerate}
 
-% FONTE: grade curta = varredura_formatos.grade_perto (--snr-perto, extra_direita 2), [4] v4 e
-%   v5; grade inteira = rodadas [5] (modo_fixo_3dB, _iot10, _qpsk_128, _qpsk_256) e
-%   rodada6_mapa_grade_inteira.sh (modo_fixo_mapa, 2026-11-08), semente 0 como a referência.
-When selecting the mode, the fixed-point simulation did not use the entire SNR grid, only the SNR values around the operating point, where the floating-point BCD-MMSE reaches $\mathrm{SER} = 10^{-2}$: from the grid SNR just below this point up to 4--7~dB above it. \textcolor{blue}{Each format was then re-simulated using only its corresponding mode across the entire SNR grid (Section~\ref{subsec:aumento-snr}).} With these results, the smallest format with all pairs within 3~dB and the smallest with all within 0.1~dB were chosen in each group, also with only the configurations with an IoTh of 10~dB (Section~\ref{sec:resultados-formato}).
+\textcolor{red}{Each format was then simulated with its mode combination to obtain its complete SER versus SNR curve and its SNR increase (Section~\ref{subsec:aumento-snr}). With these results, a format was chosen for each BS setup, test condition and threshold (3~dB and 0.1~dB): the smallest one that keeps all UE profiles of the BS setup within the threshold. The choice was repeated with only UE profiles A to D (IoTh of 10~dB), to show the cost of the IoTh of 20~dB (Section~\ref{sec:resultados-formato}).}
+
+\orient{46}{\textcolor{red}{The format can differ between BS setups and test conditions because a BS has fixed hard constraints and each architecture is designed for one test condition (Section~\ref{subsec:hw-arquiteturas}). It must serve all UE profiles because they change with the UEs served by the same BS.}}

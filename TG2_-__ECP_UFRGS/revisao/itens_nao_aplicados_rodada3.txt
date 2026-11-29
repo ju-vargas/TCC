@@ -1,0 +1,516 @@
+ITENS DA SKILL NAO APLICADOS - rodada 3 (2026-11-26)
+Fonte: revisao/relatorio_skill_rodada3.md (relatorio completo do subagente, modo diagnostico).
+Linhas = linhas dos .tex em 2026-11-26, antes das trocas em verde (as trocas mudaram poucas palavras, nao linhas).
+Formato: item | arquivo:linha | criterio | trecho | problema apontado | sugestao | situacao
+O primeiro bloco junta os itens que apontam erro tecnico ou inconsistencia, de qualquer categoria. A skill nao conferiu nada no codigo: cada um precisa ser checado antes de corrigir.
+
+==============================================================================
+ERROS TECNICOS OU INCONSISTENCIAS (corrigir) (16)
+==============================================================================
+
+[4] INTRODUCAO.tex:40 | Clarity (technical precision)
+  Trecho:    "The accelerator uses Cholesky decomposition, which works with a non-diagonal noise covariance."
+  Problema:  The reason is misplaced. Cholesky works because G_c is Hermitian positive definite, whatever the noise covariance. As written, it suggests that other methods fail under colored noise.
+  Sugestao:  Give the actual property (Hermitian positive definite, exact).
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[9] FUNDAMENTACAO/simbolos.tex:24 | Clarity
+  Trecho:    "is the worst case for 5G NR, since the receiver processes each PRB"
+  Problema:  The reason is incomplete. 275 PRBs is the worst case because each PRB needs its own inversion per coherence block.
+  Sugestao:  State the load: one inversion per PRB.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[11] FUNDAMENTACAO/ioth-snr.tex:4 and :6 | Clarity (notation)
+  Trecho:    "where $N_0=\sigma^2$ is the thermal noise power"
+  Problema:  Two symbols name one quantity. β is defined in covariancia.tex:14 as the power of each non-target UE, but in the IoTh it reads as the total interference power of r UEs. setup_simulacao.tex:29 then divides β by r. The reader cannot tell whether β is per UE or total.
+  Sugestao:  Use one symbol for noise power and state whether β is per UE or total.
+  Situacao:  troca de simbolo (afeta equacoes e trechos rosa)
+
+[14] FUNDAMENTACAO/equalizacao.tex:95 | Clarity
+  Trecho:    "Both equalizers share the same asymptotic complexity"
+  Problema:  Equation lmmse_solution contains R_n^-1, an M x M inversion. It is not clear why the cost is said to be dominated by a K x K inversion (O(K^3)).
+  Sugestao:  Say under what assumption O(K^3) holds (R_n known or white), or qualify it.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[17] FUNDAMENTACAO/amostras-tc.tex:12 vs FUNDAMENTACAO/fig-dmrs-n.tex:6 | Clarity (inconsistency)
+  Trecho:    "Symbols 5 through 8 are the worst case under the TDLB100-400 condition" vs caption "Symbol 6 is the worst case of the slot"
+  Problema:  The text and the caption name different worst cases.
+  Sugestao:  Make them agree (for example, "symbols 5 to 8, such as symbol 6").
+  Situacao:  inconsistencia: conferir no codigo ou nos resultados
+
+[22] FUNDAMENTACAO/bcd-calculo.tex:14 | Clarity
+  Trecho:    "Bandwidth and computation also limit the number of iterations $T$."
+  Problema:  "Bandwidth" here means the bandwidth of the links between DUs, which is not said. T also clashes with T_c and T_inv.
+  Sugestao:  Say "link bandwidth between DUs", and consider another symbol.
+  Situacao:  troca de simbolo (afeta equacoes e trechos rosa)
+
+[24] FUNDAMENTACAO/inversao.tex:4 | Clarity (notation)
+  Trecho:    "This work inverts $\mathbf A = \mathbf G_c$"
+  Problema:  Bold A already names the BCD interaction variable (A_c, A_0^0) one subsection earlier.
+  Sugestao:  Keep G_c, or use a letter that is not taken.
+  Situacao:  troca de simbolo (afeta equacoes e trechos rosa)
+
+[29] FUNDAMENTACAO/fpga.tex:72 | Clarity (notation)
+  Trecho:    "each of the next tasks ends one interval $I$ after the previous one"
+  Problema:  Twenty lines earlier, I is the number of integer bits in <W, I>. I is also the identity matrix.
+  Sugestao:  Use another symbol for the interval (for example, T_inv, as in Eq. restriction-flow).
+  Situacao:  troca de simbolo (afeta equacoes e trechos rosa)
+
+[33] TRABALHOS_RELACIONADOS/inversao-metodos.tex:5 | Clarity (notation)
+  Trecho:    "writes an $N \times N$ matrix" / "uses only the $N$ values $1/D_i$"
+  Problema:  Everywhere else, N is the number of noise samples. future-work.tex:7 uses M_c for the same statement.
+  Sugestao:  Use M_c (or n) here.
+  Situacao:  troca de simbolo (afeta equacoes e trechos rosa)
+
+[34] TRABALHOS_RELACIONADOS/inversao-metodos.tex:5 | Clarity
+  Trecho:    "Like LDL, SDF-SGR avoids the square root and replaces the divisions with shifts"
+  Problema:  "Like LDL" seems to cover both properties, but LDL does not replace divisions with shifts (Table comparativo says SDF-SGR has "no square root and no division"). The acronym SDF-SGR is not written out.
+  Sugestao:  Separate the two properties and write the acronym out.
+  Situacao:  rosa
+
+[35] METODOLOGIA.tex:4 | Clarity
+  Trecho:    "to analyze the effect of the approximation used in the inversion module of the BCD-MMSE algorithm"
+  Problema:  Background calls Cholesky exact. The approximation meant here is fixed-point quantization.
+  Sugestao:  "the effect of fixed-point arithmetic in the inversion module".
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[60] METODOLOGIA/arquiteturas-hardware.tex:131 | Clarity (inconsistency)
+  Trecho:    "there is a single divider in each step, shared by the copies"
+  Problema:  setup-hardware.tex:45 says one pair of real dividers per step, and hardware.tex:42 counts "the 4 dividers". The counts look inconsistent.
+  Sugestao:  Count in the same unit everywhere (complex divider or real pair).
+  Situacao:  inconsistencia: conferir no codigo ou nos resultados
+
+[63] METODOLOGIA/arquiteturas-hardware.tex:210 | Clarity
+  Trecho:    "These matrices come only from configurations 1A--1H in the $16 \times 16$ circuit."
+  Problema:  QPSK was excluded in the previous paragraph, so the set is really 1A, 1B, 1E and 1F. Group 3, also 16 x 16, is excluded with no reason given.
+  Sugestao:  List the actual configurations and give the reason for leaving out group 3.
+  Situacao:  inconsistencia: conferir no codigo ou nos resultados
+
+[69] RESULTADOS/setup_simulacao.tex:29 | Clarity (notation)
+  Trecho:    "The power $\beta$ of each interferer is divided by $r$"
+  Problema:  This conflicts with covariancia.tex:14 ("The non-target UEs transmit with power β") and leaves the IoTh formula ambiguous (see item 11).
+  Sugestao:  Define one total and one per-UE quantity.
+  Situacao:  troca de simbolo (afeta equacoes e trechos rosa)
+
+[70] RESULTADOS/setup_simulacao.tex:56 | Clarity (inconsistency)
+  Trecho:    "The random number generator seed was set to 0"
+  Problema:  simulacao.tex:30 says "Every realization uses its own unique random seed."
+  Sugestao:  Say which generator uses seed 0 and which uses one seed per realization.
+  Situacao:  inconsistencia: conferir no codigo ou nos resultados
+
+[73] RESULTADOS/formatos.tex:90 | Clarity (claim precision)
+  Trecho:    "This suggests that the cluster size also influences the format, in addition to the total number of antennas."
+  Problema:  Group 3 has the same M as group 2 but the same format as group 1. The data point to cluster size rather than M, so "in addition to" understates the finding.
+  Sugestao:  State the comparison: same M, different M_c, different format.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+==============================================================================
+EM TRECHO ROSA (comentario do professor no mesmo trecho) (8)
+==============================================================================
+
+[2] INTRODUCAO.tex:31 | Clarity
+  Trecho:    "The result is used in all received symbols"
+  Problema:  "The result" is G_c^-1, but what is reused across symbols is the equalizer W. The inverse is reused across BCD iterations. Mixing the two blurs the throughput argument made later.
+  Sugestao:  Say what is reused and over what (iterations, then symbols).
+  Situacao:  rosa
+
+[3] INTRODUCAO.tex:37 | Clarity
+  Trecho:    "They offer higher computing efficiency and lower transfer latency than GPUs"
+  Problema:  GPUs appear here for the first time with no context (why compare with GPUs at all?).
+  Sugestao:  Mention first that earlier DBP work used GPUs, or drop the comparison.
+  Situacao:  rosa
+
+[58] METODOLOGIA/arquiteturas-hardware.tex:13 | Clarity
+  Trecho:    "Groups of these matrices are processed in alternating cycles when the number of matrices per cycle is less than $n$." / "Each copy has its own dedicated memory bank, though it may share operators with the others."
+  Problema:  "Copy" (of the loop body) is not defined here. The alternating-group mechanism only becomes clear with Fig. hw-lotes.
+  Sugestao:  Define "copy", and refer to the figure.
+  Situacao:  rosa (a primeira frase esta em rosa (#30))
+
+[76] RESULTADOS/formatos.tex:168 | Clarity
+  Trecho:    "So the plots do not show how the IoTh changes the LMMSE compared with the BCD-MMSE."
+  Problema:  It is unclear why floating-point LMMSE stops the plots from showing the effect of IoTh. The "However" that follows does not resolve this.
+  Sugestao:  Give the actual reason (for example, the bands mix IoTh values), or drop it.
+  Situacao:  rosa
+
+[77] RESULTADOS/formatos.tex:170 | Clarity
+  Trecho:    "No target was set for the SNR increase of BCD-MMSE over LMMSE."
+  Problema:  This is abrupt, and the next sentence still measures against 3 dB.
+  Sugestao:  Say why 3 dB is shown as a reference anyway.
+  Situacao:  rosa
+
+[80] RESULTADOS/hardware.tex:82 | G ("X, not Y")
+  Trecho:    "Resource usage follows the architecture, not the cycle limit."
+  Problema:  The contrast oversimplifies. The cycle limit is what selects the architecture, and the sentences that follow show partial dependences. Please confirm that the cycle limit has no direct effect on resources.
+  Sugestao:  State the mechanism: the limit picks the technique, and usage jumps with the technique, not in proportion to the limit.
+  Situacao:  rosa
+
+[86] RESULTADOS/latencia-vazao.tex:37 | G ("X, not Y")
+  Trecho:    "The sample collection is set by the estimation method, not by the hardware"
+  Problema:  It asserts the cause without the mechanism. The next sentence gives the formula, but the slot duration (0.5 ms at 30 kHz, 0.125 ms at 120 kHz) is never stated, so the 2 ms and 0.5 ms values cannot be checked. Please confirm that the hardware has no effect on collection time.
+  Sugestao:  Lead with the formula and the slot duration, and drop the contrast.
+  Situacao:  rosa
+
+[91] NOTA-SOBRE-IA.tex:12 | Clarity (logic)
+  Trecho:    "Por isso, só entram citações de documentos que a autora tem."
+  Problema:  "Por isso" links fixing errors to a citation policy, but the causal link is implicit. "calcular um tempo com a média errada de ciclos" is also vague.
+  Sugestao:  Make the link explicit (for example, "Para evitar referências inventadas, ...").
+  Situacao:  rosa
+
+==============================================================================
+NO PARAGRAFO QUE O PROFESSOR PEDIU PARA REORGANIZAR (#27) (2)
+==============================================================================
+
+[5] INTRODUCAO.tex:42 | P
+  Trecho:    "First, a Python simulator selects the fixed-point format by the increase in Signal-to-Noise Ratio (SNR) relative to the 64-bit floating-point inversion, measured on the Symbol Error Rate (SER) curves"
+  Problema:  One sentence defines two acronyms, the criterion, the reference and the measurement point. The reader has to untangle "increase in SNR ... measured on the SER curves".
+  Sugestao:  Split it: define the SNR increase first, then say what it selects.
+  Situacao:  paragrafo que o professor pediu para reorganizar (#27)
+
+[6] INTRODUCAO.tex:42 | Clarity
+  Trecho:    "Then, the accelerator is implemented with architectures for UEs of different mobility, that is, different movement speeds."
+  Problema:  It is not clear how UE speed maps to an architecture. The link (speed, then coherence time, then cycle limit) only comes in the next sentence.
+  Sugestao:  Put the coherence-time link in this sentence.
+  Situacao:  paragrafo que o professor pediu para reorganizar (#27)
+
+==============================================================================
+PRECISA DE RAZAO, FATO OU FONTE DA AUTORA (24)
+==============================================================================
+
+[1] INTRODUCAO.tex:24 | Clarity
+  Trecho:    "requires the noise samples of all clusters"
+  Problema:  The sentence does not say why this is a problem: each DU holds only its own samples. Without that, the gap BCD-MMSE fills is not motivated.
+  Sugestao:  Add the consequence: a single DU cannot compute it alone.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[10] FUNDAMENTACAO/multipercurso.tex:11 | Clarity
+  Trecho:    "This work calculates $T_c$ from the $f_D$ of the 3GPP test conditions for the FR1 and FR2 frequency ranges"
+  Problema:  This is the first mention of "test conditions". Their names (TDLA30-5, TDLB100-400, HST350...) appear in Table n-maximo and amostras-tc.tex:12, but the naming scheme (delay profile, delay spread, Doppler) is never explained. The T_c formula is not given either.
+  Sugestao:  Define the test conditions and their naming once, and give the T_c-from-f_D expression.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[19] FUNDAMENTACAO/condicionamento.tex:18 | Clarity
+  Trecho:    "The error in matrix inversion using a low number of bits increases with the condition number, and this number is linked to the ratio of interference to noise"
+  Problema:  It does not say which matrix's condition number (R_n, R_cc or G_c). G_c is the one inverted in hardware.
+  Sugestao:  Name the matrix.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[26] FUNDAMENTACAO/modelo-de-canal.tex:13 | Clarity
+  Trecho:    "A quasi-deterministic model follows fixed laws but includes some randomness, through noise or variability."
+  Problema:  This is too vague to explain what QuaDRiGa does (deterministic geometry, random large-scale parameters).
+  Sugestao:  Tie it to the geometry-plus-random-parameters description in simuladores.tex.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[27] FUNDAMENTACAO/fpga.tex:6 | Clarity
+  Trecho:    "The number of LUTs of the XCU50 is in the middle of the UltraScale+ family"
+  Problema:  Its relevance is not stated: is it meant to show that the results carry over to typical devices?
+  Sugestao:  Give the reason in a few words, or drop it.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[30] FUNDAMENTACAO/fpga.tex:88 | Clarity
+  Trecho:    "shows a grid systolic array that computes the Gram matrix of $\mathbf H$"
+  Problema:  The accelerator never computes the Gram matrix. The reader may wonder why this example is here.
+  Sugestao:  Add a sentence saying that it illustrates the PE pattern later used in LU and substitution.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[36] METODOLOGIA/configuracoes.tex:7 (caption) | Clarity
+  Trecho:    "Second header row: field names of \texttt{Panel} in the code."
+  Problema:  "Panel" is never introduced. The thesis does not otherwise expose code structure at this level.
+  Sugestao:  Define it in a few words, or drop the row reference.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[38] METODOLOGIA/requisitos-tempo.tex:18 and METODOLOGIA/setup-hardware.tex:11 | Clarity (choice without reason)
+  Trecho:    "With a clock speed of 100 MHz" / "All circuits use a clock frequency of 100 MHz, or a period of 10 ns."
+  Problema:  Every cycle limit depends on this value, but no reason is given anywhere.
+  Sugestao:  State why 100 MHz was chosen (a design choice, timing margin, etc.).
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[39] METODOLOGIA/simulacao.tex:5 | Clarity
+  Trecho:    "Therefore, the simulation parameters follow that work, except where the text indicates otherwise."
+  Problema:  The stated reason (that it was the first work on colored noise) does not by itself justify copying its parameters. The real reason is that this thesis evaluates that same algorithm, and that comparison is possible.
+  Sugestao:  Give the actual reason.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[40] METODOLOGIA/simulacao.tex:43 | Clarity
+  Trecho:    "The equalizers are calculated based on this."
+  Problema:  "This" has no clear referent (the samples? the covariance? the symbols?).
+  Sugestao:  Name it.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[41] METODOLOGIA/simulacao.tex:43 | Clarity (choice without reason)
+  Trecho:    "This estimate is always subjected to Ledoit-Wolf shrinkage (Section~\ref{subsubsec:condicionamento-R}) before being used, even in cases where the estimate is already invertible."
+  Problema:  It does not say why shrinkage is applied when it is not needed. The section reference also points to conditioning rather than estimation.
+  Sugestao:  Give the reason (for example, the same treatment in every condition).
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[42] METODOLOGIA/simulacao.tex:62 | Clarity
+  Trecho:    "The program remains active throughout the simulation."
+  Problema:  Its relevance is unclear (a persistent process? speed?).
+  Sugestao:  Say why it matters, or drop it.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[43] METODOLOGIA/setup-hardware.tex:15 | Clarity (choice without reason)
+  Trecho:    "a maximum of 5,952 DSP blocks and a maximum of 90\% of the LUTs"
+  Problema:  100% is used for DSPs but 90% for LUTs, with no reason given.
+  Sugestao:  Give the reason (for example, routing margin).
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[46] METODOLOGIA/formato.tex:6 | Clarity (choice without reason)
+  Trecho:    "A 3~dB threshold serves as the maximum acceptable increase."
+  Problema:  Why 3 dB is acceptable is not argued. The next sentence only says that it doubles the power.
+  Sugestao:  Add the criterion or source behind "acceptable".
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[56] METODOLOGIA/arquiteturas-hardware.tex:3 | Clarity (choice without reason)
+  Trecho:    "The automatic loop pipelining feature was disabled in all versions"
+  Problema:  No reason is given, although this choice defines the baseline.
+  Sugestao:  Add the reason (a controlled baseline).
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[59] METODOLOGIA/arquiteturas-hardware.tex:16 | G
+  Trecho:    "The goal was to stay below the cycle limit, not to reach it exactly."
+  Problema:  The contrast does not explain anything (why not aim for the limit?). "Trial and error" gives no criterion either.
+  Sugestao:  Say what was traded off (for example, the smallest n that meets the limit), or drop the contrast.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[64] METODOLOGIA/arquiteturas-hardware.tex:223 to 224 | Clarity (choice without reason) / K
+  Trecho:    "Energy per inversion is defined as the dynamic power multiplied by the average time required for an inversion." / "Static power is the total power minus the dynamic power."
+  Problema:  It does not say why static power is left out of the energy. The last sentence reads as an afterthought.
+  Sugestao:  Give the reason for excluding static power, and place the definition before it is used.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[68] RESULTADOS/setup_simulacao.tex:25 | J
+  Trecho:    "The SNR depends solely on the ratio between the symbol energy $E_s$ and the thermal noise power $\sigma^2$"
+  Problema:  The SNR is that ratio by definition (Eq. snr). What the parameter actually selects is left unclear.
+  Sugestao:  Say what the parameter excludes (for example, interference is not counted in the SNR).
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[79] RESULTADOS/hardware.tex:58 | Clarity
+  Trecho:    "In TDLB100-400, the banks are smaller, and HLS implemented some of them in LUTs"
+  Problema:  It does not say why the banks are smaller (more banks hold the same data).
+  Sugestao:  Give the cause.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[81] RESULTADOS/hardware.tex:84 | Clarity (claim without reason)
+  Trecho:    "This interval is the same in all formats in systolic arrays, while it increases with the format in other architectures."
+  Problema:  No reason is given. A likely candidate is divider depth growing with word size (line 19) while the systolic schedule is fixed.
+  Sugestao:  Give the cause in a few words.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[84] RESULTADOS/hardware.tex:209 | K / Clarity
+  Trecho:    "Thus, the dynamic power follows the parallelism of the architecture"
+  Problema:  This mostly restates the section. "Parallelism" is used as an explanatory variable but never measured (matrices per cycle? PEs?).
+  Sugestao:  Define parallelism (for example, matrices per cycle times PEs), or drop the summary.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[87] RESULTADOS/latencia-vazao.tex:39 | Clarity
+  Trecho:    "The ITU-R expects that IMT-2020 can offer a latency of 1~ms over the air interface"
+  Problema:  IMT-2020 is not defined (the reader knows "5G").
+  Sugestao:  Write "IMT-2020 (the ITU-R term for 5G)".
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte) (sem fonte local que diga que IMT-2020 e o 5G)
+
+[88] CONCLUSAO/conclusao.tex:14 | Clarity
+  Trecho:    "A format smaller than the group format is sometimes sufficient" / "the format changes power and energy less than the architecture does"
+  Problema:  "Group format" is not a defined term. The architecture is set by the test condition, not freely chosen, so "changes less than the architecture" needs framing.
+  Sugestao:  "the format chosen for the whole group". Frame the architecture as following from the test condition.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+[90] NOTA-SOBRE-IA.tex:10 | Clarity
+  Trecho:    "A autora escolheu o tema, o escopo e o artigo base."
+  Problema:  "Artigo base" is not identified for the reader, and the author's own convention avoids this phrase elsewhere.
+  Sugestao:  Name the article (Zhao et al.) or rephrase.
+  Situacao:  precisa de informacao da autora (razao, fato ou fonte)
+
+==============================================================================
+REESTRUTURACAO (dividir paragrafo, mover frase, definir termo) (17)
+==============================================================================
+
+[18] FUNDAMENTACAO/amostras-tc.tex:12 | P
+  Trecho:    "The number of samples for a given symbol corresponds to the maximum count of DM-RS REs found within an interval of duration $T_c$ that encompasses that symbol."
+  Problema:  Together with the next sentence (minimum over symbols), the max-then-min rule is hard to follow without the figure.
+  Sugestao:  Give the rule in two short steps, or point to Fig. dmrs-n before stating it.
+  Situacao:  reestruturacao (dividir paragrafo, mover frase, definir termo)
+
+[21] FUNDAMENTACAO/bcd-calculo.tex:12 | Clarity (forward reference)
+  Trecho:    "Finally, $\mathbf A_0^0$ is the sum of $\mathbf W_c^0\mathbf H_c$ of all DUs"
+  Problema:  A and b are first explained in the Block Update subsection, which comes later. Here they appear with no role given.
+  Sugestao:  Add a few words on what A and b are for, or move the sentence.
+  Situacao:  reestruturacao (dividir paragrafo, mover frase, definir termo)
+
+[23] FUNDAMENTACAO/bcd-calculo.tex:17 (caption) | Clarity
+  Trecho:    "BDAC-MMSE initialization: the sums of $\mathbf X_c$ go along the chain to DU 4, which inverts the $K \times K$ matrix and sends $\mathbf P$ to all DUs"
+  Problema:  X_c, P and the acronym BDAC-MMSE are not defined in the text.
+  Sugestao:  Define them in the prose, or use the prose notation (H_c^H R_cc^-1 H_c).
+  Situacao:  reestruturacao (dividir paragrafo, mover frase, definir termo)
+
+[45] METODOLOGIA/setup-hardware.tex:45 | Clarity (forward reference)
+  Trecho:    "each use one pair of real dividers for each matrix computed in the same cycle"
+  Problema:  "Matrices computed in the same cycle" (batches) only appear in the next section. At this point the reader has one matrix at a time.
+  Sugestao:  Say "one pair of dividers", and add the batch case later.
+  Situacao:  reestruturacao (dividir paragrafo, mover frase, definir termo)
+
+[47] METODOLOGIA/formato.tex:11 | Clarity (term)
+  Trecho:    "Each size was tested across 35 combinations"
+  Problema:  "Size" means a <W, I> word length here, but it means M_c in setup-hardware.tex:20 and the matrix size elsewhere. "Format" is the term used later.
+  Sugestao:  Use "format" or "word length" consistently.
+  Situacao:  reestruturacao (dividir paragrafo, mover frase, definir termo)
+
+[48] METODOLOGIA/formato.tex:35 | Clarity
+  Trecho:    "The initial sweep utilized the 16 configurations for which the floating-point SER curve reaches $10^{-2}$ within the $-10$ to $10$ dB range." / "each involving 17 sizes"
+  Problema:  It does not say which 16 of the 24 qualify. Table varredura-inicial lists 9 + 9 = 18 sizes. The overlap that makes it 17 is explained only in a comment.
+  Sugestao:  Name the excluded configurations, and say that <46,14> appears in both sweeps.
+  Situacao:  reestruturacao (dividir paragrafo, mover frase, definir termo)
+
+[49] METODOLOGIA/formato.tex:38 | Clarity (term and order)
+  Trecho:    "This value is referred to here as the ``maximum $
+  Problema:  $part$
+  Sugestao:  $''." | Table gc-ponto-operacao calls it "Largest |part|". The reason for using this metric ("Larger elements necessitate a greater number of integer bits") comes three sentences after the metric. | Use one name, and give the reason first.
+  Situacao:  reestruturacao (dividir paragrafo, mover frase, definir termo)
+
+[50] METODOLOGIA/formato.tex:41 | Clarity
+  Trecho:    "Configurations 2E and 2F exhibit the highest condition numbers (at the 99th percentile), whereas configuration 1A features the smallest eigenvalues (at the 1st percentile)."
+  Problema:  Two different metrics are used to claim "extremes of precision", without saying which one drives the fractional bits. In the table, 1A also has the lowest condition number, which seems to contradict "extreme".
+  Sugestao:  Say which metric matters and why both extremes are covered.
+  Situacao:  reestruturacao (dividir paragrafo, mover frase, definir termo)
+
+[51] METODOLOGIA/formato.tex:72 | P
+  Trecho:    "The integer and fractional parts with the lowest occupancy were chosen in each configuration and test condition, with an SNR increase of up to 3 dB and of up to 0.1 dB, in 1 and in 4 iterations."
+  Problema:  Four selection dimensions sit in one clause. It is hard to see how this gives exactly 10 formats.
+  Sugestao:  Split it, or point to Table formatos-origem as the result of the rule.
+  Situacao:  reestruturacao (dividir paragrafo, mover frase, definir termo)
+
+[53] METODOLOGIA/formato.tex:109 | Clarity
+  Trecho:    "BCD-MMSE already has a good result in SER with 1 iteration."
+  Problema:  "Good" is not quantified, and the reason for dropping 4 iterations is split over three sentences.
+  Sugestao:  Give the reference point (close to LMMSE, as in zhao2025jsac) in the same sentence.
+  Situacao:  reestruturacao (dividir paragrafo, mover frase, definir termo)
+
+[54] METODOLOGIA/formato.tex:111 | Clarity
+  Trecho:    "The circuit has only one mode."
+  Problema:  The intended meaning is that the quantization and overflow mode is fixed at synthesis. As written, it is cryptic.
+  Sugestao:  Say that.
+  Situacao:  reestruturacao (dividir paragrafo, mover frase, definir termo)
+
+[55] METODOLOGIA/formato.tex:127 | P / Clarity
+  Trecho:    "also with only the configurations with an IoTh of 10~dB"
+  Problema:  The final clause adds a second selection set to an already long paragraph about the SNR grid.
+  Sugestao:  Make it a separate sentence.
+  Situacao:  reestruturacao (dividir paragrafo, mover frase, definir termo)
+
+[62] METODOLOGIA/arquiteturas-hardware.tex:169 and :171 | Clarity
+  Trecho:    "following the same sequence as the unoptimized version, with each cycle computing a complete sum" / "with a cycle offset corresponding to the iteration size"
+  Problema:  Both phrases are hard to picture without the figure, and "iteration size" is not defined.
+  Sugestao:  Explain the offset in cycles, and tie it to Fig. hw-sistolico.
+  Situacao:  reestruturacao (dividir paragrafo, mover frase, definir termo)
+
+[75] RESULTADOS/formatos.tex:150 | P
+  Trecho:    "The ZF performance remains unchanged by the format and is included in the plots as a worst-case reference"
+  Problema:  One paragraph explains the figure layout, rows, columns, criteria, ZF and an appendix pointer.
+  Sugestao:  Move part of the layout description into the caption.
+  Situacao:  reestruturacao (dividir paragrafo, mover frase, definir termo)
+
+[82] RESULTADOS/hardware.tex:126 | P
+  Trecho:    "In systolic arrays, the memories between steps use 12 to 19\% of the dynamic power, compared to 10\% or less in the other test conditions."
+  Problema:  The paragraph combines figure reading, appendix pointers, bar grouping, dominance, the 32 x 32 case and memory power.
+  Sugestao:  Split off the memory-power point.
+  Situacao:  reestruturacao (dividir paragrafo, mover frase, definir termo)
+
+[83] RESULTADOS/hardware.tex:191 | P
+  Trecho:    "Consequently, a technique that increases power will only reduce energy if the time per inversion decreases even more significantly."
+  Problema:  One paragraph covers the definition, the rule, three architecture cases and the 32 x 32 case.
+  Sugestao:  Split by architecture group.
+  Situacao:  reestruturacao (dividir paragrafo, mover frase, definir termo)
+
+[85] RESULTADOS/compromisso.tex:73 vs :9 (caption) | Clarity (term)
+  Trecho:    "The circles mark the format with the lowest power within each limit" vs "Best trade-off format in each test condition"
+  Problema:  The table's "best trade-off" is defined only later, in the text, as lowest power within the limit.
+  Sugestao:  Use the same definition in the caption.
+  Situacao:  reestruturacao (dividir paragrafo, mover frase, definir termo)
+
+==============================================================================
+A AUTORA DECIDE (2)
+==============================================================================
+
+[66] RESULTADOS/setup_simulacao.tex:10 | Clarity (untranslated)
+  Trecho:    "Como em \cite{zhao2025jsac}, o sistema tem uma única célula, e os $r$ UEs interferentes são sorteados na mesma área que os UEs alvo."
+  Problema:  This Portuguese sentence sits in an English chapter.
+  Sugestao:  Translate it.
+  Situacao:  a autora decide (frase em portugues; a traducao e da autora)
+
+[67] RESULTADOS/setup_simulacao.tex:13 | Clarity (text lost)
+  Trecho:    "The distance is sampled such that the UE density remains uniform across the entire area."
+  Problema:  These three sentences follow a % on a comment line, so LaTeX drops them. The printed text then never explains how positions and channels are generated per realization.
+  Sugestao:  Move them out of the comment.
+  Situacao:  a autora decide (texto do leitor dentro de comentario; confirmar se era para sair)
+
+==============================================================================
+MANTIDOS POR ESCOLHA (2)
+==============================================================================
+
+[12] FUNDAMENTACAO/covariancia.tex:31 | J
+  Trecho:    "For simplicity, this work places the non-target UEs in the same cell as the target UEs"
+  Problema:  This restates INTRODUCAO.tex:40 almost word for word. It is fine to keep it here, but one of the two can be shortened.
+  Sugestao:  Keep it here and shorten the Introduction version, or the reverse.
+  Situacao:  mantido por escolha (repeticao Introducao/Fundamentacao e esperada)
+
+[32] TRABALHOS_RELACIONADOS/cholesky.tex:14 | Clarity
+  Trecho:    "A ZF detector uses a 28~nm ASIC unit that only factors the matrix, and another unit performs the substitution."
+  Problema:  The subject is anonymous ("A ZF detector"), unlike the named detectors around it, and the table calls it "Gangarajaiah".
+  Sugestao:  Name the work as the table does.
+  Situacao:  mantido por escolha (a frase termina no \cite marcado em rosa (#70))
+
+==============================================================================
+APLICADO EM PARTE (1)
+==============================================================================
+
+[31] TRABALHOS_RELACIONADOS/trabalhos_decentralizado.tex:11 and :18 | Clarity
+  Trecho:    "extends RLS from one to several antennas per DU" / "spatial correlation and imperfect CSI with a star topology"
+  Problema:  RLS and CSI are never written out.
+  Sugestao:  Write each acronym out on first use.
+  Situacao:  aplicado (so CSI; RLS esta em rosa (#76))
+
+==============================================================================
+APLICADOS EM VERDE QUE MUDAM CONTEUDO TECNICO (conferir se a troca esta certa) (3)
+==============================================================================
+
+[7] FUNDAMENTACAO/modelo-de-sistema.tex:42 | Clarity (technical precision)
+  Trecho:    "minimizing the detection error" / "according to the adopted encoding"
+  Problema:  Not every equalizer minimizes an error (ZF does not). Mapping symbols to bits is demapping by modulation, not encoding.
+  Sugestao:  Use "estimation error" (or drop it) and "modulation".
+  Situacao:  aplicado
+
+[15] FUNDAMENTACAO/equalizacao.tex:102 | Clarity (precision)
+  Trecho:    "reduces the average computational cost per symbol by a factor of"
+  Problema:  "Reduces by a factor of 1/N_coh" says the opposite of what is meant.
+  Sugestao:  "by a factor of N_coh" or "to 1/N_coh of".
+  Situacao:  aplicado
+
+[20] FUNDAMENTACAO/bcd-calculo.tex:5 | Clarity (precision)
+  Trecho:    "with the covariance of the block-diagonal noise"
+  Problema:  The noise is not block-diagonal. The algorithm uses a block-diagonal approximation of its covariance. Equation bdac also writes R_cc without a hat while line 12 uses \hat R_cc.
+  Sugestao:  "with a block-diagonal approximation of R_n", and use one notation.
+  Situacao:  aplicado
+
+==============================================================================
+PADROES GERAIS APONTADOS PELA SKILL (texto do relatorio)
+==============================================================================
+
+1. Chains of sentence-initial connectors (I). "Consequently", "Thus" and "Therefore" open a large share of sentences, mostly in Methodology and Results. Examples: simulacao.tex:30, :45, :64; setup-hardware.tex:38; condicoes-teste.tex:34; arquiteturas-hardware.tex:3, :13, :55; formatos.tex:64; hardware.tex:22, :46, :191; plus "As a result" in hardware.tex:21, :34, :60. Many of these links are already clear from the order of the sentences.
+2. Heavier vocabulary in Methodology and Results (5.4). Background uses plain verbs. Methodology and Results shift to "utilize", "employ", "necessitate", "exhibit", "features", "possessing", "inherently possesses", "encompasses", "subjected to". See simulacao.tex:43, setup-hardware.tex:38, formato.tex:35/38/41, arquiteturas-hardware.tex:167, hardware.tex:19, formatos.tex:96/150. The register changes between chapters.
+3. Architectures named by test condition or by cycle limit. Methodology names architectures by cycle limit ("the 606-cycle limit", "the 151 and 113-cycle limits"). Results names them by test condition ("the throughput of TDLA30-5", "LUT usage of TDLA30-75"). The cholesky.tex table uses condition names as "Work" rows. A reader has to keep Table hw-arquiteturas open to translate. Pick one naming (for example, "the TDLA30-75 architecture") and state the mapping once.
+4. Notation clashes:
+   - I: integer bits, interval, identity.
+   - N: noise samples vs matrix order in inversao-metodos.tex.
+   - A: G_c vs interaction variable.
+   - n: noise vector, batch size, task count.
+   - T: iterations, T_c, T_inv.
+   - β: per UE or total.
+   - N_0 = σ²: two symbols for one quantity.
+   - R_cc with and without a hat; \hat R vs \hat R_n.
+   - Term pairs: "direct" vs "forward" substitution, "size" vs "format", "maximum |part|" vs "largest |part|", "design" vs "dynamic" power, DSP processor vs DSP block.
+5. Terms used without definition: test-condition names and their naming scheme, CSI, RLS, SDF-SGR, IMT-2020, BDAC-MMSE, X_c, P, "Panel", "copy" (of the loop body), "group format", "parallelism", slot duration. Most matter because later numbers depend on them.
+6. Choices given without a reason: 100 MHz clock, the 90% LUT cap, automatic pipelining disabled, Ledoit-Wolf always applied, static power excluded from energy, test matrices from group 1 only, 3 dB as "acceptable". Each needs only a short clause.
+7. "X, not Y" corrective contrasts (G): hardware.tex:82 and latencia-vazao.tex:37 assert a cause without its mechanism. arquiteturas-hardware.tex:16 explains nothing. The other "rather than" and "not" contrasts (hardware.tex:22, formatos.tex:62, conclusao.tex:17) are backed by the surrounding text and can stay.
+8. Repeated citation formula: "as also happens in \cite{zhao2025jsac}" at formatos.tex:64, :66 and :96. One comparison sentence per group would avoid the refrain.
+9. Same paragraph template across the hardware subsections (E/O): technique changes X, "As a result, the throughput is a to b times...", then "X usage increases from p to q% (r to s times)". This repeats in each subsection of hardware.tex (lines 21, 34, 46, 60), with dense number strings. A small summary table, with the text keeping only the mechanism, would read better.
+10. Inconsistencies between places that describe the same thing: worst-case DM-RS symbol (text vs caption), divider count (single vs pair vs 4), seed (0 vs per realization), and test-matrix configurations (1A to 1H vs QPSK excluded). These are the places a careful reader is most likely to stop.
+11. Untranslated or hidden text: Portuguese prose at setup_simulacao.tex:10, reader-facing prose inside a comment at setup_simulacao.tex:13, and the unused draft dbp-ruido.tex with duplicate labels.

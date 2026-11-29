@@ -1,10 +1,10 @@
-The uplink of the massive MIMO system was investigated using two types of parameters. Hard constraints refer to the physical characteristics of the base station: $M = 128$ or 256 antennas, $C = 8$ or 16 clusters, and the size $M_c = M/C$ of the inversion module. Soft constraints depend on the UEs being served and the level of interference: $K = 8$ or 12 UEs, QPSK or 16-QAM modulation, and an IoTh ratio of 10 dB as a baseline case, or 20 dB representing an extreme, high-interference scenario. These configurations were adapted from \cite{zhao2025jsac}. Table~\ref{tab:paineis} presents these configurations.
+The uplink of the massive MIMO system was investigated using two types of parameters. Hard constraints refer to the physical characteristics of the \textcolor{GREEN}{BS}: $M = 128$ or 256 antennas, $C = 8$ or 16 clusters, and the size $M_c = M/C$ of the inversion module. Soft constraints depend on the UEs being served and the level of interference: $K = 8$ or 12 UEs, \orient{35}{QPSK or 16-QAM modulation}, and an IoTh \textcolor{GREEN}{of 10 dB, the base case, or 20 dB, an extreme case of high interference}. \textcolor{red}{The values of these parameters, including the modulations, were adapted from \cite{zhao2025jsac}. Other modulations are left for future work (Section~\ref{sec:future-work}).} Table~\ref{tab:paineis} presents \textcolor{red}{the link configurations and indicates which ones come from that work}.
 
 
-Each configuration is identified by a label consisting of a number and a letter. The number denotes the hard constraints: 1 for $M = 128$ and $C = 8$; 2 for $M = 256$ and $C = 8$; and 3 for $M = 256$ and $C = 16$. The letter indicates the soft constraints and remains consistent across all three groups.
+\textcolor{red}{Each combination of hard and soft constraints is a link configuration, identified by a number and a letter. The number identifies the BS setup, that is, the hard constraints: 1 for $M = 128$ and $C = 8$; 2 for $M = 256$ and $C = 8$; and 3 for $M = 256$ and $C = 16$. The letter identifies the UE profile, that is, the soft constraints, and has the same meaning in the three BS setups. For example, link configuration 2E combines BS setup 2 with UE profile E. Each link configuration is simulated in each test condition (Section~\ref{subsec:setup_condicoes}), and each of these combinations is called a case.}
 
 \begin{table}[htbp]
-\caption[Simulated configurations.]{Simulated configurations. $r = 8$ in all configurations. Second header row: field names of \texttt{Panel} in the code.}
+\caption[Simulated link configurations.]{Simulated \textcolor{red}{link configurations}. $r = 8$ in all \textcolor{red}{link configurations}. Second header row: field names of \texttt{Panel} in the code.}
 \label{tab:paineis}
 \vspace{4pt} % a classe zera o espaço entre a caption e a tabela
 \centering
@@ -15,7 +15,7 @@ Each configuration is identified by a label consisting of a number and a letter.
 \setlength{\belowrulesep}{0pt}
 \begin{tabular}{|c|c|c|c|c|c|c|}
 \toprule
-\multirow{2}{*}{\textbf{Configuration}} & \multicolumn{3}{c|}{\textbf{Hard constraints}} & \multicolumn{3}{c|}{\textbf{Soft constraints}} \\
+\multirow{2}{*}{\textbf{\shortstack{\textcolor{red}{Link}\\configuration}}} & \multicolumn{3}{c|}{\textbf{Hard constraints (\textcolor{red}{BS setup})}} & \multicolumn{3}{c|}{\textbf{Soft constraints (\textcolor{red}{UE profile})}} \\
 \cline{2-7}
  & {\boldmath $M$} & {\boldmath $C$} & {\boldmath $M_c$} & \textbf{IoTh (dB)} & \textbf{Modulation} & {\boldmath $K$} \\
 -- & \texttt{M} & \texttt{C} & -- & \texttt{iot\_db} & \texttt{modulation} & \texttt{K} \\

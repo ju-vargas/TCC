@@ -7,65 +7,14 @@
 
 This section shows the implementation results of the architectures on the XCU50 at 100 MHz.
 
-Section~\ref{subsec:resultados-recursos-arquitetura} analyzes the resources of each architecture, in the same order as Section~\ref{subsec:hw-arquiteturas}. Section~\ref{subsec:resultados-recursos} compares the architectures and formats and shows which resource each one uses most. Section~\ref{subsec:resultados-etapas} shows which inversion steps dominate the resources and the dynamic power, and Section~\ref{subsec:resultados-potencia} shows the power and energy per inversion.
+Section~\ref{subsec:resultados-recursos-arquitetura} \textcolor{red}{shows how each optimization changes the resource use and the throughput, first for all architectures and then for each technique}, in the same order as Section~\ref{subsec:hw-arquiteturas}. Section~\ref{subsec:resultados-potencia} shows the power and energy per inversion, and Section~\ref{subsec:resultados-etapas} \textcolor{GREEN}{shows} which inversion steps dominate the resources and the dynamic power.
 
-\subsection{\texorpdfstring{Resources per architecture}{Resources per architecture}}\label{subsec:resultados-recursos-arquitetura}
-In the following sections, each architecture is compared with the version without optimization, in the same format. \textcolor{blue}{The text provides the minimum and maximum growth observed across the formats, since the growth of a given resource varies slightly from one format to another.} The specific values for each format can be found in Appendix~\ref{ap:recursos}: Table~\ref{tab:recursos-sem-otimizacao} presents the data for the version without optimizations, while Table~\ref{tab:recursos} covers the optimized architectures.
-
-\subsubsection{\texorpdfstring{Loop pipelining}{Loop pipelining}}\label{subsubsec:resultados-pipeline-lacos}
-% FONTE: hardware/relatorios_hls/<fmt>_{sem_otimizacao,9090}; 4 divisores nas duas versões
-%   em todos os formatos; 60 (<18,8>) a 96 (<30,14>) estágios. Divisores (Vivado, util_hierarquica.rpt
-%   da 9090, instâncias sdiv/cdiv): 94-96% FF, 82-87% LUT, 0 DSP (HLS dava 89-93% FF, 61-74% LUT).
-Adding pipelining to the loops affects the dividers. In the unoptimized version, the dividers used for LU decomposition and forward substitution are sequential. \textcolor{red}{In the TDLA30-5 architecture}, the four dividers for LU decomposition and forward substitution are pipelined, with each stage possessing its own dedicated hardware. Each divider consists of 60 to 96 stages, with the number of stages increasing alongside the word size. The rest of the circuit has minimal change.
-
-As a result, the throughput of TDLA30-5 is 3.6 to 4.5 times that of the unoptimized version. LUT usage increases from 0.5–1.0\% of the XCU50 to 2.5–6.6\% \textcolor{red}{(4.6 to 6.8 times)}, while flip-flop (FF) usage rises from 0.1–0.2\% to 1.2–3.2\% \textcolor{red}{(9.4 to 13.2 times)}. DSP usage changes only slightly, shifting from 1.4–3.1\% to 1.7–3.7\% \textcolor{red}{(1.1 to 1.2 times)}.
-\textcolor{blue}{The four dividers account for 94–96\% of the FFs and 82–87\% of the LUTs in Vivado, while utilizing no DSPs.} Consequently, the LUT, rather than the DSP, becomes the most heavily utilized resource.
-
-\subsubsection{\texorpdfstring{Dataflow between steps}{Dataflow between steps}}\label{subsubsec:resultados-dataflow}
-% FONTE: relatorios_hls/<fmt>_{9090,4545}. Storage Report (csynth.rpt) da 4545: 7 canais
-
-The dataflow between steps modifies the memory. In the TDLA30-5, the steps operate one at a time, with each intermediate matrix residing in a single memory. In the TDLA30-10, each step operates on a different matrix (Section~\ref{subsubsec:hw-dataflow}). Consequently, each intermediate matrix is stored across two memories: one step writes the new matrix to one memory, while the subsequent step reads the previous matrix from the other~\cite[p.~15]{ug1399}.
-
-There are four matrices between the steps: $\mathbf L$, $\mathbf U$, $\mathbf F$, and the inverse of $\mathbf F$. The real and imaginary components are stored in separate memories; the imaginary component of $\mathbf U$ is not stored, as it is not read by the subsequent step. Thus, there are seven double buffers, each with a capacity of 256 words, \textcolor{red}{in all formats}.
-
-% FONTE: tab:recursos e tab:recursos-sem-otimizacao (Apêndice): BRAM sem otimização 9-13 blocos,
-%   TDLA30-10 14-25 blocos; razão formato a formato 1,56 (<18,8>) a 2,27 (<24,12>).
-%   LUT, FF e DSP da TDLA30-10 iguais aos da TDLA30-5 (até 0,1 ponto).
-As a result, the throughput of the TDLA30-10 is 9.6 to 11.6 times that of the unoptimized version. BRAM usage increases from 0.3–0.5\% to 0.5–0.9\% \textcolor{red}{(1.6 to 2.3 times)}. LUT, FF and DSP usage stays the same as in TDLA30-5.
-
-\subsubsection{\texorpdfstring{Matrix batches}{Matrix batches}}\label{subsubsec:resultados-lotes}
-
-% FONTE: aumentos em relação à versão sem otimização, formato a formato, de
-%   resultados_vivado_servidor.csv; vazão = intervalo sem otimização / intervalo da arquitetura.
-%   Sem otimização: LUT 0,5-1,0%, FF 0,1-0,2%, DSP 1,4-3,1%, BRAM 0,3-0,5%. TDLB100-400 sem o <30,14>.
-% FONTE: bancos (relatorios_hls/<fmt>_{606,455}, Storage Report): 60 canais pipo de 512
-\textcolor{blue}{Loop unrolling performs updates on several matrices per cycle in the TDLA30-75 and TDLC300-100: 6 for the TDLA30-75 and 8 for the TDLC300-100 (Table~\ref{tab:hw-arquiteturas}).} The multipliers used for these updates are replicated for each of these matrices. The division operations are not unrolled, and the 4 dividers are not replicated. The batch memory is divided into one bank per matrix computed in the same cycle (Section~\ref{subsubsec:hw-lotes}), with each bank implemented as a double buffer, similar to the dataflow architecture.
-
-BRAM usage increases with the number of banks, as each bank occupies its own set of BRAM blocks, even when storing only 2 matrices. DSP usage increases with the number of multipliers and the data format, since a wider multiplication operation requires multiple DSPs~\cite[p.~499]{ug1399}.
-
-Consequently, the throughput is 55 to 73 times higher than that of the unoptimized version for the TDLA30-75, and 69 to 92 times higher for the TDLC300-100. For the TDLA30-75, DSP utilization increases from 1.4–3.1\% to 6.3–13.5\% \textcolor{red}{(4.0 to 4.5 times)}; LUT utilization rises from 0.5–1.0\% to 3.7–9.0\% \textcolor{red}{(7.1 to 9.1 times)}; and BRAM utilization grows from 0.3–0.5\% to 3.6–6.7\% \textcolor{red}{(10.7 to 16.4 times)}. In the TDLC300-100, DSP usage reaches 7.7\% to 16.9\% (4.9 to 5.5 times), and BRAM usage reaches 4.8\% to 8.9\% (14.2 to 21.8 times).
-
-\subsubsection{\texorpdfstring{Systolic arrays}{Systolic arrays}}\label{subsubsec:resultados-sistolico}
-% FONTE: relatorios_hls/<fmt>_{152,114}_sistolico. Divisores 8 e 16 (4 por matriz do mesmo ciclo); 152: bancos de 1 BRAM_18K
-%   com 256 palavras (25-42% do bloco); 114: bancos em LUTRAM com 128 palavras. Nos 8 formatos.
-%   Storage Report: memórias entre etapas A_ch, Ud, G, G_inv (real e imag separados) com 16 x VIAS bancos: 32 (152) e 64 (114);
-%   L com 15 x VIAS; Inv_ch (saída para lote_gravar) só VIAS bancos. Internas: Ua, Ub (LU) e S (F) com 16 x VIAS.
-%   114 (8 formatos): A_ch, G_inv, Ua, Ub em LUT; L e G em BRAM; Inv_ch em URAM. 152: todas em BRAM, menos Ud e S.
-%   cholesky_top.cpp: array_partition cyclic factor=VIAS dim=1 + complete na dimensão da linha/coluna.
-
-In TDLA30-300 and TDLB100-400, 2 and 4 matrices are calculated in the same cycle (Table~\ref{tab:hw-arquiteturas}). For each of them, LU, forward substitution, and inversion have a systolic array of $M_c = 16$ PEs (Section~\ref{subsubsec:hw-sistolico}). Each PE has its own multipliers, and, outside the arrays, each of these matrices has its own 4 dividers. The DSPs grow with the number of PEs and with the format, as in the batch architectures.
-
-As in dataflow, the matrices between steps are in double buffers (Section~\ref{subsubsec:resultados-dataflow}). \textcolor{blue}{Each of these memories is divided into 16 banks, one per PE, for the 16 PEs of an array to access memory in the same cycle.} \textcolor{blue}{Each memory has up to 32 banks in TDLA30-300 and 64 in TDLB100-400, since this repeats for each matrix calculated in the same cycle.} In TDLB100-400, the banks are smaller, and HLS implemented some of them in LUTs~\cite[p.~53]{ug1399}. Therefore, it uses fewer BRAMs and more LUTs than TDLA30-300.
-
-As a result, the throughput is 209 to 301 times that of the unoptimized version in TDLA30-300 and 417 to 553 times in TDLB100-400. In the TDLA30-300, DSPs increase from 1.4--3.1\% to 28.6--63.1\% (18.1 to 20.5 times), LUTs increase from 0.5--1.0\% to 11.0--27.2\% (22.8 to 26.3 times), and BRAMs increase from 0.3--0.5\% to 20.0--35.0\% (59.8 to 85.1 times). In the TDLB100-400, the DSPs reach 57.1 to 72.4\% (36.2 to 41.0 times), the LUTs, 27.6 to 51.0\% (56.4 to 63.3 times), and the BRAMs, 10.0 to 20.2\% (29.8 to 49.5 times), without the $\langle 30,14\rangle$, which does not fit in the FPGA.
-
-\subsection{\texorpdfstring{Comparison between architectures}{Comparison between architectures}}\label{subsec:resultados-recursos}
+\subsection[Optimization impact on resource use and throughput]{\texorpdfstring{\orient{63}{\textcolor{red}{Optimization impact on resource use and throughput}}}{Optimization impact on resource use and throughput}}\label{subsec:resultados-recursos-arquitetura}\label{subsec:resultados-recursos}
 % FONTE: resultados_vivado_servidor.csv (relatório de implementação, utilizacao.rpt); totais do
 %   XCU50 do próprio utilizacao.rpt: 871.680 LUT, 1.743.360 FF, 5.952 DSP, 1.344 blocos de
 %   36 Kb (2.688 de 18 Kb). 7.512 DSP do <30,14> na 114: coluna observacao do CSV.
 
-\textcolor{blue}{Figure~\ref{fig:recursos-faixa-arquitetura} shows the range of resource usage across the different formats for each architecture, from the lowest to the highest value, expressed as a percentage of the XCU50 capacity.}
-In the unoptimized version and in TDLB100-400, the most used resource is the DSP. In TDLA30-5 and TDLA30-10, it is the LUT, because of the dividers (Section~\ref{subsubsec:resultados-pipeline-lacos}). In TDLA30-75, TDLC300-100 and TDLA30-300, the most used resource changes with the format (Table~\ref{tab:recurso-mais-usado}, Appendix~\ref{ap:recursos}).
+Figure~\ref{fig:recursos-faixa-arquitetura} shows the \textcolor{GREEN}{usage of each resource,} as a percentage of the \textcolor{GREEN}{XCU50, from the smallest to the largest format. The most used resource is the DSP in} the unoptimized version and in TDLB100-400, \textcolor{GREEN}{and the LUT in} TDLA30-5 and \textcolor{GREEN}{TDLA30-10.} In TDLA30-75, TDLC300-100 and TDLA30-300, \textcolor{GREEN}{it} changes with the format \textcolor{GREEN}{(Table~\ref{tab:recurso-mais-usado}). Appendix~\ref{ap:recursos} gives the} values of each format \textcolor{GREEN}{(Tables~\ref{tab:recursos-sem-otimizacao} and~\ref{tab:recursos}).}
 
 \begin{figure}[!ht]
 \caption[Usage of each XCU50 resource per architecture, across the formats.]{Usage of each XCU50 resource per architecture, across the formats. $16 \times 16$ circuit. In the DSP of TDLB100-400, the arrow indicates that $\langle 30,14\rangle$ exceeds the capacity of the XCU50: the HLS estimate is 126\% (7,512 DSPs, out of 5,952).}
@@ -79,9 +28,21 @@ In the unoptimized version and in TDLB100-400, the most used resource is the DSP
 
 % FONTE: tab:recurso-mais-usado (Apêndice). Ocupação formato a formato: TDLA30-5 -> TDLA30-10
 %   igual (até 0,1 ponto); TDLA30-10 -> TDLA30-75, 1,4 a 2,5 vezes; TDLA30-300 -> TDLB100-400, 1,7 a 2,0 vezes.
-Resource usage follows the architecture, not the cycle limit. Moving from TDLA30-5 to TDLA30-10, the limit is halved, while usage remains nearly the same. From TDLA30-10 to TDLA30-75, the limit decreases by a factor of 7.5, whereas usage increases by only 1.4 to 2.5 times. From TDLA30-300 to TDLB100-400, the limit is only 1.3 times smaller, while usage increases by 1.7 to 2.0 times.
+\orient{64}{\textcolor{red}{Resource usage increases as the cycle limit decreases, by an amount set by the technique that each limit requires.}} From TDLA30-5 to TDLA30-10, the limit is halved, while usage remains nearly the same\textcolor{red}{, because the dataflow overlaps the steps without adding arithmetic units}. From TDLA30-10 to TDLA30-75, the limit decreases by a factor of 7.5, whereas usage increases by only 1.4 to 2.5 times\textcolor{red}{, since the batches replicate the multipliers but not the dividers}. From TDLA30-300 to TDLB100-400, the limit is only 1.3 times smaller, while usage increases by 1.7 to 2.0 times\textcolor{red}{, because the number of matrices calculated in the same cycle doubles, from 2 to 4, each with its own systolic arrays and dividers}.
 
-\textcolor{blue}{The interval between inversions remains below the cycle limit across all test conditions and all formats that fit in the FPGA (Table~\ref{tab:recursos-faixa}).} \textcolor{blue}{This interval is the same in all formats in systolic arrays, while it increases with the format in other architectures.} All designs meet the 100~MHz clock constraint, with the longest critical path measuring 9.74~ns in TDLB100-400. For the $32 \times 32$ case, the unoptimized version uses roughly the same amount of resources as the $16 \times 16$ version (Table~\ref{tab:recursos-sem-otimizacao}, Appendix~\ref{ap:recursos}); however, the interval is approximately 5 times longer.
+\textcolor{red}{Figure~\ref{fig:vazao-arquiteturas} shows the throughput of each} \textcolor{GREEN}{architecture. Each one} \textcolor{red}{is above the line of its own test} \textcolor{GREEN}{condition, that is, its interval between inversions is below the cycle limit (Table~\ref{tab:recursos-faixa}), in} \orient{65}{\textcolor{GREEN}{all formats that fit in the FPGA.}} \textcolor{red}{The versions without optimization are below all lines.}
+
+\begin{figure}[!ht]
+\caption[Throughput of each architecture and throughput required by each test condition.]{\textcolor{red}{Throughput of each architecture, from the smallest to the largest format, and throughput required by each test condition (dashed lines), 275 inversions per $T_c$. Logarithmic y-axis. Without $\langle 30,14\rangle$ in TDLB100-400.}}
+\label{fig:vazao-arquiteturas}
+\vspace{4pt}
+\centering
+\includegraphics[width=\textwidth]{Images/RESULTADOS/vazao_arquiteturas.pdf}
+\vspace{4pt}
+\legend{Source: the author.}
+\end{figure}
+
+\textcolor{red}{The exception is $\langle 30,14\rangle$ in} \textcolor{GREEN}{TDLB100-400, which exceeds the DSPs} \textcolor{red}{of the XCU50} \textcolor{GREEN}{(Figure~\ref{fig:recursos-faixa-arquitetura}) and} \textcolor{red}{was not implemented.} \textcolor{GREEN}{In systolic arrays, the} interval is the same in all \textcolor{GREEN}{formats; in the other architectures,} it increases with the \textcolor{GREEN}{format.} All designs meet the 100~MHz \textcolor{GREEN}{clock,} with the longest critical \textcolor{GREEN}{path, 9.74~ns,} in TDLB100-400. \textcolor{GREEN}{In $32 \times 32$,} the unoptimized version uses \textcolor{GREEN}{about} the same resources as \textcolor{GREEN}{in $16 \times 16$, but its} interval is \textcolor{red}{about 5 times} \textcolor{GREEN}{longer.}
 
 \begin{table}[htbp]
 \caption[Shortest and longest critical path and interval between inversions of each architecture, across the formats.]{Shortest and longest critical path and interval between inversions of each architecture, across the formats. The test conditions use only the $16 \times 16$ circuit (Section~\ref{sec:testes-hardware}). The values of each format are in Appendix~\ref{ap:recursos}.}
@@ -95,11 +56,11 @@ Resource usage follows the architecture, not the cycle limit. Moving from TDLA30
 \toprule
 \textbf{Test condition} & \begin{tabular}[c]{@{}c@{}}\textbf{Critical}\\\textbf{path (ns)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Interval}\\\textbf{(cycles)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Limit}\\\textbf{(cycles)}\end{tabular} \\
 \midrule
-TDLA30-5 & 7.24--9.03 & 7,081--8,627 & 9,090 \\
-TDLA30-10 & 7.54--8.36 & 2,765--3,320 & 4,545 \\
-TDLA30-75 & 7.87--8.98 & 483.9--528.9 & 606 \\
+TDLA30-5 & \textcolor{GREEN}{7.42}--9.03 & 7,081--8,627 & 9,090 \\
+TDLA30-10 & 7.54--\textcolor{GREEN}{8.27} & \textcolor{GREEN}{2,780}--3,320 & 4,545 \\
+TDLA30-75 & 7.87--\textcolor{GREEN}{8.85} & 483.9--528.9 & 606 \\
 TDLC300-100 & 7.79--9.37 & 387.3--421.1 & 454 \\
-TDLA30-300 & 8.73--9.66 & 128 & 151 \\
+TDLA30-300 & 8.73--\textcolor{GREEN}{9.54} & 128 & 151 \\
 TDLB100-400 & 9.38--9.74 & 64 & 113 \\
 \midrule
 Without opt., 16 $\times$ 16 & 7.80--9.15 & 26,702--38,567 & -- \\
@@ -109,6 +70,69 @@ Without opt., 32 $\times$ 32 & 7.72--8.58 & 138,894--194,367 & -- \\
 \vspace{4pt}
 \legend{Source: the author.}
 \end{table}
+
+% FONTE: hardware/relatorios_hls/<fmt>_{sem_otimizacao,9090}; 4 divisores nas duas versões
+%   em todos os formatos; 60 (<18,8>) a 96 (<30,14>) estágios. Divisores (Vivado, util_hierarquica.rpt
+%   da 9090, instâncias sdiv/cdiv): 94-96% FF, 82-87% LUT, 0 DSP (HLS dava 89-93% FF, 61-74% LUT).
+\textcolor{GREEN}{Loop pipelining} affects the dividers. \textcolor{GREEN}{The four dividers of the} LU decomposition and forward \textcolor{GREEN}{substitution, sequential in the unoptimized version, are pipelined in TDLA30-5, with hardware for each stage:} 60 to 96 stages, \textcolor{GREEN}{more in wider formats. In Vivado, they} account for \textcolor{GREEN}{94--96\%} of the FFs and \textcolor{GREEN}{82--87\%} of the LUTs \textcolor{GREEN}{and use no DSPs. Thus, the LUTs and FFs grow while the DSPs barely change, and the most used resource changes from the DSP to the LUT.}
+
+% FONTE: relatorios_hls/<fmt>_{9090,4545}. Storage Report (csynth.rpt) da 4545: 7 canais
+% FONTE: ug1399 p. 15
+\textcolor{GREEN}{Dataflow} between steps \textcolor{GREEN}{changes} the memory. In TDLA30-5, the steps \textcolor{GREEN}{run} one at a time, \textcolor{GREEN}{and each matrix between steps is} in a single memory. In TDLA30-10, each step \textcolor{GREEN}{works} on a different matrix \textcolor{GREEN}{(Section~\ref{subsubsec:hw-dataflow}), so each matrix between steps is in a double buffer:} one step writes the new matrix \textcolor{GREEN}{in one memory} while the \textcolor{GREEN}{next} step reads the previous matrix from the \textcolor{GREEN}{other~\cite{ug1399}. The} four matrices between \textcolor{GREEN}{steps ($\mathbf L$, $\mathbf U$, $\mathbf F$} and the inverse of \textcolor{GREEN}{$\mathbf F$) need seven double buffers of 256 words, since the} real and imaginary \textcolor{GREEN}{parts are} in separate \textcolor{GREEN}{memories and} the imaginary \textcolor{GREEN}{part} of $\mathbf U$ is not read by the \textcolor{GREEN}{next} step. Thus, \textcolor{red}{only the BRAMs} \textcolor{GREEN}{grow;} LUT, FF and DSP usage stays as in TDLA30-5.
+
+% FONTE: bancos (relatorios_hls/<fmt>_{606,455}, Storage Report): 60 canais pipo de 512
+% FONTE: ug1399 p. 499
+\textcolor{red}{With matrix batches,} loop unrolling \textcolor{GREEN}{updates} several matrices per \textcolor{GREEN}{cycle: 6 in} TDLA30-75 and 8 \textcolor{GREEN}{in} TDLC300-100 (Table~\ref{tab:hw-arquiteturas}). The multipliers are replicated for each \textcolor{GREEN}{matrix, but the divisions} are not unrolled, and the 4 dividers are not replicated. The batch memory \textcolor{GREEN}{has} one bank per matrix computed in the same cycle (Section~\ref{subsubsec:hw-lotes}), \textcolor{GREEN}{each} a double \textcolor{GREEN}{buffer. Each bank occupies its own BRAM blocks, even when it stores only 2 matrices, so the BRAMs grow} with the number of \textcolor{GREEN}{banks.} The DSPs grow with the number of \textcolor{GREEN}{multipliers} and with the format, \textcolor{GREEN}{since a wider multiplication needs several DSPs~\cite{ug1399}. Thus, both grow more in TDLC300-100 than in TDLA30-75.}
+
+% FONTE: relatorios_hls/<fmt>_{152,114}_sistolico. Divisores 8 e 16 (4 por matriz do mesmo ciclo); 152: bancos de 1 BRAM_18K
+%   com 256 palavras (25-42% do bloco); 114: bancos em LUTRAM com 128 palavras. Nos 8 formatos.
+%   Storage Report: memórias entre etapas A_ch, Ud, G, G_inv (real e imag separados) com 16 x VIAS bancos: 32 (152) e 64 (114);
+%   L com 15 x VIAS; Inv_ch (saída para lote_gravar) só VIAS bancos. Internas: Ua, Ub (LU) e S (F) com 16 x VIAS.
+%   114 (8 formatos): A_ch, G_inv, Ua, Ub em LUT; L e G em BRAM; Inv_ch em URAM. 152: todas em BRAM, menos Ud e S.
+%   cholesky_top.cpp: array_partition cyclic factor=VIAS dim=1 + complete na dimensão da linha/coluna.
+% FONTE: ug1399 p. 53
+\textcolor{red}{With systolic arrays,} \textcolor{GREEN}{2 matrices} in TDLA30-300 and \textcolor{GREEN}{4 in TDLB100-400 are computed} in the same cycle (Table~\ref{tab:hw-arquiteturas}). \textcolor{GREEN}{Each one has} a systolic array of $M_c = 16$ PEs \textcolor{GREEN}{for the LU, forward substitution and inversion (Section~\ref{subsubsec:hw-sistolico}), and its own 4 dividers outside the arrays.} Each PE has its own multipliers, \textcolor{GREEN}{so the} DSPs grow with the number of PEs and with the \textcolor{GREEN}{format;} in the \textcolor{GREEN}{larger formats, they exceed half of the XCU50.} As in dataflow, the matrices between steps are in double \textcolor{GREEN}{buffers, each split} into 16 \textcolor{GREEN}{banks so that the} PEs of an array \textcolor{GREEN}{access it} in the same \textcolor{GREEN}{cycle:} up to 32 banks in TDLA30-300 and 64 in \textcolor{GREEN}{TDLB100-400.} In TDLB100-400, the banks are smaller, and HLS implemented some of them in \textcolor{GREEN}{LUTs~\cite{ug1399}, so} it uses fewer BRAMs and more LUTs than TDLA30-300.
+
+\subsection{\texorpdfstring{Power and energy}{Power and energy}}\label{subsec:resultados-potencia}
+% FONTE: resultados_vivado_servidor.csv (report_power com SAIF); estática = total - dinâmica
+%   (2,212 a 2,300 W em todas as linhas 16 x 16). Inclinação e razões: tabelas/resumo.txt.
+%   Razão TDLB100-400 / TDLA30-5 formato a formato: 15,4 (<28,14>) a 20,0 (<18,8> TRN/SAT).
+%   Dinâmica/estática: TDLB100-400 128-204%; TDLA30-300 61-97% e 135% no <30,14>; outras 7-46%.
+%   Potência dinâmica: pipeline/dataflow 0,151-0,496 W; lotes 0,369-1,037 W; sistólicos 1,368-4,703 W.
+
+% FONTE: potencia_recursos_lado_data.csv (dinamica_sobre_estatica_pct, ocupacao_pct).
+%   Potência dinâmica: baixa mobilidade 0,151-0,868 W; alta 0,452-4,703 W; sistólicas >= 1,368 W,
+%   outras <= 1,037 W. Dinâmica/estática: TDLA30-5 a TDLC300-100 7-46%; TDLA30-300 61-135%;
+%   TDLB100-400 128-204%.
+% FONTE: tab:potencia-dinamica, <30,14> TRN/SAT / <18,8> RND_ZERO/WRAP na TDLA30-5: 0,377/0,151 = 2,50.
+\textcolor{GREEN}{Figure~\ref{fig:potencia-recursos}} shows the \textcolor{GREEN}{usage} of the \textcolor{GREEN}{most used resource and} the dynamic power, which \textcolor{GREEN}{grow together with the parallelism of} each technique. With loop \textcolor{GREEN}{pipelining, dataflow and batches, the dynamic power stays below 1.1~W, less than half of the static power, which is about 2.2~W in all circuits.} With systolic \textcolor{GREEN}{arrays,} it reaches \textcolor{GREEN}{4.7~W and approaches or exceeds the static power.} TDLC300-100 belongs to the \textcolor{GREEN}{high mobility profile but uses batches,} because its cycle limit is close to that of TDLA30-75. The format has less impact than the architecture: from the smallest to the largest format, the dynamic power grows at most 2.5 times. \textcolor{GREEN}{Table~\ref{tab:potencia-dinamica} (Appendix~\ref{ap:recursos}) gives the values.}
+
+\begin{figure}[!ht]
+\caption[Usage of the most used XCU50 resource (left) and dynamic power (right), per format and test condition, and in the version without optimization.]{Usage of the most used XCU50 resource (left) and dynamic power (right), per format and test condition, and in the version without optimization. Optimized architectures in $16 \times 16$. On the right, the labels give the dynamic power as a percentage of the static power, from the smallest to the largest format; the last label applies to both versions without optimization.}
+\label{fig:potencia-recursos}
+\vspace{4pt}
+\centering
+\includegraphics[width=\textwidth]{Images/RESULTADOS/potencia_recursos.pdf}
+\vspace{4pt}
+\legend{Source: the author.}
+\end{figure}
+
+% FONTE: resultados_vivado_servidor.csv, formato a formato. Energia com lote 1,75 a 4,59 uJ;
+%   TDLA30-5 / maior e menor com lote no mesmo formato: 5,7 a 8,8. TDLA30-5 / sem otimização:
+%   potência 4,7-6,4, intervalo 3,6-4,5, energia 1,27-1,45 (10,69 x 8,28 uJ no <18,8>; 32,52 x
+%   22,75 no <30,14>). TDLA30-10 / TDLA30-5: potência 1,28-1,38, intervalo 2,55-2,66, energia
+%   0,50-0,54. Sem otimização 32x32 / 16x16: potência 1,08-1,13, energia 5,55-5,87.
+Figure~\ref{fig:energia-inversao} shows the energy per inversion, \textcolor{GREEN}{with the values in Table~\ref{tab:energia-inversao} (Appendix~\ref{ap:recursos}). The energy is} the dynamic power multiplied by the time \textcolor{GREEN}{per inversion (Section~\ref{subsec:hw-potencia}), so} a technique \textcolor{GREEN}{reduces the energy only if it reduces} the time \textcolor{GREEN}{by a larger factor than it increases the power.} The pipelined dividers \textcolor{GREEN}{of} TDLA30-5 increase \textcolor{GREEN}{the power about 5 times over} the version without \textcolor{GREEN}{optimization, but reduce} the time only about \textcolor{GREEN}{4 times, so TDLA30-5 spends} more energy \textcolor{GREEN}{in} all formats. In TDLA30-10, resource \textcolor{GREEN}{usage stays nearly the same as in TDLA30-5 (Section~\ref{subsec:resultados-recursos}), but} the dataflow reduces the time per inversion, \orient{66}{causing the energy to drop by half. The time per inversion decreases at roughly the same rate that power increases with batches and systolic arrays, so the four conditions have energies of the same order.} \textcolor{red}{This result stands out, since a faster circuit usually spends more energy per operation.} \textcolor{GREEN}{With batches and systolic arrays,} \textcolor{red}{the optimizations make the inversion both faster and more efficient: TDLA30-75, TDLC300-100, TDLA30-300 and TDLB100-400 spend 1.75 to 4.59~$\mu$J per inversion, 5.7 to 8.8 times less than TDLA30-5 and 4.5 to 5.8 times less than the version without optimization, in the same format. The static power, which is not included in these values, would increase this advantage, since the faster architectures take less time per inversion.} The \textcolor{GREEN}{version without optimization spends about 6 times more energy in $32 \times 32$ than in $16 \times 16$, since its interval is about 5 times longer.}
+
+\begin{figure}[!ht]
+\caption[Energy per inversion per format and test condition, and in the version without optimization.]{Energy per inversion per format and test condition, and in the version without optimization. Logarithmic y-axis. Optimized architectures in $16 \times 16$. Without TRN/SAT in the label, the format uses \texttt{AP\_RND\_ZERO}/\texttt{AP\_WRAP}. \textcolor{GREEN}{Dynamic power only.}}
+\label{fig:energia-inversao}
+\vspace{4pt}
+\centering
+\includegraphics[width=\textwidth]{Images/RESULTADOS/energia_inversao.pdf}
+\vspace{4pt}
+\legend{Source: the author.}
+\end{figure}
 
 \subsection{\texorpdfstring{Dominant steps}{Dominant steps}}\label{subsec:resultados-etapas}
 
@@ -123,10 +147,10 @@ Without opt., 32 $\times$ 32 & 7.72--8.58 & 138,894--194,367 & -- \\
 %   Memórias entre as etapas = instâncias *_U no 1o nível do report_power (By Hierarchy), em % da
 %   dinâmica: TDLA30-5 0,6-2,1; TDLA30-10 1,9-4,3; TDLA30-75 4,1-8,8; TDLC300-100 4,4-9,6; TDLA30-300 12,0-18,9;
 %   TDLB100-400 13,2-15,6. Sem otimização: memórias dentro do topo, sem separar.
-Figure~\ref{fig:etapas-dominantes} shows the percentage of LUTs, DSPs, and dynamic power used by each inversion \textcolor{red}{step}. The values for each format are in Tables~\ref{tab:etapas-lut}, \ref{tab:etapas-dsp}, and \ref{tab:etapas-potencia} (Appendix~\ref{ap:recursos}). The D and F bar combines the \texttt{D\_extraction}, \texttt{D\_square\_root}, and \texttt{G\_decomposition} \textcolor{red}{steps} (Figure~\ref{fig:modulo-inversao}). \textcolor{blue}{The LU and forward substitution, which have the dividers (Section~\ref{subsubsec:resultados-pipeline-lacos}), use the majority of resources and power in all architectures.} \textcolor{blue}{The unoptimized version in $32 \times 32$ divides the LUTs and DSPs between steps as in $16 \times 16$.} In systolic arrays, the memories between \textcolor{red}{steps} use 12 to 19\% of the dynamic power, compared to 10\% or less in the other test conditions. \textcolor{blue}{Each memory in these architectures is divided into 32 or 64 banks, so that the PEs read it in the same cycle (Section~\ref{subsubsec:resultados-sistolico}).}
+Figure~\ref{fig:etapas-dominantes} shows the percentage of LUTs, DSPs, and dynamic power used by each inversion step. The values for each format are in Tables~\ref{tab:etapas-lut}, \ref{tab:etapas-dsp}, and \ref{tab:etapas-potencia} (Appendix~\ref{ap:recursos}). The LU and forward substitution, which have the dividers (Section~\ref{subsec:resultados-recursos}), use the majority of resources and power in all architectures. In systolic arrays, the memories \textcolor{GREEN}{and control take a larger share} of the dynamic power, \textcolor{GREEN}{because each memory} is divided into 32 or 64 \textcolor{GREEN}{banks (Section~\ref{subsec:resultados-recursos}).}
 
 \begin{figure}[!ht]
-\caption[Percentage of LUTs, DSPs and dynamic power used by each inversion step, per architecture.]{Percentage of LUTs, DSPs and dynamic power used by each inversion step, per architecture. Routed design in Vivado. Average across the formats; from one format to another, the percentage of a step changes by less than 10 percentage points. The BRAMs are not shown because most of them (60 to 100\%) are in the memories between steps. Dynamic power in the test condition of each architecture (TDLA30-5 for the version without optimization), without the $32 \times 32$ and without $\langle 30,14\rangle$ in TDLB100-400.}
+\caption[Percentage of LUTs, DSPs and dynamic power used by each inversion step, per architecture.]{Percentage of LUTs, DSPs and dynamic power used by each inversion step, per \textcolor{GREEN}{architecture, averaged} across the \textcolor{GREEN}{formats, which differ} by less than 10 percentage points. \textcolor{GREEN}{D and F: \texttt{D\_extraction}, \texttt{D\_square\_root} and \texttt{G\_decomposition} (Figure~\ref{fig:modulo-inversao}).} BRAMs are not \textcolor{GREEN}{shown: 60 to 100\%} of them are in the memories between steps. Dynamic power in the test condition of each architecture (TDLA30-5 \textcolor{GREEN}{without optimization).}}
 \label{fig:etapas-dominantes}
 \vspace{4pt}
 \centering
@@ -134,76 +158,3 @@ Figure~\ref{fig:etapas-dominantes} shows the percentage of LUTs, DSPs, and dynam
 \vspace{4pt}
 \legend{Source: the author.}
 \end{figure}
-
-\subsection{\texorpdfstring{Power and energy}{Power and energy}}\label{subsec:resultados-potencia}
-% FONTE: resultados_vivado_servidor.csv (report_power com SAIF); estática = total - dinâmica
-%   (2,212 a 2,300 W em todas as linhas 16 x 16). Inclinação e razões: tabelas/resumo.txt.
-%   Razão TDLB100-400 / TDLA30-5 formato a formato: 15,4 (<28,14>) a 20,0 (<18,8> TRN/SAT).
-%   Dinâmica/estática: TDLB100-400 128-204%; TDLA30-300 61-97% e 135% no <30,14>; outras 7-46%.
-%   Potência dinâmica: pipeline/dataflow 0,151-0,496 W; lotes 0,369-1,037 W; sistólicos 1,368-4,703 W.
-
-\begin{figure}[!ht]
-\caption[Energy per inversion per format and test condition, and in the version without optimization.]{Energy per inversion per format and test condition, and in the version without optimization. Logarithmic y-axis. Optimized architectures in $16 \times 16$. Without TRN/SAT in the label, the format uses \texttt{AP\_RND\_ZERO}/\texttt{AP\_WRAP}.}
-\label{fig:energia-inversao}
-\vspace{4pt}
-\centering
-\includegraphics[width=\textwidth]{Images/RESULTADOS/energia_inversao.pdf}
-\vspace{4pt}
-\legend{Source: the author.}
-\end{figure}
-
-Power and energy per inversion depend on the architecture of each test condition. High-mobility conditions have lower cycle limits (Table~\ref{tab:limite-ciclos}) and, consequently, require architectures with a greater degree of hardware parallelism. Table~\ref{tab:potencia-dinamica} presents the dynamic power, which increases with each technique. With loop pipelining (TDLA30-5), dataflow (TDLA30-10), and matrix batching (TDLA30-75 and TDLC300-100), the power remains below 1.1~W. With systolic arrays (TDLA30-300 and TDLB100-400), it reaches 4.7~W. Although TDLC300-100 belongs to the high-mobility profile, it employs batching because its cycle limit is close to that of TDLA30-75. The data format has less impact than the architecture: \textcolor{red}{from the smallest to the largest format, the dynamic power grows at most 2.5 times.}
-% FONTE: tab:potencia-dinamica, <30,14> TRN/SAT / <18,8> RND_ZERO/WRAP na TDLA30-5: 0,377/0,151 = 2,50.
- Static power remains approximately 2.2~W in all cases.
-
-\begin{table}[htbp]
-\caption[Dynamic power, in W, per format and architecture.]{Dynamic power, in W, per format and architecture. Architecture of each test condition in $16 \times 16$. $^{*}$\texttt{AP\_TRN}/\texttt{AP\_SAT}; the others, \texttt{AP\_RND\_ZERO}/\texttt{AP\_WRAP}. --: does not fit in the FPGA.}
-\label{tab:potencia-dinamica}
-\vspace{4pt}
-\centering
-\footnotesize
-\renewcommand{\arraystretch}{1.2}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lcccccccc}
-\toprule
-\textbf{Test condition} & \textbf{$\langle 18,8\rangle$} & \textbf{$\langle 18,8\rangle$$^{*}$} & \textbf{$\langle 20,8\rangle$} & \textbf{$\langle 22,12\rangle$} & \textbf{$\langle 24,12\rangle$} & \textbf{$\langle 26,12\rangle$} & \textbf{$\langle 28,14\rangle$} & \textbf{$\langle 30,14\rangle$$^{*}$} \\
-\midrule
-TDLA30-5 & 0.151 & 0.158 & 0.187 & 0.194 & 0.234 & 0.280 & 0.305 & 0.377 \\
-TDLA30-10 & 0.209 & 0.208 & 0.252 & 0.253 & 0.305 & 0.362 & 0.391 & 0.496 \\
-TDLA30-75 & 0.369 & 0.400 & 0.450 & 0.474 & 0.546 & 0.618 & 0.647 & 0.868 \\
-TDLC300-100 & 0.452 & 0.482 & 0.570 & 0.573 & 0.666 & 0.759 & 0.805 & 1.037 \\
-TDLA30-300 & 1.368 & 1.425 & 1.679 & 1.753 & 1.973 & 2.087 & 2.180 & 3.065 \\
-TDLB100-400 & 2.908 & 3.167 & 3.313 & 3.477 & 4.062 & 4.456 & 4.703 & -- \\
-\midrule
-Without opt., 16 $\times$ 16 & 0.031 & 0.034 & 0.035 & 0.037 & 0.041 & 0.046 & 0.048 & 0.059 \\
-Without opt., 32 $\times$ 32 & 0.035 & 0.038 & 0.038 & 0.040 & 0.046 & 0.051 & 0.053 & 0.065 \\
-\bottomrule
-\end{tabular}
-\vspace{4pt}
-\legend{Source: the author.}
-\end{table}
-
-% FONTE: resultados_vivado_servidor.csv, formato a formato. Energia com lote 1,75 a 4,59 uJ;
-%   TDLA30-5 / maior e menor com lote no mesmo formato: 5,7 a 8,8. TDLA30-5 / sem otimização:
-%   potência 4,7-6,4, intervalo 3,6-4,5, energia 1,27-1,45 (10,69 x 8,28 uJ no <18,8>; 32,52 x
-%   22,75 no <30,14>). TDLA30-10 / TDLA30-5: potência 1,28-1,38, intervalo 2,55-2,66, energia
-%   0,50-0,54. Sem otimização 32x32 / 16x16: potência 1,08-1,13, energia 5,55-5,87.
-Figure~\ref{fig:energia-inversao} shows the energy per inversion, and Table~\ref{tab:energia-inversao} (Appendix~\ref{ap:recursos}) provides the corresponding values. Energy is defined as the dynamic power multiplied by the time required for an inversion (Section~\ref{subsec:hw-potencia}). Consequently, a technique that increases power will only reduce energy if the time per inversion decreases even more significantly. \textcolor{blue}{The pipelined dividers in TDLA30-5 increase dynamic power by approximately a factor of 5 compared to the version without optimizations, while the time per inversion decreases by only about a factor of 4.} As a result, it consumes more energy than the unoptimized version across all formats. In TDLA30-10, resource utilization remains nearly unchanged relative to TDLA30-5 (Section~\ref{subsec:resultados-recursos}); however, the dataflow reduces the time per inversion, causing the energy to drop by half. \textcolor{blue}{The time per inversion decreases at roughly the same rate that power increases with batches and systolic arrays, so the four conditions have energies of the same order.} \textcolor{blue}{The unoptimized version for the $32 \times 32$ case utilizes approximately the same amount of resources as the $16 \times 16$ version; however, the time per inversion is longer, leading to an energy consumption approximately 6 times greater than that of the $16 \times 16$ version.}
-
-% FONTE: potencia_recursos_lado_data.csv (dinamica_sobre_estatica_pct, ocupacao_pct).
-%   Potência dinâmica: baixa mobilidade 0,151-0,868 W; alta 0,452-4,703 W; sistólicas >= 1,368 W,
-%   outras <= 1,037 W. Dinâmica/estática: TDLA30-5 a TDLC300-100 7-46%; TDLA30-300 61-135%;
-%   TDLB100-400 128-204%.
-Figure~\ref{fig:potencia-recursos} combines the utilization of the most used resource and the dynamic power. The two grow together. With loop pipelining, dataflow, and matrix batching, the dynamic power is less than half of the static power. With systolic arrays, it approaches or surpasses the static power. The unoptimized version is close to zero in both graphs, for both $16 \times 16$ and $32 \times 32$.
-
-\begin{figure}[!ht]
-\caption[Usage of the most used XCU50 resource (left) and dynamic power (right), per format and test condition, and in the version without optimization.]{Usage of the most used XCU50 resource (left) and dynamic power (right), per format and test condition, and in the version without optimization. Optimized architectures in $16 \times 16$. On the right, the labels give the dynamic power as a percentage of the static power, from the smallest to the largest format; the last label applies to both versions without optimization. For $\langle 30,14\rangle$ in TDLB100-400, the usage is the HLS estimate.}
-\label{fig:potencia-recursos}
-\vspace{4pt}
-\centering
-\includegraphics[width=\textwidth]{Images/RESULTADOS/potencia_recursos.pdf}
-\vspace{4pt}
-\legend{Source: the author.}
-\end{figure}
-
-\textcolor{blue}{Thus, the dynamic power follows the parallelism of the architecture, and the energy per inversion among the optimized architectures is higher in those with less parallelism (TDLA30-5 and TDLA30-10).}

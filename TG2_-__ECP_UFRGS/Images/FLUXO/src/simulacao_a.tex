@@ -57,7 +57,7 @@
                            execute at begin node={\hyphenpenalty=10000\raggedright}}]
 \node[term] (ini) at (2.7,0.75) {Start};
 \node[ent] (inq) at (2.7,0) {\textbf{Inputs:} $M$, $K$, $r$, carrier frequency, propagation scenario, seed};
-\node[ent] (ins) at (7.35,0) {\textbf{Inputs:} configuration, test condition, SNR points, realizations, symbols per UE, BCD-MMSE iterations};
+\node[ent] (ins) at (7.35,0) {\textbf{Inputs:} link configuration, test condition, SNR points, realizations, symbols per UE, BCD-MMSE iterations};
 \node[ent] (inf) at (12.0,0) {\textbf{Inputs:} format $\langle W, I\rangle$, quantization and overflow modes};
 \end{scope}
 
@@ -68,20 +68,16 @@
 % QuaDRiGa (coluna da esquerda)
 % =====================================================================
 \path let \p1=(topo) in
-  node[box=3.95cm, anchor=north] (exp) at (2.7,\y1) {\texttt{export\_quadriga\_channels.m}\\ once per configuration $(M, K, r)$\\ and carrier};
-\node[lini=3.3cm, below=of exp] (lq) {for each realization $i$ (100)};
-\node[box=3.3cm, below=of lq] (rea) {\mbox{seed $= i$}; draws the UE positions, generates $\mathbf{H}$ for the target UEs and $\overline{\mathbf{H}}$ for the interfering UEs};
-\node[lfim=3.3cm, below=of rea] (lqf) {next realization};
-\node[arq=2.8cm, below=of lqf] (mat) {all channel matrices\\ in one \texttt{.mat} file};
+  node[box=3.95cm, anchor=north] (exp) at (2.7,\y1) {\texttt{export\_quadriga\_channels.m}\\ once per $(M, K, r)$\\ and carrier};
+\node[box=3.3cm, below=10mm of exp] (rea) {\mbox{seed $= i$}; draws the UE positions, generates $\mathbf{H}$ for the target UEs and $\overline{\mathbf{H}}$ for the interfering UEs};
+\node[arq=2.8cm, below=6mm of rea] (mat) {all channel matrices\\ in one \texttt{.mat} file};
 \node[pre=3.95cm, below=of mat] (cnv) {\texttt{convert\_quadriga\_export.py}\\ \texttt{.mat} to \texttt{.npz} (NumPy file)};
 \node[arq=2.8cm, below=of cnv] (npz) {all channel matrices\\ in one \texttt{.npz} file};
 
 \draw[seta] (ini) -- (inq);
 \draw[seta] let \p1=(inq.south), \p2=(exp.north) in (4.3,\y1) -- (4.3,\y2);
-\draw[seta] (exp) -- (lq);
-\draw[seta] (lq) -- (rea);
-\draw[seta] (rea) -- (lqf);
-\draw[seta] (lqf) -- (mat);
+\draw[seta] let \p1=(exp.south), \p2=(rea.north) in (4.0,\y1) -- (4.0,\y2); % à direita do título do laço
+\draw[seta] (rea) -- (mat);
 \draw[seta] (mat) -- (cnv);
 \draw[seta] (cnv) -- (npz);
 
@@ -142,6 +138,12 @@
   \path let \p1=(topo) in coordinate (it) at (9.3,\y1+9mm);
   \draw[cont] (it) rectangle (14.7,0 |- fundo);
   \node[tit] at (it) {Fixed-point inverse\\ of $\mathbf{G}_c$ ($M_c \times M_c$)};
+
+  % laço das realizações: moldura com título, como na Figura fig:fluxo_python
+  \path let \p1=(rea.north), \p2=(rea.south) in
+    coordinate (lt) at (0.55,\y1+6.5mm) coordinate (lb) at (4.85,\y2-2.5mm);
+  \draw[cont, fill=black!9] (lt) rectangle (lb);
+  \node[tit, font=\fontsize{7}{8.4}\selectfont\bfseries\boldmath] at (lt) {for each realization $i$ (100)};
 
   \path let \p1=(cfx.north), \p2=(dev.south) in
     coordinate (vt) at (12.2,\y1+2mm) coordinate (vb) at (14.55,\y2-8.5mm);

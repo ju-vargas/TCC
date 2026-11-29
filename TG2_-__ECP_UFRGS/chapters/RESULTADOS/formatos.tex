@@ -1,13 +1,15 @@
 \section{\texorpdfstring{Selection and analysis of word format}{Selection and analysis of word format}}\label{sec:resultados-formato}
 
-This section presents the results of the validation of the 10 formats (Section~\ref{subsec:validacao}). The results are grouped by the number of the configuration, which sets $M$, $C$ and the size of the inversion circuit (Section~\ref{subsec:configuracoes-bs}): group 1 ($M = 128$, $C = 8$, $16 \times 16$ circuit), group 2 ($M = 256$, $C = 8$, $32 \times 32$ circuit) and group 3 ($M = 256$, $C = 16$, $16 \times 16$ circuit). All configurations of a group use the same circuit, and only the modulation, $K$ and IoTh change between them.
+This section presents the results of the validation of the 10 formats (Section~\ref{subsec:validacao}). The results are grouped by \textcolor{red}{BS setup, the number of the link configuration}, which sets $M$, $C$ and the size of the inversion circuit (Section~\ref{subsec:configuracoes-bs}): \textcolor{red}{BS setup 1} ($M = 128$, $C = 8$, $16 \times 16$ circuit), \textcolor{red}{BS setup 2} ($M = 256$, $C = 8$, $32 \times 32$ circuit) and \textcolor{red}{BS setup 3} ($M = 256$, $C = 16$, $16 \times 16$ circuit). \textcolor{red}{All link configurations} of a \textcolor{red}{BS setup} use the same circuit \textcolor{red}{size}, and only the \textcolor{red}{UE profile} (modulation, $K$ and IoTh) \textcolor{red}{changes} between them.
 
-For each group, the section presents the effect of the format on the SNR increase, the chosen formats, and how much of the increase over LMMSE comes from decentralization and how much from the format. Then, Section~\ref{subsec:perfis-mobilidade} shows whether the choice of format changes with the mobility profile. \textcolor{blue}{Section~\ref{sec:resultados-curvas} then shows the SER curves of the three groups.} The hardware, throughput and delay results are presented by test condition, because each condition has its own architecture, set by its cycle limit (Section~\ref{sec:resultados-hardware}).
+\textcolor{GREEN}{Section~\ref{subsec:formatos-escolhidos} presents} the effect of the format on the SNR increase \textcolor{GREEN}{and} the chosen formats, and \textcolor{GREEN}{Section~\ref{subsec:descentralizacao}} how much of the increase over LMMSE comes from decentralization and how much from the format. \textcolor{GREEN}{Sections~\ref{subsec:perfis-mobilidade} and~\ref{sec:resultados-curvas} show} whether the choice of format changes with the mobility profile \textcolor{GREEN}{and} the SER curves of the three \textcolor{red}{BS setups}. The hardware, throughput and delay results are presented by test condition, because each condition has its own architecture, set by its cycle limit (Section~\ref{sec:resultados-hardware}).
 
-\subsection{\texorpdfstring{Group 1: $M = 128$, $C = 8$}{Group 1: M = 128, C = 8}}\label{subsec:resultados-grupo1}\label{subsec:mapas-perda}
+\subsection{\texorpdfstring{Chosen formats}{Chosen formats}}\label{subsec:formatos-escolhidos}\label{subsec:resultados-grupo1}\label{subsec:mapas-perda}\label{subsec:resultados-grupo2}\label{subsubsec:mapa-grupo2}\label{subsec:resultados-grupo3}\label{subsubsec:mapa-grupo3}
+
+Figure~\ref{fig:mapa-grupo1} shows, on a logarithmic color scale, the largest SNR increase of each format (rows) in each \textcolor{red}{link configuration} (columns)\textcolor{GREEN}{ of BS setup 1}, among the 5 simulated test conditions (Section~\ref{subsec:setup_condicoes}). Unfilled symbols below the value mark the test conditions above 0.1~dB, and filled symbols, those above 3~dB. The circle stands for TDLA30-5 and TDLA30-10, which share the same SER curves. A $\times$ marks a cell where some test condition does not reach $\mathrm{SER} = 10^{-2}$. \textcolor{red}{Bold labels mark the formats chosen in Table~\ref{tab:formatos-escolhidos}.} \textcolor{GREEN}{Figures~\ref{fig:mapa-grupo2} and~\ref{fig:mapa-grupo3} show} \textcolor{red}{BS setups 2 and 3} \textcolor{GREEN}{with} the same layout.
 
 \begin{figure}[!htb]
-\caption[Largest SNR increase, in dB, of each format in group 1 (configurations 1A to 1H).]{Largest SNR increase, in dB, of each format in group 1 (configurations 1A to 1H). Below each format, the quantization and overflow modes, without the AP\_ prefix.}
+\caption[Largest SNR increase, in dB, of each format in BS setup 1 (link configurations 1A to 1H).]{Largest SNR increase, in dB, of each format in \textcolor{red}{BS setup 1} (\textcolor{red}{link configurations} 1A to 1H). Below each format, the quantization and overflow modes, without the AP\_ prefix.}
 \label{fig:mapa-grupo1}
 \vspace{4pt}
 \centering
@@ -16,31 +18,12 @@ For each group, the section presents the effect of the format on the SNR increas
 \legend{Source: the author.}
 \end{figure}
 
-Figure~\ref{fig:mapa-grupo1} shows, on a logarithmic color scale, the largest SNR increase of each format (rows) in each configuration (columns), among the 5 simulated test conditions (Section~\ref{subsec:setup_condicoes}). \textcolor{blue}{Unfilled symbols below the value mark the test conditions above 0.1~dB, and filled symbols, those above 3~dB.} The circle stands for TDLA30-5 and TDLA30-10, which share the same SER curves. A $\times$ marks a cell where some test condition does not reach $\mathrm{SER} = 10^{-2}$. The maps of groups 2 and 3 follow the same layout.
+\textcolor{GREEN}{In BS setup 1,} the chosen format\textcolor{GREEN}{s are} $\langle 24,12\rangle$ for 3~dB\textcolor{red}{, or $\langle 22,12\rangle$ in TDLA30-75,} and $\langle 26,12\rangle$ for 0.1~dB\textcolor{red}{ (Table~\ref{tab:formatos-escolhidos})}. The QPSK \textcolor{red}{link configurations} with IoTh of 20~dB (1G and 1H) set both formats. \textcolor{GREEN}{With} only the \textcolor{red}{link configurations} with IoTh of 10~dB (1A to 1D)\textcolor{GREEN}{, they} are $\langle 18,8\rangle$ \textcolor{GREEN}{for 3~dB} and \textcolor{red}{$\langle 22,12\rangle$ or $\langle 24,12\rangle$} \textcolor{GREEN}{for 0.1~dB}\textcolor{red}{, depending on the test condition}.
 
-For each threshold, the chosen format is the smallest one in which all configurations stay within it (Section~\ref{sec:formato}): $\langle 24,12\rangle$ for 3~dB and $\langle 26,12\rangle$ for 0.1~dB. The QPSK configurations with IoTh of 20~dB (1G and 1H) set both formats. \textcolor{blue}{The chosen formats are $\langle 18,8\rangle$ and $\langle 24,12\rangle$, respectively, when only the configurations with IoTh of 10~dB (1A to 1D) are considered.}
-
-\label{sec:resultados-descentralizacao}\label{subsec:descentralizacao}%
+\textcolor{red}{BS setup 2} has twice as many antennas as \textcolor{red}{BS setup 1}, with the same number of clusters. Thus, each cluster has 32 antennas. In the map (Figure~\ref{fig:mapa-grupo2}), the \textcolor{GREEN}{largest} increase in SNR in the smaller formats is \textcolor{GREEN}{larger} than in \textcolor{red}{BS setup 1}\textcolor{GREEN}{, and it} also remains above 3 dB in larger formats\textcolor{GREEN}{: in 2G and 2H, up to} $\langle 28,12\rangle$\textcolor{red}{, in TDLA30-300 and TDLC300-100, respectively}, while 1G and 1H remain below 3 dB from $\langle 24,12\rangle$\textcolor{GREEN}{ onward}. Therefore, the chosen formats are larger: \textcolor{red}{at the 3 dB limit, $\langle 26,12\rangle$ in most test conditions and $\langle 28,14\rangle$ in TDLC300-100 and TDLA30-300, and $\langle 30,14\rangle$ at the 0.1 dB limit.} As in \textcolor{red}{BS setup 1}, the two are defined by 2G and 2H, with QPSK and IoTh of 20~dB.
 
 \begin{figure}[!htb]
-\caption{SNR increase of BCD-MMSE over LMMSE in group 1.}
-\label{fig:descentralizacao-grupo1}
-\vspace{4pt}
-\centering
-\includegraphics[width=\textwidth]{Images/RESULTADOS/descentralizacao_grupo1.pdf}
-\vspace{4pt}
-\legend{Source: the author.}
-\end{figure}
-
-Figure~\ref{fig:descentralizacao-grupo1} \textcolor{red}{shows where the SNR increase of BCD-MMSE over LMMSE comes from}, at an $\mathrm{SER}$ of $10^{-2}$. The yellow bar represents the \textcolor{red}{increase} resulting from decentralization, that is, the difference between LMMSE and floating-point BCD-MMSE. The blue bar represents the \textcolor{red}{increase} attributed to the numerical format, that is, the difference between floating-point and fixed-point BCD-MMSE, with the specific value indicated at the end of the bar. Each plot corresponds to \textcolor{red}{one of the formats chosen above}, and each bar represents a specific configuration. \textcolor{blue}{The test condition under which the format yields the greatest SNR increase was selected for each configuration, and the name of this condition is labeled next to the bar.}
-
-\textcolor{red}{In group 1, decentralization causes the largest SNR increase when the IoTh is 20~dB. With 16-QAM, the increase due to the numerical format is negligible.} \textcolor{blue}{In contrast, this increase is significantly larger with QPSK, reaching 2.6~dB for the $\langle 18,8\rangle$ format, which exceeds the increase due to decentralization.} Thus, QPSK appears to be more sensitive to the approximations introduced by the numerical format than 16-QAM.
-
-\FloatBarrier
-\subsection{\texorpdfstring{Group 2: $M = 256$, $C = 8$}{Group 2: M = 256, C = 8}}\label{subsec:resultados-grupo2}\label{subsubsec:mapa-grupo2}
-
-\begin{figure}[!htb]
-\caption{Largest SNR increase, in dB, of each format in group 2 (configurations 2A to 2H).}
+\caption[Largest SNR increase, in dB, of each format in BS setup 2 (link configurations 2A to 2H).]{Largest SNR increase, in dB, of each format in \textcolor{red}{BS setup 2} (\textcolor{red}{link configurations} 2A to 2H).}
 \label{fig:mapa-grupo2}
 \vspace{4pt}
 \centering
@@ -49,26 +32,12 @@ Figure~\ref{fig:descentralizacao-grupo1} \textcolor{red}{shows where the SNR inc
 \legend{Source: the author.}
 \end{figure}
 
-\begin{figure}[!htb]
-\caption{SNR increase of BCD-MMSE over LMMSE in group 2.}
-\label{fig:descentralizacao-grupo2}
-\vspace{4pt}
-\centering
-\includegraphics[width=\textwidth]{Images/RESULTADOS/descentralizacao_grupo2.pdf}
-\vspace{4pt}
-\legend{Source: the author.}
-\end{figure}
+The increase in 2G and 2H hardly changes from $\langle 24,12\rangle$ to $\langle 28,12\rangle$\textcolor{GREEN}{, which} only gain fractional bits. The increase \textcolor{GREEN}{starts to decrease} at $\langle 28,14\rangle$, which has 2 more integer bits. Therefore, \textcolor{red}{in these two test conditions,} \textcolor{red}{BS setup 2} needs more integer bits than \textcolor{red}{BS setup 1}. A likely explanation is the SNR at which the \textcolor{red}{BS setup} operates. The equalizers need less SNR with more antennas, as also happens in \cite{zhao2025jsac}. In the simulation, the symbol energy $E_s$ is fixed, and the SNR varies according to the thermal noise power, $\sigma^2$ (Equation~\ref{eq:snr}). With a fixed IoTh, the interference scales with $\sigma^2$ (Equation~\ref{eq:iot}). Consequently, the combined noise and interference become stronger as the SNR decreases, causing \textcolor{GREEN}{the elements of} $\hat{\mathbf R}_{cc}$ to increase as well. The elements of $\mathbf G_c$ also increase, since $\mathbf G_c$ is formed by adding $\hat{\mathbf R}_{cc}$ to the channel term (Section~\ref{subsubsec:bcd-etapas}). An IoTh of 20 dB results in ten times more noise-plus-interference than an IoTh of 10 dB at the same SNR, leading to even larger values for these elements. \textcolor{red}{Thus, with more antennas, BS setup 2 operates at a lower SNR, where the elements of $\mathbf G_c$ are larger.}
 
-Group 2 has twice as many antennas as group 1, with the same number of clusters. Thus, each cluster has 32 antennas, not 16. In the map (Figure~\ref{fig:mapa-grupo2}), the greatest increase in SNR in the smaller formats is greater than in group 1. \textcolor{blue}{The increase also remains above 3 dB even in larger formats.} \textcolor{blue}{This goes up to $\langle 28,12\rangle$ in 2G and 2H, while 1G and 1H remain below 3 dB from $\langle 24,12\rangle$.} Therefore, the chosen formats are larger: $\langle 28,14\rangle$ at the 3 dB limit and $\langle 30,14\rangle$ at the 0.1 dB limit. As in group 1, the two are defined by 2G and 2H, with QPSK and IoTh of 20~dB.
-
-\textcolor{blue}{The increase in 2G and 2H hardly changes from $\langle 24,12\rangle$ to $\langle 28,12\rangle$.} These formats only gain fractional bits. The increase only decreases at $\langle 28,14\rangle$, which has 2 more integer bits. Therefore, group 2 needs more integer bits than group 1. A likely explanation is the SNR at which the group operates. \textcolor{blue}{The equalizers need less SNR with more antennas, as also happens in \cite{zhao2025jsac}.} In the simulation, the symbol energy $E_s$ is fixed, and the SNR varies according to the thermal noise power, $\sigma^2$ (Equation~\ref{eq:snr}). With a fixed IoTh, the interference scales with $\sigma^2$ (Equation~\ref{eq:iot}). \textcolor{blue}{Consequently, the combined noise and interference become stronger as the SNR decreases, causing $\hat{\mathbf R}_{cc}$ to increase as well.} \textcolor{blue}{The elements of $\mathbf G_c$ also increase, since $\mathbf G_c$ is formed by adding $\hat{\mathbf R}_{cc}$ to the channel term (Section~\ref{subsec:bcd}).} \textcolor{blue}{An IoTh of 20 dB results in ten times more noise-plus-interference than an IoTh of 10 dB at the same SNR, leading to even larger values for these elements.}
-
-In Figure~\ref{fig:descentralizacao-grupo2}, decentralization increases the SNR less than in group 1. \textcolor{blue}{That is, the BCD-MMSE gets closer to the LMMSE with more antennas, as also happens in \cite{zhao2025jsac}.} \textcolor{red}{The increase due to the format is also smaller} because the chosen formats are larger. However, as in group 1, it is larger with QPSK than with 16-QAM.
-
-\subsection{\texorpdfstring{Group 3: $M = 256$, $C = 16$}{Group 3: M = 256, C = 16}}\label{subsec:resultados-grupo3}\label{subsubsec:mapa-grupo3}
+\textcolor{red}{BS setup 3} has the same number of antennas as \textcolor{red}{BS setup 2}, but twice the number of clusters. Consequently, each cluster contains 16 antennas, just as in \textcolor{red}{BS setup 1}. In the map (Figure~\ref{fig:mapa-grupo3}), the largest increase in the smaller formats is close to that of \textcolor{red}{BS setup 2}. However, the format at the 3~dB threshold is $\langle 24,12\rangle$, the same as in \textcolor{red}{BS setup 1} and smaller than the \textcolor{red}{$\langle 26,12\rangle$ and $\langle 28,14\rangle$ formats of} \textcolor{red}{BS setup 2}. This suggests that the cluster size also influences the format, in addition to the total number of antennas.
 
 \begin{figure}[!htb]
-\caption{Largest SNR increase, in dB, of each format in group 3 (configurations 3A to 3H).}
+\caption[Largest SNR increase, in dB, of each format in BS setup 3 (link configurations 3A to 3H).]{Largest SNR increase, in dB, of each format in \textcolor{red}{BS setup 3} (\textcolor{red}{link configurations} 3A to 3H).}
 \label{fig:mapa-grupo3}
 \vspace{4pt}
 \centering
@@ -77,8 +46,74 @@ In Figure~\ref{fig:descentralizacao-grupo2}, decentralization increases the SNR 
 \legend{Source: the author.}
 \end{figure}
 
+\textcolor{GREEN}{As in} \textcolor{red}{BS setup 2}\textcolor{GREEN}{, the increase in 3G and 3H, close to the 3~dB threshold with} $\langle 24,12\rangle$\textcolor{GREEN}{,} remains nearly constant up to $\langle 28,12\rangle$\textcolor{GREEN}{ and only decreases with the two additional integer bits of} $\langle 28,14\rangle$. \textcolor{red}{The format at the 0.1~dB threshold is therefore $\langle 28,14\rangle$, which stays within 0.1~dB in all test conditions except TDLB100-400, where it is $\langle 30,14\rangle$.}
+
+\begin{table}[htbp]
+\caption[Chosen format in each BS setup and test condition.]{\textcolor{red}{Chosen format in each \textcolor{red}{BS setup} and test condition. A to H: all UE profiles; A to D: only the UE profiles with an IoTh of 10~dB. \textcolor{GREEN}{Mode combination} \texttt{AP\_RND\_ZERO}/\texttt{AP\_WRAP}; $^{*}$\texttt{AP\_TRN}/\texttt{AP\_SAT}.}}
+\label{tab:formatos-escolhidos}
+\vspace{4pt}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{1.2pt}
+\begin{tabular}{lcccccccccccc}
+\toprule
+ & \multicolumn{4}{c}{\textbf{\textcolor{red}{BS setup 1}}} & \multicolumn{4}{c}{\textbf{\textcolor{red}{BS setup 2}}} & \multicolumn{4}{c}{\textbf{\textcolor{red}{BS setup 3}}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+ & \multicolumn{2}{c}{\textbf{A to H}} & \multicolumn{2}{c}{\textbf{A to D}} & \multicolumn{2}{c}{\textbf{A to H}} & \multicolumn{2}{c}{\textbf{A to D}} & \multicolumn{2}{c}{\textbf{A to H}} & \multicolumn{2}{c}{\textbf{A to D}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-13}
+\textbf{Test condition} & \textbf{3 dB} & \textbf{0.1 dB} & \textbf{3 dB} & \textbf{0.1 dB} & \textbf{3 dB} & \textbf{0.1 dB} & \textbf{3 dB} & \textbf{0.1 dB} & \textbf{3 dB} & \textbf{0.1 dB} & \textbf{3 dB} & \textbf{0.1 dB} \\
+\midrule
+\multicolumn{13}{l}{Low mobility} \\
+\quad TDLA30-5 & $\langle 24,12\rangle$ & $\langle 26,12\rangle$ & $\langle 18,8\rangle$ & $\langle 22,12\rangle$ & $\langle 26,12\rangle$ & $\langle 30,14\rangle$$^{*}$ & $\langle 22,12\rangle$ & $\langle 24,12\rangle$ & $\langle 24,12\rangle$ & $\langle 28,14\rangle$ & $\langle 22,12\rangle$ & $\langle 24,12\rangle$ \\
+\quad TDLA30-10 & $\langle 24,12\rangle$ & $\langle 26,12\rangle$ & $\langle 18,8\rangle$ & $\langle 22,12\rangle$ & $\langle 26,12\rangle$ & $\langle 30,14\rangle$$^{*}$ & $\langle 22,12\rangle$ & $\langle 24,12\rangle$ & $\langle 24,12\rangle$ & $\langle 28,14\rangle$ & $\langle 22,12\rangle$ & $\langle 24,12\rangle$ \\
+\quad TDLA30-75 & $\langle 22,12\rangle$ & $\langle 26,12\rangle$ & $\langle 18,8\rangle$ & $\langle 24,12\rangle$ & $\langle 26,12\rangle$ & $\langle 30,14\rangle$$^{*}$ & $\langle 22,12\rangle$ & $\langle 24,12\rangle$ & $\langle 24,12\rangle$ & $\langle 28,14\rangle$ & $\langle 22,12\rangle$ & $\langle 24,12\rangle$ \\
+\multicolumn{13}{l}{High mobility} \\
+\quad TDLC300-100 & $\langle 24,12\rangle$ & $\langle 26,12\rangle$ & $\langle 18,8\rangle$ & $\langle 24,12\rangle$ & $\langle 28,14\rangle$ & $\langle 30,14\rangle$$^{*}$ & $\langle 22,12\rangle$ & $\langle 24,12\rangle$ & $\langle 24,12\rangle$ & $\langle 28,14\rangle$ & $\langle 22,12\rangle$ & $\langle 24,12\rangle$ \\
+\quad TDLA30-300 & $\langle 24,12\rangle$ & $\langle 26,12\rangle$ & $\langle 18,8\rangle$ & $\langle 22,12\rangle$ & $\langle 28,14\rangle$ & $\langle 30,14\rangle$$^{*}$ & $\langle 22,12\rangle$ & $\langle 24,12\rangle$ & $\langle 24,12\rangle$ & $\langle 28,14\rangle$ & $\langle 22,12\rangle$ & $\langle 24,12\rangle$ \\
+\quad TDLB100-400 & $\langle 24,12\rangle$ & $\langle 26,12\rangle$ & $\langle 18,8\rangle$ & $\langle 24,12\rangle$ & $\langle 26,12\rangle$ & $\langle 30,14\rangle$$^{*}$ & $\langle 22,12\rangle$ & $\langle 24,12\rangle$ & $\langle 24,12\rangle$ & $\langle 30,14\rangle$$^{*}$ & $\langle 22,12\rangle$ & $\langle 24,12\rangle$ \\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\legend{Source: the author.}
+\end{table}
+
+Table~\ref{tab:formatos-escolhidos} presents the formats selected across the three \textcolor{red}{BS setups}, both with all \textcolor{red}{UE profiles} and with only the \textcolor{red}{UE profiles with an IoTh of 10~dB} (A \textcolor{GREEN}{to} D). Excluding the \textcolor{red}{UE profiles with an IoTh of 20~dB} results in formats that are 2 to 6 bits smaller. \textcolor{red}{The format changes with the test condition in only four of the twelve columns, always by 2 bits: in BS setup 1, TDLA30-75 uses $\langle 22,12\rangle$ at 3~dB with all UE profiles, and the 0.1~dB format with an IoTh of 10~dB alternates between $\langle 22,12\rangle$ and $\langle 24,12\rangle$; in BS setup 2, TDLC300-100 and TDLA30-300 need $\langle 28,14\rangle$ at 3~dB; and in BS setup 3, TDLB100-400 needs $\langle 30,14\rangle$ at 0.1~dB. In the other columns, the same format serves all test conditions.}
+\orientmark{58}
+
+\FloatBarrier
+\subsection{\texorpdfstring{SNR increase of BCD-MMSE over LMMSE}{SNR increase of BCD-MMSE over LMMSE}}\label{subsec:descentralizacao}\label{sec:resultados-descentralizacao}\label{subsubsec:descentralizacao-grupo3}
+
+\textcolor{GREEN}{Figures~\ref{fig:descentralizacao-grupo1} to~\ref{fig:descentralizacao-grupo3} show,} \textcolor{GREEN}{for each BS setup,} where the SNR increase of BCD-MMSE over LMMSE comes from, at an $\mathrm{SER}$ of $10^{-2}$. The yellow bar represents the increase resulting from decentralization, that is, the difference between LMMSE and floating-point BCD-MMSE. The blue bar represents the increase attributed to the numerical format, that is, the difference between floating-point and fixed-point BCD-MMSE, with the specific value indicated at the end of the bar. \textcolor{red}{Each column corresponds to one threshold and set of UE profiles of Table~\ref{tab:formatos-escolhidos}, and its header gives the format of most test conditions. Each bar} represents a specific \textcolor{red}{link configuration}\textcolor{red}{, with the format of its test condition}. \textcolor{GREEN}{For each} \textcolor{red}{link configuration}\textcolor{GREEN}{, the bar shows the test condition with the greatest SNR increase, named next to the bar}\textcolor{red}{, followed by the format when it differs from the header}.
+
 \begin{figure}[!htb]
-\caption{SNR increase of BCD-MMSE over LMMSE in group 3.}
+\caption[SNR increase of BCD-MMSE over LMMSE in BS setup 1.]{SNR increase of BCD-MMSE over LMMSE in \textcolor{red}{BS setup 1}.}
+\label{fig:descentralizacao-grupo1}
+\vspace{4pt}
+\centering
+\includegraphics[width=\textwidth]{Images/RESULTADOS/descentralizacao_grupo1.pdf}
+\vspace{4pt}
+\legend{Source: the author.}
+\end{figure}
+
+In \textcolor{red}{BS setup 1} \textcolor{GREEN}{(Figure~\ref{fig:descentralizacao-grupo1})}, decentralization causes the largest SNR increase when the IoTh is \orient{56}{20~dB}\textcolor{red}{ (1E to 1H)}. With 16-QAM, the increase due to the numerical format is negligible. In contrast, this increase is \textcolor{GREEN}{much} larger with QPSK, reaching 2.6~dB for the $\langle 18,8\rangle$ format, which exceeds the increase due to decentralization\textcolor{red}{, and 3.0~dB in 1G with $\langle 22,12\rangle$ in TDLA30-75}. \orient{57}{Thus, QPSK appears to be more sensitive to the approximations introduced by the numerical format than 16-QAM.} \textcolor{red}{This is counterintuitive, since QPSK tolerates more noise than 16-QAM. A likely explanation is the SNR at which each modulation operates: QPSK reaches $\mathrm{SER} = 10^{-2}$ at a lower SNR, where the elements of $\mathbf G_c$ are larger and can exceed the integer part of the format (Section~\ref{sec:resultados-curvas}).}
+
+In \textcolor{GREEN}{BS setup 2 (Figure~\ref{fig:descentralizacao-grupo2})}, decentralization increases the SNR less than in \textcolor{red}{BS setup 1}\textcolor{GREEN}{:} the BCD-MMSE gets closer to the LMMSE with more antennas, as also happens in \cite{zhao2025jsac}. \textcolor{red}{With 16-QAM, the increase due to the format is at most 0.2~dB. With QPSK, it reaches 2.8~dB in 2G and 2H with $\langle 26,12\rangle$, and 1.4~dB in 2D with $\langle 22,12\rangle$, the format chosen for an IoTh of 10~dB. In both, it exceeds the increase due to decentralization.}
+
+\begin{figure}[!htb]
+\caption[SNR increase of BCD-MMSE over LMMSE in BS setup 2.]{SNR increase of BCD-MMSE over LMMSE in \textcolor{red}{BS setup 2}.}
+\label{fig:descentralizacao-grupo2}
+\vspace{4pt}
+\centering
+\includegraphics[width=\textwidth]{Images/RESULTADOS/descentralizacao_grupo2.pdf}
+\vspace{4pt}
+\legend{Source: the author.}
+\end{figure}
+
+In \textcolor{GREEN}{BS setup 3 (Figure~\ref{fig:descentralizacao-grupo3})}, decentralization \textcolor{GREEN}{increases the SNR more} \textcolor{GREEN}{than in} \textcolor{red}{BS setup 2}, \textcolor{GREEN}{closer to} \textcolor{red}{BS setup 1}. Each cluster \textcolor{GREEN}{uses} a smaller block of the covariance matrix, since it contains fewer antennas. The BCD-MMSE moves further from the LMMSE with more clusters, as also happens in \cite{zhao2025jsac}. With QPSK and the $\langle 24,12\rangle$ format, the increase due to the format in 3G and 3H is nearly equal to the increase due to decentralization. With $\langle 22,12\rangle$, the format chosen only for an IoTh of 10~dB, the increase due to the format is smaller than in \textcolor{red}{BS setup 2}, which uses the same format.
+
+\begin{figure}[!htb]
+\caption[SNR increase of BCD-MMSE over LMMSE in BS setup 3.]{SNR increase of BCD-MMSE over LMMSE in \textcolor{red}{BS setup 3}.}
 \label{fig:descentralizacao-grupo3}
 \vspace{4pt}
 \centering
@@ -87,55 +122,14 @@ In Figure~\ref{fig:descentralizacao-grupo2}, decentralization increases the SNR 
 \legend{Source: the author.}
 \end{figure}
 
-Group 3 has the same number of antennas as \textcolor{red}{group 2}, but twice the number of clusters. Consequently, each cluster contains 16 antennas, just as in \textcolor{red}{group 1}. \textcolor{red}{In the map (Figure~\ref{fig:mapa-grupo3}), the largest increase in the smaller formats is close to that of group 2.} \textcolor{blue}{However, the format at the 3~dB threshold is $\langle 24,12\rangle$, the same as in group 1 and smaller than the $\langle 28,14\rangle$ format found in group 2.} \textcolor{blue}{This suggests that the cluster size also influences the format, in addition to the total number of antennas.}
-
-For the $\langle 24,12\rangle$ format, 3G and 3H lie close to the 3~dB threshold. \textcolor{blue}{The increase for these cases remains nearly constant in subsequent formats up to $\langle 28,12\rangle$, similar to what is observed in group 2, only decreasing when two additional integer bits are introduced in the $\langle 28,14\rangle$ format.} Even then, it remains above 0.1~dB. \textcolor{blue}{Therefore, the format at the 0.1~dB threshold is $\langle 30,14\rangle$, which is the same as in group 2.}
-
-\label{subsubsec:descentralizacao-grupo3}%
-
-In Figure~\ref{fig:descentralizacao-grupo3}, decentralization yields a greater increase in SNR compared to \textcolor{red}{group 2}, bringing it closer to the levels seen in \textcolor{red}{group 1}. \textcolor{blue}{Each cluster utilizes a smaller block of the covariance matrix, since it contains fewer antennas.} \textcolor{blue}{The BCD-MMSE moves further from the LMMSE with more clusters, as also happens in \cite{zhao2025jsac}.} \textcolor{red}{With QPSK and the $\langle 24,12\rangle$ format, the increase due to the format in 3G and 3H is nearly equal to the increase due to decentralization. With $\langle 22,12\rangle$, the format chosen only for an IoTh of 10~dB, the increase due to the format is smaller than in group 2, which uses the same format.}
-
-\textcolor{blue}{Thus, the primary factor driving the divergence between BCD-MMSE and LMMSE across the three groups depends on the modulation scheme.} With 16-QAM, the impact of the numerical format is almost negligible, and the decentralization effect carries more weight. \textcolor{blue}{With QPSK, the numerical format carries as much weight as the decentralization, or even more, in one 3~dB format of each group: $\langle 18,8\rangle$ (IoTh of 10~dB) in group 1, $\langle 22,12\rangle$ (IoTh of 10~dB) in group 2, and $\langle 24,12\rangle$ (all configurations) in group 3.} \textcolor{blue}{The decentralization effect is the dominant factor in all cases for the formats at the 0.1~dB threshold.}
-
-\FloatBarrier
-\subsection{\texorpdfstring{Chosen formats}{Chosen formats}}\label{subsec:formatos-escolhidos}
-\begin{table}[htbp]
-\caption[Chosen formats in each group of configurations.]{Chosen formats in each group of configurations. Below each format, the quantization and overflow modes.}
-\label{tab:formatos-escolhidos}
-\vspace{4pt}
-\centering
-\footnotesize
-\renewcommand{\arraystretch}{1.2}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{>{\raggedright\arraybackslash}p{2.4cm}ccc}
-\toprule
-\textbf{Criterion} & \textbf{Group 1} & \textbf{Group 2} & \textbf{Group 3} \\
-\midrule
-\multicolumn{4}{l}{\textbf{All configurations (A to H)}} \\
-Increase up to 3~dB & \begin{tabular}[c]{@{}c@{}}$\langle 24,12\rangle$\\ \texttt{AP\_RND\_ZERO}/\texttt{AP\_WRAP}\end{tabular} & \begin{tabular}[c]{@{}c@{}}$\langle 28,14\rangle$\\ \texttt{AP\_RND\_ZERO}/\texttt{AP\_WRAP}\end{tabular} & \begin{tabular}[c]{@{}c@{}}$\langle 24,12\rangle$\\ \texttt{AP\_RND\_ZERO}/\texttt{AP\_WRAP}\end{tabular} \\
-\addlinespace
-Increase up to 0.1~dB & \begin{tabular}[c]{@{}c@{}}$\langle 26,12\rangle$\\ \texttt{AP\_RND\_ZERO}/\texttt{AP\_WRAP}\end{tabular} & \begin{tabular}[c]{@{}c@{}}$\langle 30,14\rangle$\\ \texttt{AP\_TRN}/\texttt{AP\_SAT}\end{tabular} & \begin{tabular}[c]{@{}c@{}}$\langle 30,14\rangle$\\ \texttt{AP\_TRN}/\texttt{AP\_SAT}\end{tabular} \\
-\midrule
-\multicolumn{4}{l}{\textbf{IoTh of 10~dB (A to D)}} \\
-Increase up to 3~dB & \begin{tabular}[c]{@{}c@{}}$\langle 18,8\rangle$\\ \texttt{AP\_RND\_ZERO}/\texttt{AP\_WRAP}\end{tabular} & \begin{tabular}[c]{@{}c@{}}$\langle 22,12\rangle$\\ \texttt{AP\_RND\_ZERO}/\texttt{AP\_WRAP}\end{tabular} & \begin{tabular}[c]{@{}c@{}}$\langle 22,12\rangle$\\ \texttt{AP\_RND\_ZERO}/\texttt{AP\_WRAP}\end{tabular} \\
-\addlinespace
-Increase up to 0.1~dB & \begin{tabular}[c]{@{}c@{}}$\langle 24,12\rangle$\\ \texttt{AP\_RND\_ZERO}/\texttt{AP\_WRAP}\end{tabular} & \begin{tabular}[c]{@{}c@{}}$\langle 24,12\rangle$\\ \texttt{AP\_RND\_ZERO}/\texttt{AP\_WRAP}\end{tabular} & \begin{tabular}[c]{@{}c@{}}$\langle 24,12\rangle$\\ \texttt{AP\_RND\_ZERO}/\texttt{AP\_WRAP}\end{tabular} \\
-\bottomrule
-\end{tabular}
-\vspace{4pt}
-\legend{Source: the author.}
-\end{table}
-
-Table~\ref{tab:formatos-escolhidos} presents the formats selected across the three groups, both with all configurations and with only the 10~dB IoTh configurations (A through D). Excluding the 20~dB IoTh configurations results in formats that are 2 to 6 bits smaller, with the 0.1~dB format becoming $\langle 24,12\rangle$ in all three groups. \textcolor{blue}{There are three distinct formats to synthesize for groups 1 and 3, and four for group 2, since some formats overlap (Section~\ref{sec:resultados-hardware}).}
+Thus, \textcolor{GREEN}{in the three \textcolor{red}{BS setups}, which factor dominates the difference between BCD-MMSE and LMMSE} depends on the modulation scheme. With 16-QAM, the impact of the numerical format is almost negligible, and the decentralization effect carries more weight. With QPSK, the numerical format carries as much weight as the decentralization, or even more, \textcolor{red}{in the 3~dB formats of every BS setup: $\langle 18,8\rangle$ (A to D) and $\langle 22,12\rangle$ in TDLA30-75 (A to H) in BS setup 1, $\langle 22,12\rangle$ (A to D) and $\langle 26,12\rangle$ (A to H) in BS setup 2, and $\langle 24,12\rangle$ (A to H) in BS setup 3.} The decentralization effect is the dominant factor in all \textcolor{red}{link configurations} for the formats at the 0.1~dB threshold.
 
 \FloatBarrier
 \section{\texorpdfstring{Mobility profiles}{Mobility profiles}}\label{subsec:perfis-mobilidade}
-Figure~\ref{fig:perfis-formatos} shows the largest SNR increase of each of the 10 validated formats (Section~\ref{subsec:validacao}) for each mobility profile (Section~\ref{subsec:setup_condicoes}). Each row represents a group. The first column includes all configurations, while the second column is restricted to those with an IoTh of 10~dB. Each data point represents the largest increase among the configurations within that column under the conditions of the respective profile. The triangle on the right-hand side marks the first format, from top to bottom, that falls within each limit; this is the format selected for that profile.
-
-For most formats, the data points for both profiles are close to one another, with the high-mobility point appearing either to the right of or directly atop the low-mobility point. In other words, the mobility profile has little impact on the SNR increase. \textcolor{blue}{However, the selected format would be 2 bits smaller in two instances under low-mobility conditions alone: $\langle 26,12\rangle$ instead of $\langle 28,14\rangle$ in group 2, with the 3~dB limit, and $\langle 28,14\rangle$ instead of $\langle 30,14\rangle$ in group 3, with the 0.1~dB limit.} \textcolor{blue}{Both profiles select the same format in all other cases.} Consequently, the high-mobility profile determines the format. Appendix~\ref{ap:perfis-configuracao} presents the SNR increase of each configuration with the selected formats.
+Figure~\ref{fig:perfis-formatos} shows the largest SNR increase of each of the 10 validated formats (Section~\ref{subsec:validacao}) for each \orient{59}{mobility profile} (Section~\ref{subsec:setup_condicoes})\textcolor{red}{, which groups the test conditions by UE speed: TDLA30-5, TDLA30-10 and TDLA30-75 in the low-mobility profile, and TDLC300-100, TDLA30-300 and TDLB100-400 in the high-mobility profile}. Each row represents a \textcolor{red}{BS setup}. The first column includes all \textcolor{red}{UE profiles}, while the second column is restricted to those with an IoTh of 10~dB. Each data point represents the largest increase among the \textcolor{red}{link configurations} within that column under the conditions of the respective profile. The triangle on the right-hand side marks the first format, from top to bottom, that falls within each limit\textcolor{red}{ in that profile}.
 
 \begin{figure}[!htb]
-\caption[Largest SNR increase, in dB, of each format in each mobility profile, in the three groups.]{Largest SNR increase, in dB, of each format in each mobility profile, in the three groups. Each format uses the same mode as in the SNR increase maps (Figures~\ref{fig:mapa-grupo1} to \ref{fig:mapa-grupo3}): RND\_ZERO/WRAP, except $\langle 14,6\rangle$ in RND\_MIN\_INF/SAT in group 1 and RND\_MIN\_INF/WRAP in groups 2 and 3; $\langle 16,6\rangle$ in TRN/SAT in group 1 and RND\_MIN\_INF/WRAP in groups 2 and 3; $\langle 18,8\rangle$ in TRN/SAT in group 3; and $\langle 30,14\rangle$ in TRN/SAT in all three groups.}
+\caption[Largest SNR increase, in dB, of each format in each mobility profile, in the three BS setups.]{Largest SNR increase, in dB, of each format in each mobility profile, in the three \textcolor{red}{BS setups}. \textcolor{GREEN}{Each format uses the same mode combination as in Figures~\ref{fig:mapa-grupo1} to~\ref{fig:mapa-grupo3}.}}
 \label{fig:perfis-formatos}
 \vspace{4pt}
 \centering
@@ -144,13 +138,14 @@ For most formats, the data points for both profiles are close to one another, wi
 \legend{Source: the author.}
 \end{figure}
 
-\FloatBarrier
+For most formats, the data points for both profiles are close to one another, with the high-mobility point appearing either to the right of or directly atop the low-mobility point. \textcolor{GREEN}{Thus}, the mobility profile has little impact on the SNR increase. \textcolor{red}{The triangles of the two profiles differ in two cases, by 2 bits: $\langle 26,12\rangle$ and $\langle 28,14\rangle$ in BS setup 2, with the 3~dB limit, and $\langle 28,14\rangle$ and $\langle 30,14\rangle$ in BS setup 3, with the 0.1~dB limit. In both, the larger format comes from only part of the high-mobility profile (Table~\ref{tab:formatos-escolhidos}): TDLC300-100 and TDLA30-300 in BS setup 2, while TDLB100-400 uses $\langle 26,12\rangle$, like the low-mobility conditions; and only TDLB100-400 in BS setup 3. A single format per mobility profile would therefore enlarge the format of conditions that do not need it, which is why the format is chosen per test condition.} Appendix~\ref{ap:perfis-configuracao} presents the SNR increase of each \textcolor{red}{link configuration} with the selected formats.
+
 \section{\texorpdfstring{SER curves}{SER curves}}\label{sec:resultados-curvas}\label{subsec:curvas-ser}
 
-Figure~\ref{fig:curvas-ser-grupos} shows the SER curves for LMMSE and ZF (in floating-point) and BCD-MMSE (in fixed-point) for the TDLC300-100 channel model. The analysis here is not limited to the $\mathrm{SER} = 10^{-2}$ point; the curves cover the entire SNR range, from $-20$ to 10~dB. Each row of plots represents a group of configurations, while each column corresponds to a criterion from Table~\ref{tab:formatos-escolhidos}; the BCD-MMSE in each plot utilizes the format selected for that specific case. The first two columns include all configurations, the first with the 3~dB format and the second with the 0.1~dB format. The third column contains only the configurations with an IoTh of 10~dB, using the 3~dB format selected for them. The ZF performance remains unchanged by the format and is included in the plots as a worst-case reference; for the sake of clarity, it is omitted from the third column. The curves for the remaining test conditions can be found in Appendix~\ref{ap:curvas-ser}.
+Figure~\ref{fig:curvas-ser-grupos} shows the SER curves \textcolor{red}{of BCD-MMSE in fixed point and in floating point} for the TDLC300-100 channel model. \textcolor{GREEN}{The} curves cover the entire SNR range, from $-20$ to 10~dB\textcolor{GREEN}{, and not only the point} $\mathrm{SER} = 10^{-2}$. \orient{60}{Each row of plots represents a \textcolor{red}{BS setup}}\textcolor{red}{, with BS setups 1 and 3, whose clusters have 16 antennas, before BS setup 2, whose clusters have 32}\textcolor{GREEN}{. Each column uses the format chosen for one criterion of} Table~\ref{tab:formatos-escolhidos}\textcolor{GREEN}{: the 3~dB and the 0.1~dB formats with all} \textcolor{red}{UE profiles}\textcolor{GREEN}{, and the 3~dB format with only the} \textcolor{red}{UE profiles} with an IoTh of 10~dB. \textcolor{GREEN}{Appendix~\ref{ap:curvas-ser} shows the curves of the other test conditions.}
 
 \begin{figure}[!htb]
-\caption{SER curves of the three groups in TDLC300-100, with the chosen formats.}
+\caption[SER curves of the three BS setups in TDLC300-100, with the chosen formats.]{SER curves of the three \textcolor{red}{BS setups} in TDLC300-100, with the chosen formats.}
 \label{fig:curvas-ser-grupos}
 \vspace{4pt}
 \centering
@@ -159,14 +154,13 @@ Figure~\ref{fig:curvas-ser-grupos} shows the SER curves for LMMSE and ZF (in flo
 \legend{Source: the author.}
 \end{figure}
 
-Within a group, the configurations vary only in terms of soft constraints: modulation, $K$, and IoTh (Section~\ref{subsec:configuracoes-bs}). \textcolor{blue}{The QPSK curves in each plot appear on the left in darker shades, while the 16-QAM curves appear on the right in lighter shades.} The dotted line represents the floating-point BCD-MMSE, which serves as the reference for the format. Each curve represents the average between $K=8$ and $K=12$; these values differ by at most 0.9~dB at an SER of $10^{-2}$. The shaded region surrounding the curves spans from the lowest to the highest SER observed across the configurations of that modulation. \textcolor{blue}{The width of this region in the first two columns primarily reflects the difference between IoTh values of 10~dB and 20~dB, since $K$ has little impact.}
+The QPSK curves in each plot appear on the left in darker shades, while the 16-QAM curves appear on the right in lighter shades. The dotted line \textcolor{GREEN}{is} the floating-point BCD-MMSE, \textcolor{GREEN}{the} reference for the format. Each curve \textcolor{GREEN}{is} the average between $K=8$ and $K=12$; these values differ by at most 0.9~dB at an SER of $10^{-2}$. The shaded region spans from the lowest to the highest SER \textcolor{GREEN}{among} the \textcolor{red}{link configurations} of \textcolor{GREEN}{each} modulation. \textcolor{GREEN}{In} the first two columns\textcolor{GREEN}{, its width mainly} reflects the difference between IoTh values of 10~dB and 20~dB, since $K$ has little impact.
 
-In floating-point arithmetic, QPSK operates at lower SNRs than 16-QAM (Section~\ref{subsec:simbolos}). In fixed-point arithmetic, however, some QPSK curves begin with a plateau: a flat, horizontal segment at the top of the plot, corresponding to an SER of 0.75. An SER of 0.75 implies that 3 out of every 4 symbols are incorrect, equivalent to a random selection among the 4 constellation points. Within this plateau, increasing the SNR does not improve the SER; beyond it, the curve drops sharply.
+In floating-point arithmetic, QPSK operates at lower SNRs than 16-QAM (Section~\ref{subsec:simbolos}). In fixed-point arithmetic, however, some QPSK curves \textcolor{GREEN}{start horizontal}, at the top of the plot, \textcolor{GREEN}{at} an SER of 0.75\textcolor{GREEN}{: 3 out of every 4 symbols are incorrect, as in} a random selection among the 4 constellation points. \textcolor{GREEN}{Up to a certain SNR}, increasing the SNR does not improve the SER; beyond it, the curve drops sharply.
 
-\textcolor{blue}{The plateau ends at a lower SNR with a greater number of integer bits.} In groups 1 and 2, the 0.1~dB format differs from the 3~dB format only by having more fractional bits, and the plateau ends at the same SNR. In group 3, the $\langle 30,14\rangle$ format has two more integer bits than the $\langle 24,12\rangle$ format, causing the plateau to end earlier. 16-QAM, on the other hand, operates at higher SNRs and shows almost no variation across the different formats. The exception is the $\langle 18,8\rangle$ format, where the 16-QAM curve begins above the floating-point curve, near $\mathrm{SER} = 1$, and quickly converges with it.
+The \textcolor{GREEN}{curve starts to drop} at a lower SNR with \textcolor{GREEN}{more} integer bits. In \textcolor{red}{BS setups 1 and 2}, the 0.1~dB format differs from the 3~dB format only \textcolor{GREEN}{in its} fractional bits, and the \textcolor{GREEN}{curve drops} at the same SNR. In \textcolor{red}{BS setup 3}, the \textcolor{red}{$\langle 28,14\rangle$} format has two more integer bits than the $\langle 24,12\rangle$ format, and the \textcolor{GREEN}{curve drops} at a lower SNR. 16-QAM\textcolor{GREEN}{ operates at higher SNRs and changes little between formats}. The exception is \textcolor{GREEN}{$\langle 18,8\rangle$, whose} 16-QAM curve \textcolor{GREEN}{starts} above the floating-point \textcolor{GREEN}{one}, near $\mathrm{SER} = 1$, and \textcolor{GREEN}{soon joins} it.
 
-\textcolor{red}{The LMMSE in the plots is in floating point. So the plots do not show how the IoTh changes the LMMSE compared with the BCD-MMSE. However, the groups with smaller clusters} (groups 1 and 3) exhibit the greatest gap between the BCD-MMSE curves for IoTh values of 10~dB and 20~dB, particularly when using 16-QAM (Figures~\ref{fig:descentralizacao-grupo1} and \ref{fig:descentralizacao-grupo3}).
+\orientmark{61}
+QPSK is the modulation scheme most sensitive to the number of bits because it operates at lower SNRs, where the elements of $\mathbf G_c$ are larger (Section~\ref{subsec:resultados-grupo2}). When these elements exceed the capacity of the chosen format, an integer overflow occurs\textcolor{GREEN}{, and the SER stays at 0.75} (Section~\ref{subsubsec:ponto-fixo}). For instance, the $\langle 18,8\rangle$ format can store values up to 128. The median of the largest element in $\mathbf G_c$ ranges from 70 at $-6$~dB to 164 at $-10$~dB in \textcolor{red}{link configuration 1C}. \textcolor{GREEN}{The largest element} exceeds the limit \textcolor{GREEN}{in} nearly all matrices at $-10$~dB\textcolor{GREEN}{ and in none} at $-6$~dB. \textcolor{GREEN}{The QPSK curve starts to drop within this range. In 16-QAM, these overflows are rarer because of the higher SNR}, although the modulation scheme itself does not alter $\mathbf G_c$ (Section~\ref{subsec:hw-matrizes}).
 
-Considering only the configurations with an IoTh of 10~dB, the 3~dB formats feature 2 to 6 fewer bits (Table~\ref{tab:formatos-escolhidos}). \textcolor{blue}{These formats remain within the 3~dB increase threshold at an $\mathrm{SER}$ of $10^{-2}$, as shown in the third column.} \textcolor{red}{No target was set for the SNR increase of BCD-MMSE over LMMSE. }\textcolor{blue}{This increase exceeds 3~dB in the third column only with QPSK in group 1, with $\langle 18,8\rangle$ (Figure~\ref{fig:descentralizacao-grupo1}).} \textcolor{red}{With all configurations, it also exceeds 3~dB with QPSK in 3G and 3H with $\langle 24,12\rangle$, and, marginally, in 1H with $\langle 26,12\rangle$ (Figures~\ref{fig:descentralizacao-grupo1} and \ref{fig:descentralizacao-grupo3}).} 
-
-QPSK is the modulation scheme most sensitive to the number of bits because it operates at lower SNRs, where the elements of $\mathbf G_c$ are larger (Section~\ref{subsec:resultados-grupo2}). When these elements exceed the capacity of the chosen format, an integer overflow occurs, which results in a plateau (Section~\ref{subsubsec:ponto-fixo}). For instance, the $\langle 18,8\rangle$ format can store values up to 128. \textcolor{blue}{The median of the largest element in $\mathbf G_c$ ranges from 70 at $-6$~dB to 164 at $-10$~dB in the 1C case.} It exceeds the limit for nearly all matrices at $-10$~dB, while it does not exceed the limit for any matrix at $-6$~dB. It is within this range that the QPSK curve emerges from the plateau. \textcolor{blue}{16-QAM operates at higher SNRs, where such overflows occur less frequently, although the modulation scheme itself does not alter $\mathbf G_c$ (Section~\ref{subsec:hw-matrizes}).}
+Considering only the \textcolor{red}{UE profiles} with an IoTh of 10~dB, the 3~dB formats\textcolor{GREEN}{, 2 to 6 bits smaller (Table~\ref{tab:formatos-escolhidos}),} remain within the 3~dB increase threshold at an $\mathrm{SER}$ of $10^{-2}$, as shown in the third column.\orientmark{62}

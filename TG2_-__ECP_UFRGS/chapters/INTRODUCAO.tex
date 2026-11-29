@@ -2,10 +2,10 @@
 \chapter{Introduction}\label{chap:introducao}
 % #####################################################################
 
-The evolution toward fifth-generation (5G) and sixth-generation (6G) wireless
+The evolution toward fifth-generation (5G) and sixth-generation (6G) mobile
 systems demands ever-increasing spectral efficiency and data throughput. This demand drives
 the adoption of Massive Multi-User Multiple-Input Multiple-Output (MU-MIMO) as
-a key enabling technology. In massive MIMO, the Base Station (BS) has hundreds of antennas and serves \textcolor{GREEN}{multiple} users (User Equipments, UEs) at the same time~\cite{decentralized2017,jeon2019}.
+a key enabling technology. In massive MIMO, the Base Station (BS) can have hundreds of antennas and serves multiple users (User Equipments, UEs) at the same time~\cite{decentralized2017,jeon2019}.
 % FONTE: decentralized2017 (decentralized architecture/li2017_jetcas/*.md) L27 ("equip the BS with
 %   hundreds or thousands of antenna elements, which increases the spatial resolution"); jeon2019 L16
 %   ("serving tens or hundreds of user equipments").
@@ -15,31 +15,35 @@ performance~\cite{zhao2025jsac}. LMMSE requires a matrix inversion, whose cost g
 
 Decentralized Baseband Processing (DBP) architectures partition
 the BS antenna array into clusters of $M_c$ antennas, each served by a local
-Distributed Unit (DU) that performs baseband processing independently. Each DU then inverts smaller matrices, which reduces \textcolor{GREEN}{the inversion cost}~\cite{decentralized2017,jeon2019}. Existing decentralized
+Distributed Unit (DU) that performs baseband processing independently. Each DU then inverts smaller matrices, which reduces the inversion cost~\cite{decentralized2017,jeon2019}. Existing decentralized
 LMMSE methods, however, almost universally assume that receiver noise follows an ideal
 Additive White Gaussian Noise (AWGN) model with a diagonal covariance matrix.
 This assumption typically does not hold in practice: interference from UEs in neighboring cells (non-target UEs) makes the noise colored, with a non-diagonal covariance matrix.
 % FONTE: zhao2025jsac paper.md:33 (interferência de UEs não-alvo como ruído colorido) e :108-113
 %   (Eq. 5: y = Hs + H barra s barra + n barra, r UEs não-alvo).
-\textcolor{GREEN}{Computing this matrix} requires the noise samples of all clusters~\cite{zhao2021-globecom,zhao2025jsac}.
+Computing this matrix requires the noise samples of all clusters~\cite{zhao2021-globecom,zhao2025jsac}.
 
 The Block Coordinate Descent
 MMSE (BCD-MMSE) algorithm was introduced in 2021 as the first decentralized LMMSE equalizer to operate
 under colored noise~\cite{zhao2021-globecom}.
 % FONTE: zhao2025jsac paper.md:11 (versão anterior no GLOBECOM, dez. 2021) e :37 ("for the first time
 %   consider the more practical colored noise case").
-In BCD-MMSE, each DU inverts the \textcolor{GREEN}{$M_c \times M_c$} complex matrix $\mathbf G_c$, formed by the channel and by the noise covariance estimated in its cluster. The inversion is performed once per Physical Resource Block (PRB) \textcolor{GREEN}{in each coherence block. A PRB is} a group of 12 consecutive subcarriers~\cite{3gpp-ts38211}\textcolor{GREEN}{, and a coherence block is} the time and frequency region in which the channel \textcolor{GREEN}{remains approximately constant}~\cite{marzetta2016fundamentals}. The result is used in all received symbols~\cite{zhao2025jsac}.
+In BCD-MMSE, each DU inverts the $M_c \times M_c$ complex matrix $\mathbf G_c$, formed by the channel and by the noise covariance estimated in its cluster. The inversion is performed once per Physical Resource Block (PRB) in each coherence block. A PRB is a group of 12 consecutive subcarriers~\cite{3gpp-ts38211}, and a coherence block is the time and frequency region in which the channel remains approximately constant~\cite{marzetta2016fundamentals}. The result is used in all received symbols during the coherence time~\cite{zhao2025jsac}.
 % FONTE: zhao2025jsac paper.md:561 (equalização reutilizada por N_coh símbolos). PRB: simbolos.tex:24.
 %   G_c: bcd-calculo.tex eq:Gc (E_s H_c H_c^H + R_cc). Bloco de coerência: bloco-coerencia.tex:2.
 %   BS e UE: modelo-de-sistema.tex:1. UEs não-alvo em células vizinhas: covariancia.tex:31. Por PRB: amostras-tc.tex ("R_cc is unique per PRB within each
 %   coherence time"). Outras inversões: requisitos-tempo.tex:43 e simulacao.tex:62.
-Hardware implementations of matrix inversion already exist in MIMO detectors, \textcolor{GREEN}{some using} Cholesky decomposition, an exact inversion method\textcolor{GREEN}{. None of them is} in the context of BCD-MMSE (Chapter~\ref{chap:relatedwork}). Field-Programmable Gate Arrays (FPGAs) are
-a promising target for this operation. They offer higher computing efficiency and lower transfer latency than GPUs~\cite{jeon2019,li2019cd}.
+Hardware implementations of matrix inversion already exist in MIMO detectors, some using Cholesky decomposition, an exact inversion method, but none of them is used in the context of BCD-MMSE (Chapter~\ref{chap:relatedwork}). Field-Programmable Gate Arrays (FPGAs) are
+a promising target for this operation, as they offer higher computing efficiency and lower transfer latency than GPUs~\cite{jeon2019,li2019cd}.
 % FONTE: zhao2025jsac paper.md:33; jeon2019 L438 e L510; li2019cd L216.
 
-This work proposes and evaluates a fixed-point FPGA accelerator for the inversion of $\mathbf G_c$. The system considered has a single cell, that is, the area served by one BS. \textcolor{GREEN}{For simplicity,} the non-target UEs \textcolor{GREEN}{are placed} in the same cell as the UEs served by the BS (target UEs). The accelerator uses Cholesky decomposition, which works with a non-diagonal noise covariance.
-
-First, a Python simulator selects the fixed-point format by the increase in Signal-to-Noise Ratio (SNR) relative to the 64-bit floating-point inversion, measured on the Symbol Error Rate (SER) curves\textcolor{GREEN}{. Two thresholds are used} for this increase: one in which the SER curve is almost identical to the floating-point one (0.1dB), and another with the largest acceptable increase (3dB). Then, the accelerator is implemented with architectures for UEs of different mobility, that is, different movement speeds. Each architecture is sized to invert the $\mathbf G_c$ matrices of one DU, one per PRB, within the duration of the coherence block, before the next set of noise samples arrives. The architectures are evaluated by resource usage, power, energy per inversion, throughput, and delay. Finally, the formats and the architectures are compared by SNR increase, power, and energy.
+This work proposes and evaluates a fixed-point FPGA accelerator for the inversion of $\mathbf G_c$. The main contributions of this work are:
+\begin{itemize}
+\item The implementation of a matrix inversion accelerator based on Cholesky decomposition, which works with a non-diagonal noise covariance.
+\item An analysis of the impact of different fixed-point formats on the Symbol Error Rate (SER) curves. A Python simulator selects the fixed-point format by the increase in Signal-to-Noise Ratio (SNR) relative to the 64-bit floating-point inversion, measured on the SER curves. Two thresholds are used for this increase: one in which the SER curve is almost identical to the floating-point one (0.1dB), and another with a larger increase (3dB).
+\item An analysis of the real-time feasibility of the implemented accelerators for UEs of different mobility, that is, different movement speeds. Each architecture is sized to invert the $\mathbf G_c$ matrices of one DU, one per PRB, within the duration of the coherence block, before the next set of noise samples arrives. The architectures are evaluated by resource usage, power, energy per inversion, throughput, and delay.
+\item A comparison of the formats and the architectures by SNR increase, power, and energy.
+\end{itemize}
 % FONTE: limites: formato.tex:6. Tamanhos: setup-hardware.tex:20; 32x32 só sem otimização:
 %   conclusao.tex e hardware.tex. Vazão e atraso: requisitos-tempo.tex:43 (subsec:restricao-vazao).
 %   Célula: covariancia.tex:31. Ponto flutuante 64 bits e limites: formato.tex:3-6. Mobilidade:
