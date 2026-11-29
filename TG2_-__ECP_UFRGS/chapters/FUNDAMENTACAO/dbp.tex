@@ -1,21 +1,19 @@
-% ---------------------------------------------------------------------
 \subsection{Decentralized Uplink}\label{subsec:dbp}
-% ---------------------------------------------------------------------
 
 % FONTE: TG1 (sbc-template.tex), Decentralized MIMO Architectures.
-The complexity of estimating the vector \textcolor{GREEN}{$\mathbf s$} grows with the number of antennas and poses a challenge for the MIMO system \cite{jeon2019}. The \textcolor{GREEN}{DBP} architecture was introduced in~\cite{decentralized2017, bertilsson2018distributed} to address this issue. \textcolor{GREEN}{In DBP, the $M$ base-station antennas are partitioned into $C$ clusters of $M_c$ antennas. Each cluster has a \textcolor{GREEN}{DU} with local radio-frequency circuitry and baseband processing fabric, such as custom ASICs, FPGAs, or \textcolor{GREEN}{digital signal processors} \cite{decentralized2017}.} 
+The complexity of estimating the vector $\mathbf s$ grows with the number of antennas and poses a challenge for the MIMO system \cite{jeon2019}. The DBP architecture was introduced in~\cite{decentralized2017, bertilsson2018distributed} to address this issue. In DBP, the $M$ base-station antennas are partitioned into $C$ clusters of $M_c$ antennas. Each cluster has a DU with local radio-frequency circuitry and baseband processing fabric, such as custom ASICs, FPGAs, or digital signal processors \cite{decentralized2017}.
 
-\textcolor{GREEN}{The uplink system model for cluster $c$ becomes:}
+The uplink system model for cluster $c$ becomes:
 
 \begin{equation}
     \mathbf{y}_c = \mathbf{H}_c\mathbf{s} + \mathbf{n}_c,
 \end{equation}
 where $\mathbf{y}_c \in \mathbb{C}^{M_c \times 1}$,
 $\mathbf{H}_c \in \mathbb{C}^{M_c \times K}$, and $\mathbf{n}_c$ is the
-local noise vector\textcolor{GREEN}{. The cluster sizes satisfy \cite{jeon2019}:}
+local noise vector. The cluster sizes satisfy \cite{jeon2019}:
 
 \begin{equation}
-M = \sum_{c=1}^{C} M_c    
+M = \sum_{c=1}^{C} M_c
 \end{equation}
 
 There are two main topologies for the DBP: star, in which all DUs are connected to a central unit (CU), and daisy-chain, in which the DUs are connected in series via unidirectional links and pass intermediate data along  \cite{rodriguezsanchez2020,zhao2025jsac}. This work employs a daisy-chain topology, the one for which a near-optimal equalizer (BCD-MMSE) was proposed~\cite{zhao2025jsac}.

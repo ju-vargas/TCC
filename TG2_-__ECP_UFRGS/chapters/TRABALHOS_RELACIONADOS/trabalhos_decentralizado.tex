@@ -1,20 +1,20 @@
 % FONTE: TG1 (sbc-template.tex), Decentralized MIMO Architectures.
 The fundamental DBP architecture was established with the Alternating Direction
-Method of Multipliers (ADMM) and Conjugate Gradient (CG) solvers. A central unit sums the local results and returns them to the \textcolor{GREEN}{DUs}. ADMM uses an explicit local inversion, and CG avoids it~\cite{decentralized2017}.
+Method of Multipliers (ADMM) and Conjugate Gradient (CG) solvers. A central unit sums the local results and returns them to the DUs. ADMM uses an explicit local inversion, and CG avoids it~\cite{decentralized2017}.
 % FONTE: decentralized2017 (li2017_jetcas) L239 e L329 (consenso na unidade central); L421 e L485 ("ADMM methods also involve an explicit matrix inversion step").
-\textcolor{GREEN}{A later work formalized the Partial and Full Decentralization (PD and FD) architectures.} In PD, a central unit sums the local vectors $\mathbf H_c^H\mathbf y_c$ and Gram matrices $\mathbf H_c^H\mathbf H_c$ (Section~\ref{subsec:equalization}) and equalizes. In FD, each \textcolor{GREEN}{DU} equalizes locally, and the central unit takes a weighted average of the estimates \cite{jeon2019}.
+A later work formalized the Partial and Full Decentralization (PD and FD) architectures. In PD, a central unit sums the local vectors $\mathbf H_c^H\mathbf y_c$ and Gram matrices $\mathbf H_c^H\mathbf H_c$ (Section~\ref{subsec:equalization}) and equalizes. In FD, each DU equalizes locally, and the central unit takes a weighted average of the estimates \cite{jeon2019}.
 % FONTE: jeon2019 L53, L105 (y_c^MRC = H_c^H y_c e G_c = H_c^H H_c) e L119.
-\textcolor{GREEN}{A more recent work addresses} spatial correlation and imperfect \textcolor{GREEN}{channel state information (CSI)} with a star topology, in which a central unit fuses the outputs of the \textcolor{GREEN}{LMMSE receivers of the DUs}~\cite{zhuang2025}.
+A more recent work addresses spatial correlation and imperfect channel state information (CSI) with a star topology, in which a central unit fuses the outputs of the LMMSE receivers of the DUs~\cite{zhuang2025}.
 % FONTE: zhuang2025 L8 (resumo; receptores LMMSE por cluster e fusão).
 
-Other works use the \textcolor{GREEN}{daisy-chain} topology, in which the estimate passes from one \textcolor{GREEN}{DU} to the next. A recursive MMSE chain
-uses an $M_c \times M_c$ inversion per \textcolor{GREEN}{DU}, achieves
-\textcolor{GREEN}{the same BER as the centralized MMSE}, and supports early termination based on channel quality~\cite{zheng2022}. \textcolor{red}{The General Recursive Least Squares (GRLS) algorithm starts from the \orient{76}{RLS} detector, a recursive version of ZF. In RLS, each DU corrects the estimate received from the previous DU with its own signal and channel, and passes the estimate and a $K \times K$ weight matrix to the next DU. RLS allows only one antenna per DU, and GRLS extends it to several~\cite{chen2024grls}.}
+Other works use the daisy-chain topology, in which the estimate passes from one DU to the next. A recursive MMSE chain
+uses an $M_c \times M_c$ inversion per DU, achieves
+the same BER as the centralized MMSE, and supports early termination based on channel quality~\cite{zheng2022}. The General Recursive Least Squares (GRLS) algorithm starts from the RLS detector, a recursive version of ZF. In RLS, each DU corrects the estimate received from the previous DU with its own signal and channel, and passes the estimate and a $K \times K$ weight matrix to the next DU. RLS allows only one antenna per DU, and GRLS extends it to several~\cite{chen2024grls}.
 % FONTE: zheng2022 L8 (resumo); chen2024grls L8 (resumo, nome GRLS) e L50-L68 (RLS: versão recursiva do ZF, Eqs. 4-5,
 %   x_c e P_c vêm do DU anterior, B = 1).
 
 Some algorithms avoid the inversion.
-In the daisy-chain coordinate-descent algorithm, each \textcolor{GREEN}{DU} updates the estimate with its own data, without a central \textcolor{GREEN}{unit}~\cite{rodriguezsanchez2020}. The Kaczmarz method solves $\mathbf y = \mathbf H\mathbf s$ one equation at a time: each \textcolor{GREEN}{DU} corrects the estimate with its own equation and passes it on. The Bayesian Distributed Kaczmarz algorithm also estimates and removes the noise at each iteration \cite{croisfelt2021}.
+In the daisy-chain coordinate-descent algorithm, each DU updates the estimate with its own data, without a central unit~\cite{rodriguezsanchez2020}. The Kaczmarz method solves $\mathbf y = \mathbf H\mathbf s$ one equation at a time: each DU corrects the estimate with its own equation and passes it on. The Bayesian Distributed Kaczmarz algorithm also estimates and removes the noise at each iteration \cite{croisfelt2021}.
 % FONTE: croisfelt2021 L8 (resumo, receptor bayesiano) e L78-L79 (cada nó conhece a m-ésima equação; atualização de Kaczmarz).
 The Groupwise Expectation Propagation (GW-EP) algorithm divides the users into groups and detects each group separately, in star and daisy-chain topologies~\cite{li2023iotj}.
 % FONTE: rodriguezsanchez2020 L8 (sem nó central, recursivo); li2023iotj L8 (grupos, fusão na CPU) (resumos).
@@ -22,5 +22,5 @@ The Groupwise Expectation Propagation (GW-EP) algorithm divides the users into g
 All the articles cited above assume a diagonal noise covariance matrix.
 To the best of the author's knowledge, only two works simultaneously address colored noise and
 decentralized LMMSE equalization~\cite{zhao2021-globecom,zhao2025jsac}. The BCD-MMSE algorithm was introduced for the daisy-chain architecture~\cite{zhao2021-globecom}. It requires a local $M_c \times M_c$ Hermitian matrix inversion
-at each DU. \textcolor{GREEN}{A later work extends the framework} with the sDR-MMSE and cDR-MMSE algorithms. In the star topology, these algorithms reduce the data each DU sends from the number of antennas to the number of users. \textcolor{GREEN}{The same work shows that BCD-MMSE comes close to the SER of the centralized LMMSE~\cite{zhao2025jsac}.}
+at each DU. A later work extends the framework with the sDR-MMSE and cDR-MMSE algorithms. In the star topology, these algorithms reduce the data each DU sends from the number of antennas to the number of users. The same work shows that BCD-MMSE comes close to the SER of the centralized LMMSE~\cite{zhao2025jsac}.
 % FONTE: zhao2025jsac paper.md L38 (sDR e cDR: estrela; dados de M para K por DU).

@@ -1,23 +1,21 @@
-\orient{28,29}{\textcolor{red}{The formats chosen in the validation (Section~\ref{subsec:validacao}), listed in Table~\ref{tab:formatos-escolhidos}, were synthesized using Vitis HLS.}}
+The formats chosen in the validation (Section~\ref{subsec:validacao}), listed in Table~\ref{tab:formatos-escolhidos}, were synthesized using Vitis HLS.
  The automatic loop pipelining feature was disabled in all versions \cite{ug1399}.
 % FONTE: ug1399 p. 42.
- The first version, without loop optimizations, was implemented for both $16 \times 16$ and $32 \times 32$ matrix sizes. In this version, the iterations of each loop execute sequentially, and the $N_{\text{PRB}} = 275$ matrices \textcolor{red}{of each interval $T_c$} are inverted one by one. Consequently, the interval between inversions exceeds the limits defined for all test conditions (Table~\ref{tab:limite-ciclos}), and the module \textcolor{GREEN}{cannot keep pace with} the arrival of the matrices at each $T_c$.
+ The first version, without loop optimizations, was implemented for both $16 \times 16$ and $32 \times 32$ matrix sizes. In this version, the iterations of each loop execute sequentially, and the $N_{\text{PRB}} = 275$ matrices of each interval $T_c$ are inverted one by one. Consequently, the interval between inversions exceeds the limits defined for all test conditions (Table~\ref{tab:limite-ciclos}), and the module cannot keep pace with the arrival of the matrices at each $T_c$.
 
-A specific architecture was developed for \textcolor{red}{each test condition} to meet \textcolor{red}{its cycle limit}, with Vitis HLS directives that reduce the interval between inversions. \textcolor{red}{Each architecture is named after the test condition it was designed for; for example, the TDLB100-400 architecture meets the 113-cycle limit. An architecture also meets the throughput of any test condition with a larger cycle limit.} \textcolor{GREEN}{The optimized architectures were implemented only in $16 \times 16$: in the Vitis HLS synthesis of the $32 \times 32$ versions, even the optimized architectures took more cycles than the limits allow.}
+A specific architecture was developed for each test condition to meet its cycle limit, with Vitis HLS directives that reduce the interval between inversions. Each architecture is named after the test condition it was designed for; for example, the TDLB100-400 architecture meets the 113-cycle limit. An architecture also meets the throughput of any test condition with a larger cycle limit. The optimized architectures were implemented only in $16 \times 16$: in the Vitis HLS synthesis of the $32 \times 32$ versions, even the optimized architectures took more cycles than the limits allow.
 % FONTE: hardware/viabilidade_32x32/LEIAME.md (síntese C, HLS 2026.1 local, 2026-11-02, <24,12>).
-All versions were implemented in Vivado, tested using $\mathbf G_c$ matrices obtained from the simulator (Section~\ref{subsec:hw-matrizes}), and evaluated for power consumption and energy per inversion (Section~\ref{subsec:hw-potencia}). \textcolor{GREEN}{Each optimized version produces the same inverse as the version without optimizations, which was verified bit by bit in the C code.}
+All versions were implemented in Vivado, tested using $\mathbf G_c$ matrices obtained from the simulator (Section~\ref{subsec:hw-matrizes}), and evaluated for power consumption and energy per inversion (Section~\ref{subsec:hw-potencia}). Each optimized version produces the same inverse as the version without optimizations, which was verified bit by bit in the C code.
 
 \subsection{\texorpdfstring{Hardware architectures}{Hardware architectures}}\label{subsec:hw-arquiteturas}
-% ---------------------------------------------------------------------
-All optimized architectures \textcolor{GREEN}{use} pipelining (Section~\ref{subsubsec:latencia-intervalo}). \textcolor{GREEN}{The module must receive the 275 matrices $\mathbf G_c$ \textcolor{red}{of each interval $T_c$, one for each PRB} (Section~\ref{sec:requisitos-tempo}). }\textcolor{red}{In the TDLA30-5 and TDLA30-10 architectures (9,090- and 4,545-cycle limits), the module receives one matrix at a time. In the other architectures, which have tighter limits, it receives the matrices in batches of $n$ and therefore inverts $\lceil 275/n \rceil$ batches in each $T_c$.}
+All optimized architectures use pipelining (Section~\ref{subsubsec:latencia-intervalo}). The module must receive the 275 matrices $\mathbf G_c$ of each interval $T_c$, one for each PRB (Section~\ref{sec:requisitos-tempo}). In the TDLA30-5 and TDLA30-10 architectures (9,090- and 4,545-cycle limits), the module receives one matrix at a time. In the other architectures, which have tighter limits, it receives the matrices in batches of $n$ and therefore inverts $\lceil 275/n \rceil$ batches in each $T_c$.
 
-\textcolor{red}{Table~\ref{tab:hw-arquiteturas} gives, for each architecture, the batch size $n$, the number of parallel instances (Section~\ref{subsubsec:hw-lotes}), and the number of batches per $T_c$. The values of $n$ and of instances were chosen by trial and error, only to stay below the cycle limit.}
- 
+Table~\ref{tab:hw-arquiteturas} gives, for each architecture, the batch size $n$, the number of parallel instances (Section~\ref{subsubsec:hw-lotes}), and the number of batches per $T_c$. The values of $n$ and of instances were chosen by trial and error, only to stay below the cycle limit.
 
 \begin{table}[htbp]
 \caption[Batch of the inversion module in each test condition.]{Batches of the inversion module. Limit per matrix from Table~\ref{tab:limite-ciclos}.}
 \label{tab:hw-arquiteturas}
-\vspace{4pt} % a classe zera o espaço entre a caption e a tabela
+\vspace{4pt}
 \centering
 \footnotesize
 
@@ -25,7 +23,7 @@ All optimized architectures \textcolor{GREEN}{use} pipelining (Section~\ref{subs
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcccc}
 \toprule
-\textbf{Test condition} & \begin{tabular}[c]{@{}c@{}}\textbf{Limit per}\\\textbf{matrix (cycles)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Matrices per}\\\textbf{batch} ({\boldmath $n$})\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textcolor{red}{\textbf{Parallel}}\\\textcolor{red}{\textbf{instances}}\orientmark{31}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textcolor{red}{\textbf{Batches}}\\\textcolor{red}{\textbf{per}} {\boldmath\textcolor{red}{$T_c$}}\end{tabular} \\
+\textbf{Test condition} & \begin{tabular}[c]{@{}c@{}}\textbf{Limit per}\\\textbf{matrix (cycles)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Matrices per}\\\textbf{batch} ({\boldmath $n$})\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Parallel}\\\textbf{instances}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Batches}\\\textbf{per} {\boldmath$T_c$}\end{tabular} \\
 \midrule
 Without optimizations & --    & 1  & 1 & 275 \\
 TDLA30-5    & 9090 & 1  & 1 & 275 \\
@@ -41,23 +39,20 @@ TDLB100-400 & 113   & 32 & 4 & 9 \\
 \legend{Source: the author.}
 \end{table}
 
-
-
-% ---------------------------------------------------------------------
 \subsubsection{\texorpdfstring{Loop pipelining}{Loop pipelining}}\label{subsubsec:hw-pipeline-lacos}
 
-The module consists of six sequential steps (Figure~\ref{fig:modulo-inversao}): LU decomposition, extraction of the diagonal $\mathbf D$, calculation of the square root $\mathbf D^{1/2}$, computation of $\mathbf F$, forward substitution, and inversion. \textcolor{GREEN}{In the TDLA30-5 architecture (9,090-cycle limit)}, the \textcolor{red}{inner} loops of these steps are annotated with the \texttt{\#pragma HLS pipeline II=1} directive. The \texttt{D\_extraction} step is the only one without this directive, as it merely copies the diagonal from $\mathbf U$ to $\mathbf D$ and requires significantly fewer cycles than the other steps.
+The module consists of six sequential steps (Figure~\ref{fig:modulo-inversao}): LU decomposition, extraction of the diagonal $\mathbf D$, calculation of the square root $\mathbf D^{1/2}$, computation of $\mathbf F$, forward substitution, and inversion. In the TDLA30-5 architecture (9,090-cycle limit), the inner loops of these steps are annotated with the \texttt{\#pragma HLS pipeline II=1} directive. The \texttt{D\_extraction} step is the only one without this directive, as it merely copies the diagonal from $\mathbf U$ to $\mathbf D$ and requires significantly fewer cycles than the other steps.
 
-\textcolor{GREEN}{This directive pipelines the loop and requests a new iteration every cycle, that is, an \textcolor{red}{initiation interval (II)} of 1 cycle (Section~\ref{subsubsec:latencia-intervalo}). If data dependencies or resource constraints prevent this, the HLS tool automatically uses a larger \textcolor{red}{II} \cite{kastner-hls}.}
+This directive pipelines the loop and requests a new iteration every cycle, that is, an initiation interval (II) of 1 cycle (Section~\ref{subsubsec:latencia-intervalo}). If data dependencies or resource constraints prevent this, the HLS tool automatically uses a larger II \cite{kastner-hls}.
 % FONTE: kastner-hls p. 45.
 
-\textcolor{GREEN}{Figure~\ref{fig:hw-pipeline-lacos} illustrates a loop of the LU decomposition without and with pipelining.} \textcolor{red}{Pipelining overlaps only the iterations of the same loop. The loops and the six steps still run one after another, and the module starts the next matrix only after the last step of the current one, so the interval between inversions equals the latency \cite{kastner-hls}.}
+Figure~\ref{fig:hw-pipeline-lacos} illustrates a loop of the LU decomposition without and with pipelining. Pipelining overlaps only the iterations of the same loop. The loops and the six steps still run one after another, and the module starts the next matrix only after the last step of the current one, so the interval between inversions equals the latency \cite{kastner-hls}.
 % FONTE: kastner-hls p. 114.
 
 \begin{figure}[!ht]
-\caption[Loop pipelining in the LU decomposition. The code is simplified.]{Loop pipelining in the LU decomposition\textcolor{red}{: code (left) and iterations of the loop without and with pipelining (right)}. The code is simplified. Rd: read, Mul: multiply, Sub: subtract, Wr: write. Iteration latency of 4 cycles, for illustration.}
+\caption[Loop pipelining in the LU decomposition. The code is simplified.]{Loop pipelining in the LU decomposition: code (left) and iterations of the loop without and with pipelining (right). The code is simplified. Rd: read, Mul: multiply, Sub: subtract, Wr: write. Iteration latency of 4 cycles, for illustration.}
 \label{fig:hw-pipeline-lacos}
-\vspace{4pt} % a classe zera o espaço entre a caption e a figura
+\vspace{4pt}
 \centering
 \begin{minipage}[c]{0.47\textwidth}
 \begin{lstlisting}[style=hls, basicstyle=\ttfamily\scriptsize]
@@ -77,10 +72,9 @@ for (line = column + 1; line < n; line++)
 \legend{Source: the author.}
 \end{figure}
 
-% ---------------------------------------------------------------------
 \subsubsection{\texorpdfstring{Dataflow between steps}{Dataflow between steps}}\label{subsubsec:hw-dataflow}
 
-\textcolor{GREEN}{The TDLA30-10 architecture (4,545-cycle limit) keeps the loop pipelining} and combines the six steps into four: LU decomposition, calculation of $\mathbf F$ (\texttt{D\_extraction}, \texttt{D\_square\_root} and \texttt{G\_decomposition}), forward substitution, and inversion. \textcolor{red}{The \texttt{\#pragma HLS inline off} directive keeps each step as a separate function and therefore as a separate circuit \cite{kastner-hls}. The \texttt{\#pragma HLS dataflow} directive lets these circuits work at the same time, each one on a different matrix (Section~\ref{subsubsec:pipeline-tarefas}). In Figure~\ref{fig:hw-dataflow}, matrix $m_1$ enters the LU decomposition as soon as matrix $m_0$ moves to the calculation of $\mathbf F$, without waiting for the inversion of $m_0$. The latency of each matrix is still the sum of the four steps, but a new matrix starts after each interval $I$, which is the duration of the longest step \cite{kastner-hls}.}
+The TDLA30-10 architecture (4,545-cycle limit) keeps the loop pipelining and combines the six steps into four: LU decomposition, calculation of $\mathbf F$ (\texttt{D\_extraction}, \texttt{D\_square\_root} and \texttt{G\_decomposition}), forward substitution, and inversion. The \texttt{\#pragma HLS inline off} directive keeps each step as a separate function and therefore as a separate circuit \cite{kastner-hls}. The \texttt{\#pragma HLS dataflow} directive lets these circuits work at the same time, each one on a different matrix (Section~\ref{subsubsec:pipeline-tarefas}). In Figure~\ref{fig:hw-dataflow}, matrix $m_1$ enters the LU decomposition as soon as matrix $m_0$ moves to the calculation of $\mathbf F$, without waiting for the inversion of $m_0$. The latency of each matrix is still the sum of the four steps, but a new matrix starts after each interval $I$, which is the duration of the longest step \cite{kastner-hls}.
 
 % FONTE: cholesky_hardware_diretivas_4545/cholesky_top.cpp (etapa_lu, etapa_g, etapa_fs,
 %   etapa_inv; dataflow em cholesky_inverse, linha 68). Kastner p. 52 (inline off mantém a
@@ -88,7 +82,7 @@ for (line = column + 1; line < n; line++)
 %   Intervalo = etapa mais longa: Kastner p. 115 (na Fundamentação).
 
 \begin{figure}[!ht]
-\caption[Dataflow between the steps of the inversion. The code is simplified.]{\orient{32}{Dataflow between the steps of the inversion}\textcolor{red}{: code (left) and steps of three matrices over time (right).} The code is simplified. \textcolor{red}{$m_0$, $m_1$ and $m_2$: three consecutive matrices $\mathbf G_c$. $m_2$ ends at $L + 2I$ (Equation~\eqref{eq:fim-tarefas}, $n = 3$).}}
+\caption[Dataflow between the steps of the inversion. The code is simplified.]{Dataflow between the steps of the inversion: code (left) and steps of three matrices over time (right). The code is simplified. $m_0$, $m_1$ and $m_2$: three consecutive matrices $\mathbf G_c$. $m_2$ ends at $L + 2I$ (Equation~\eqref{eq:fim-tarefas}, $n = 3$).}
 \label{fig:hw-dataflow}
 \vspace{4pt}
 \centering
@@ -116,21 +110,19 @@ static void fs_step(G, G_inv) {
 \legend{Source: the author.}
 \end{figure}
 
-% ---------------------------------------------------------------------
 \subsubsection{\texorpdfstring{Matrix batches}{Matrix batches}}\label{subsubsec:hw-lotes}
 
-
-\textcolor{GREEN}{In the TDLA30-75 and TDLC300-100 architectures (606- and 454-cycle limits), the steps form a dataflow, as in the TDLA30-10 architecture.} \textcolor{red}{However, the interval of a dataflow is at least as long as the longest step (Section~\ref{subsubsec:pipeline-tarefas}), and the inversion step of the TDLA30-10 architecture alone takes 1,500 cycles per matrix in all formats, more than these limits. Each step therefore works on a batch of $n$ matrices, replicating its hardware into parallel instances that process different matrices at once, so the module completes $n$ inversions per interval.}
+In the TDLA30-75 and TDLC300-100 architectures (606- and 454-cycle limits), the steps form a dataflow, as in the TDLA30-10 architecture. However, the interval of a dataflow is at least as long as the longest step (Section~\ref{subsubsec:pipeline-tarefas}), and the inversion step of the TDLA30-10 architecture alone takes 1,500 cycles per matrix in all formats, more than these limits. Each step therefore works on a batch of $n$ matrices, replicating its hardware into parallel instances that process different matrices at once, so the module completes $n$ inversions per interval.
 % FONTE: relatorios_hls/*_4545/report/etapa_inv_csynth.rpt (latência 1500 em todos os formatos).
 
-\textcolor{red}{The matrices within a batch are independent of one another, so each step applies the same operation, such as the row update of the LU decomposition, to several matrices at the same time. For this, the loops over the matrices of the batch are the innermost loops, inside the loops over rows and columns (Figure~\ref{fig:hw-copias-grupos}). The HLS tool automatically unrolls the innermost one \cite{ug1399}, creating parallel instances of the loop body, each of which applies the operation to one matrix. The loops over rows and columns are not unrolled.}
+The matrices within a batch are independent of one another, so each step applies the same operation, such as the row update of the LU decomposition, to several matrices at the same time. For this, the loops over the matrices of the batch are the innermost loops, inside the loops over rows and columns (Figure~\ref{fig:hw-copias-grupos}). The HLS tool automatically unrolls the innermost one \cite{ug1399}, creating parallel instances of the loop body, each of which applies the operation to one matrix. The loops over rows and columns are not unrolled.
 % FONTE: UG1399 pp. 41, 372 e 428 (unroll automático de laço dentro de laço com pipeline).
 
-\orient{30}{\textcolor{red}{When the batch has more matrices than parallel instances, a pipelined loop goes through the batch, and the instances receive the next matrices in each clock cycle. Figure~\ref{fig:hw-copias-grupos} shows this for the TDLA30-75 architecture, in which the 6 instances receive $m_0$ to $m_5$ in one cycle and $m_6$ to $m_{11}$ in the next. Consecutive cycles therefore process different matrices: while the value of one matrix moves through the pipeline (Figure~\ref{fig:hw-pipeline-lacos}), the next iteration starts without waiting for it.}}
+When the batch has more matrices than parallel instances, a pipelined loop goes through the batch, and the instances receive the next matrices in each clock cycle. Figure~\ref{fig:hw-copias-grupos} shows this for the TDLA30-75 architecture, in which the 6 instances receive $m_0$ to $m_5$ in one cycle and $m_6$ to $m_{11}$ in the next. Consecutive cycles therefore process different matrices: while the value of one matrix moves through the pipeline (Figure~\ref{fig:hw-pipeline-lacos}), the next iteration starts without waiting for it.
 % FONTE: cholesky_hardware_diretivas_606/cholesky_top.cpp linhas 85-97 (GRUPOS = LOTE/VIAS, laço g com pipeline, laço p desenrolado).
 
 \begin{figure}[!ht]
-\caption[Row update of the LU decomposition in the TDLA30-75 architecture: code, memory banks and parallel instances.]{\orient{33}{\textcolor{red}{Row update of the LU decomposition in the TDLA30-75 architecture: code (left), memory banks and parallel instances (right).}} \textcolor{red}{The code is simplified. The drawing shows the instances of the LU decomposition step; each of the other steps has its own instances. Instance $p$ reads $m_p$ in cycle 0 and $m_{p+6}$ in cycle 1, both from bank $p$.}}
+\caption[Row update of the LU decomposition in the TDLA30-75 architecture: code, memory banks and parallel instances.]{Row update of the LU decomposition in the TDLA30-75 architecture: code (left), memory banks and parallel instances (right). The code is simplified. The drawing shows the instances of the LU decomposition step; each of the other steps has its own instances. Instance $p$ reads $m_p$ in cycle 0 and $m_{p+6}$ in cycle 1, both from bank $p$.}
 \label{fig:hw-copias-grupos}
 \vspace{4pt}
 \centering
@@ -161,19 +153,17 @@ for (column = 0; column < n; column++)
 \legend{Source: the author.}
 \end{figure}
 
-\textcolor{GREEN}{The \textcolor{red}{instances} read different matrices in the same cycle, but a BRAM allows access to only two addresses per cycle. Therefore, the directive \texttt{\#pragma HLS array\_partition cyclic} divides the batch memory into one BRAM bank per instance, with a factor equal to the number of parallel instances. Matrix $m$ is stored in bank $m \bmod 6$ in the TDLA30-75 architecture and $m \bmod 8$ in the TDLC300-100 architecture \cite{kastner-hls}, so instance $p$ always reads bank $p$ (Figure~\ref{fig:hw-copias-grupos}).}
+The instances read different matrices in the same cycle, but a BRAM allows access to only two addresses per cycle. Therefore, the directive \texttt{\#pragma HLS array\_partition cyclic} divides the batch memory into one BRAM bank per instance, with a factor equal to the number of parallel instances. Matrix $m$ is stored in bank $m \bmod 6$ in the TDLA30-75 architecture and $m \bmod 8$ in the TDLC300-100 architecture \cite{kastner-hls}, so instance $p$ always reads bank $p$ (Figure~\ref{fig:hw-copias-grupos}).
 % FONTE: kastner-hls pp. 87-88.
 
-\textcolor{GREEN}{Each \textcolor{red}{instance} has its own multipliers}\textcolor{red}{, but the divisions of the LU decomposition and of the forward substitution use one divider per step, and the square root of the calculation of $\mathbf F$ uses a single operator, all shared by the instances. These operators are pipelined and also receive one matrix per cycle.}
+Each instance has its own multipliers, but the divisions of the LU decomposition and of the forward substitution use one divider per step, and the square root of the calculation of $\mathbf F$ uses a single operator, all shared by the instances. These operators are pipelined and also receive one matrix per cycle.
 
-
-% ---------------------------------------------------------------------
 \subsubsection{\texorpdfstring{Systolic arrays}{Systolic arrays}}\label{subsubsec:hw-sistolico}
 
-\textcolor{GREEN}{In the TDLA30-300 and TDLB100-400 architectures (151- and 113-cycle limits), the steps also form a dataflow, and each \textcolor{red}{instance} has its own divider. LU decomposition, forward substitution, and inversion use systolic arrays: the $k$-loop, which iterates over a row or a summation, is nested within a pipelined loop, and HLS unrolls it into $M_c = 16$ PEs (Section~\ref{subsubsec:arranjo-sistolico}).} Each \textcolor{red}{instance} has one array in each of these three steps.
+In the TDLA30-300 and TDLB100-400 architectures (151- and 113-cycle limits), the steps also form a dataflow, and each instance has its own divider. LU decomposition, forward substitution, and inversion use systolic arrays: the $k$-loop, which iterates over a row or a summation, is nested within a pipelined loop, and HLS unrolls it into $M_c = 16$ PEs (Section~\ref{subsubsec:arranjo-sistolico}). Each instance has one array in each of these three steps.
 
 \begin{figure}[!ht]
-\caption[Systolic array of the forward substitution and minimum iteration of the LU decomposition. The code is simplified.]{Systolic array of the forward substitution and minimum iteration of the LU decomposition. The code is simplified. \textcolor{red}{c0, c1: sets of matrices received in the same cycle, one per parallel instance. The batch has 16 sets in TDLA30-300 and 8 in TDLB100-400.}}
+\caption[Systolic array of the forward substitution and minimum iteration of the LU decomposition. The code is simplified.]{Systolic array of the forward substitution and minimum iteration of the LU decomposition. The code is simplified. c0, c1: sets of matrices received in the same cycle, one per parallel instance. The batch has 16 sets in TDLA30-300 and 8 in TDLB100-400.}
 \label{fig:hw-sistolico}
 \vspace{4pt}
 \centering
@@ -200,32 +190,26 @@ for (it = 0; it < LU_ITER; it++) {
 \legend{Source: the author.}
 \end{figure}
 
-
-\textcolor{GREEN}{In forward substitution and inversion, each PE adds a term and passes the partial sum to the next PE, in the same order as in the version without optimizations, and the array completes one sum per cycle. Each cycle of the LU decomposition updates an entire row, with one element in each PE. For this, each row element is stored in its own register, with the \texttt{\#pragma HLS array\_partition complete} directive \cite{kastner-hls}.}
+In forward substitution and inversion, each PE adds a term and passes the partial sum to the next PE, in the same order as in the version without optimizations, and the array completes one sum per cycle. Each cycle of the LU decomposition updates an entire row, with one element in each PE. For this, each row element is stored in its own register, with the \texttt{\#pragma HLS array\_partition complete} directive \cite{kastner-hls}.
 % FONTE: kastner-hls p. 87.
 
-\textcolor{GREEN}{In LU decomposition and forward substitution, each iteration reads rows written in the previous iteration, with a cycle offset corresponding to the iteration size. In the shortest iterations, the last ones of the LU decomposition and the first ones of the forward substitution, the required row may still be in the pipeline. These iterations are therefore padded with empty cycles until they reach a minimum duration (Figure~\ref{fig:hw-sistolico}). The \texttt{\#pragma HLS dependence ... dependent=false} directive tells HLS that the iterations are independent, which it cannot infer from the source code \cite{kastner-hls}.}
+In LU decomposition and forward substitution, each iteration reads rows written in the previous iteration, with a cycle offset corresponding to the iteration size. In the shortest iterations, the last ones of the LU decomposition and the first ones of the forward substitution, the required row may still be in the pipeline. These iterations are therefore padded with empty cycles until they reach a minimum duration (Figure~\ref{fig:hw-sistolico}). The \texttt{\#pragma HLS dependence ... dependent=false} directive tells HLS that the iterations are independent, which it cannot infer from the source code \cite{kastner-hls}.
 % FONTE: kastner-hls p. 149.
 
-% ---------------------------------------------------------------------
 \subsection{\texorpdfstring{Test matrices}{Test matrices}}\label{subsec:hw-matrizes}
-% ---------------------------------------------------------------------
-The hardware was tested with the same $\mathbf{G}_c$ matrices that BCD-MMSE inverts in the SER curves, with 1 iteration. \textcolor{GREEN}{A sample of these matrices was saved before inversion in each of the 5 test conditions (Section~\ref{subsec:setup_condicoes}): matrices randomly selected per link configuration and SNR point, and the most extreme ones in range and precision, such as those with the largest element and the largest condition number.} QPSK \textcolor{red}{link configurations} were excluded because the modulation does not change $\mathbf{G}_c$.
+The hardware was tested with the same $\mathbf{G}_c$ matrices that BCD-MMSE inverts in the SER curves, with 1 iteration. A sample of these matrices was saved before inversion in each of the 5 test conditions (Section~\ref{subsec:setup_condicoes}): matrices randomly selected per link configuration and SNR point, and the most extreme ones in range and precision, such as those with the largest element and the largest condition number. QPSK link configurations were excluded because the modulation does not change $\mathbf{G}_c$.
 
-The testbench inverts 20 matrices randomly selected from this sample. \textcolor{red}{In the $16 \times 16$ circuits, they come only from link configurations 1A, 1B, 1E and 1F, and in the $32 \times 32$ circuits, from 2A, 2B, 2E and 2F.} \textcolor{GREEN}{In the batched architectures, the 20 matrices are repeated until at least 3 batches are completed.}
-
+The testbench inverts 20 matrices randomly selected from this sample. In the $16 \times 16$ circuits, they come only from link configurations 1A, 1B, 1E and 1F, and in the $32 \times 32$ circuits, from 2A, 2B, 2E and 2F. In the batched architectures, the 20 matrices are repeated until at least 3 batches are completed.
 
 % FONTE: rodar_potencia.py (sinteses/*_vivado/potencia/): 20 matrizes sorteadas com
 %   semente fixa; 16x16: 1A, 1B, 1E e 1F; 32x32: 2A, 2B, 2E e 2F; grupo 3 fora da potência
 %   (decisão da autora). tb_potencia.cpp da 606 (linhas 57-71: lotes = max(3, ceil(20/LOTE)));
 %   potencia.csv: 36 (606), 48 (455), 96 (152 e 114), 20 nas outras.
 
-% ---------------------------------------------------------------------
 \subsection{\texorpdfstring{Power and energy}{Power and energy}}\label{subsec:hw-potencia}
-% ---------------------------------------------------------------------
-Power was estimated from the switching activity of the routed design (Section~\ref{subsec:potencia}): the version without optimizations under the 5 test conditions, and each optimized architecture only under its own. Vivado generates a functional netlist, which is simulated with the testbench. The simulation checks the inverses byte by byte against the C code and records how many times each signal changes value in a SAIF (Switching Activity Interchange Format) file. Vivado then reads this file and reports the power. \textcolor{GREEN}{Static power is the total power minus the dynamic power.}
+Power was estimated from the switching activity of the routed design (Section~\ref{subsec:potencia}): the version without optimizations under the 5 test conditions, and each optimized architecture only under its own. Vivado generates a functional netlist, which is simulated with the testbench. The simulation checks the inverses byte by byte against the C code and records how many times each signal changes value in a SAIF (Switching Activity Interchange Format) file. Vivado then reads this file and reports the power. Static power is the total power minus the dynamic power.
 
-\textcolor{GREEN}{Energy per inversion is the dynamic power multiplied by the average time per inversion. This time is the interval between two inversions in the netlist simulation, in cycles, multiplied by the 10~ns clock period. In the batched architectures, the interval between two batches is divided by $n$.}
+Energy per inversion is the dynamic power multiplied by the average time per inversion. This time is the interval between two inversions in the netlist simulation, in cycles, multiplied by the 10~ns clock period. In the batched architectures, the interval between two batches is divided by $n$.
 % FONTE: memória tcc-pacote-servidor-2023 (convenção da energia). Intervalo tirado do
 %   xsim_<cenário>.log do servidor, não do ciclos_medios do potencia.csv, que inclui o
 %   enchimento do pipeline do primeiro lote.

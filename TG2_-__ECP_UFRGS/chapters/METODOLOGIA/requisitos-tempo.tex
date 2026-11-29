@@ -1,28 +1,24 @@
 This section calculates the maximum number of cycles between two inversions under each test condition, based on the coherence time.
 
-% ---------------------------------------------------------------------
 \subsection{\texorpdfstring{Sample collection}{Sample collection}}\label{subsec:pipeline}
-% ---------------------------------------------------------------------
 The receiver first collects the $N$ noise samples for each PRB. Some of these samples arrive only after the data symbol (Section~\ref{subsubsec:disponibilidade-amostras}). Therefore, this work assumes that the receiver buffers the data symbols until the $N$ samples have been received. It then processes the samples and equalizes the buffered data. A new set of samples arrives every interval $T_c$, and the processing must keep pace with this rate.
 
-% ---------------------------------------------------------------------
 \subsection{Throughput}\label{subsec:restricao-vazao}
-% ---------------------------------------------------------------------
-\textcolor{GREEN}{There is one estimate} $\hat{\mathbf R}_{cc}$ \textcolor{GREEN}{per PRB in} each interval $T_c$ (Section~\ref{subsubsec:disponibilidade-amostras}). The matrix $\mathbf G_c$ is inverted once and serves all iterations of the BCD-MMSE algorithm (Section~\ref{subsubsec:bcd-etapas}). Thus, each DU performs one inversion of $\mathbf G_c$ per PRB every $T_c$\textcolor{GREEN}{, that is, $N_{\text{PRB}}$ inversions}. This work uses $N_{\text{PRB}} = 275$, which is the worst case for 5G NR (Section~\ref{subsec:simbolos}).
+There is one estimate $\hat{\mathbf R}_{cc}$ per PRB in each interval $T_c$ (Section~\ref{subsubsec:disponibilidade-amostras}). The matrix $\mathbf G_c$ is inverted once and serves all iterations of the BCD-MMSE algorithm (Section~\ref{subsubsec:bcd-etapas}). Thus, each DU performs one inversion of $\mathbf G_c$ per PRB every $T_c$, that is, $N_{\text{PRB}}$ inversions. This work uses $N_{\text{PRB}} = 275$, which is the worst case for 5G NR (Section~\ref{subsec:simbolos}).
 
-\textcolor{red}{This work assumes a single inversion module per DU.} To keep up with the sample collection, \textcolor{GREEN}{this} module needs to complete the $N_{\text{PRB}}$ inversions within $T_c$. Let $T_{\text{inv}}$ be the interval between the start of two inversions (Section~\ref{subsubsec:latencia-intervalo}). Then:
+This work assumes a single inversion module per DU. To keep up with the sample collection, this module needs to complete the $N_{\text{PRB}}$ inversions within $T_c$. Let $T_{\text{inv}}$ be the interval between the start of two inversions (Section~\ref{subsubsec:latencia-intervalo}). Then:
 \begin{equation}
-\textcolor{ORIENT}{T_{\text{inv}} \leq \frac{T_c}{N_{\text{PRB}}}.}\text{\orientmark{47}}
+T_{\text{inv}} \leq \frac{T_c}{N_{\text{PRB}}}.
 \label{eq:restriction-flow}
 \end{equation}
-\textcolor{red}{The module may overlap inversions: with pipelining, it starts an inversion before the previous one ends, and with batches, it works on several matrices at the same time (Section~\ref{subsec:hw-arquiteturas}). So $T_{\text{inv}}$ can be smaller than the latency of one inversion. With batches of $n$ matrices, $T_{\text{inv}}$ is the interval between the start of two batches divided by $n$.}
+The module may overlap inversions: with pipelining, it starts an inversion before the previous one ends, and with batches, it works on several matrices at the same time (Section~\ref{subsec:hw-arquiteturas}). So $T_{\text{inv}}$ can be smaller than the latency of one inversion. With batches of $n$ matrices, $T_{\text{inv}}$ is the interval between the start of two batches divided by $n$.
 
-\textcolor{GREEN}{At the clock frequency of 100 MHz (Section~\ref{subsec:hw-ferramentas}), the limit in~\eqref{eq:restriction-flow} is converted to cycles and rounded down.} Table~\ref{tab:limite-ciclos} shows the limit for each test condition.
+At the clock frequency of 100 MHz (Section~\ref{subsec:hw-ferramentas}), the limit in~\eqref{eq:restriction-flow} is converted to cycles and rounded down. Table~\ref{tab:limite-ciclos} shows the limit for each test condition.
 
 \begin{table}[!ht]
 \caption[Maximum interval between inversions in each test condition.]{Maximum interval between inversions in each test condition. $T_c$ from Table~\ref{tab:n-maximo}; $N_{\text{PRB}} = 275$.}
 \label{tab:limite-ciclos}
-\vspace{4pt} % a classe zera o espaço entre a caption e a tabela
+\vspace{4pt}
 \centering
 \footnotesize
 \renewcommand{\arraystretch}{1.2}
@@ -42,4 +38,4 @@ TDLB100-400 & 0.3125  & 1.1364  & 113 \\
 \legend{Source: the author.}
 \end{table}
 
-The hardware architectures in this work aim to meet this throughput limit under each test condition. The following are outside the scope: the delay between the arrival of a data symbol and its equalization; the throughput of the links between the DUs; and the other matrix inversions required by the BCD-MMSE algorithm, which the simulator performs using floating-point arithmetic (Section~\ref{subsubsec:simul-inversa}).\orientmark{48} \textcolor{GREEN}{The delay includes the time spent waiting for samples and the latency of each inversion.} \textcolor{red}{This work assumes that the other operations of the DU, such as the other inversions and the data exchange, run in parallel with the inversions of the module, in a pipeline.}
+The hardware architectures in this work aim to meet this throughput limit under each test condition. The following are outside the scope: the delay between the arrival of a data symbol and its equalization; the throughput of the links between the DUs; and the other matrix inversions required by the BCD-MMSE algorithm, which the simulator performs using floating-point arithmetic (Section~\ref{subsubsec:simul-inversa}). The delay includes the time spent waiting for samples and the latency of each inversion. This work assumes that the other operations of the DU, such as the other inversions and the data exchange, run in parallel with the inversions of the module, in a pipeline.

@@ -1,6 +1,4 @@
-% ---------------------------------------------------------------------
 \subsection{FPGA and the Alveo U50 Board}\label{subsec:fpga}\label{subsec:alveo-u50}
-% ---------------------------------------------------------------------
 An FPGA (Field-Programmable Gate Array) has programmable logic, made of lookup tables (LUTs) and flip-flops (FFs), and fixed blocks. The DSP block performs multiplications and additions, and the BRAM (Block RAM) is a memory inside the chip \cite{kastner-hls}. This work measures the resources of a circuit by the number of LUTs, FFs, DSPs and BRAMs it uses.
 
 The Alveo U50 is an accelerator card for data centers. Its FPGA, the XCU50, has 872K LUTs, 1,743K FFs, 5,952 DSPs and 1,344 BRAMs of 36~Kb \cite{ds965}. The number of LUTs of the XCU50 is in the middle of the UltraScale+ family \cite{xmp103}.
@@ -8,25 +6,21 @@ The Alveo U50 is an accelerator card for data centers. Its FPGA, the XCU50, has 
 % FONTE: DS965 v1.8, pp. 1-2 (Tabela 1); XMP103 v1.17, pp. 2-4.
 % FONTE (conta): XMP103, 11 dispositivos com menos LUTs que o XCU50, 2 iguais e 8 com mais.
 
-% ---------------------------------------------------------------------
 \subsection{High-Level Synthesis}\label{subsec:hls}
-% ---------------------------------------------------------------------
 High-level synthesis (HLS) starts from a description of the circuit behavior in C or C++ and creates the RTL (Register-Transfer Level) design in Verilog or VHDL. The HLS tool decides which operations run in parallel, where to insert registers to reach the clock frequency, and how to store the data in memory. Logic synthesis then translates the RTL into a netlist of FPGA elements, and placement and routing map each element to a resource of the device \cite{kastner-hls}. Directives (pragmas) guide the HLS decisions, for example the pipelining of loops \cite{ug1399}.
 % FONTE: Kastner et al. 2018, pp. 11-13; UG1399, pp. 13-14.
 
-This work also uses loop unrolling, array partitioning, and task pipelining with the \texttt{dataflow} directive (Section~\ref{subsubsec:pipeline-tarefas}). The \texttt{unroll} directive creates several \textcolor{red}{instances} of the loop body, which can run in parallel. The \textcolor{red}{instances} need to read their data in the same cycle, but a BRAM allows few accesses per cycle. The \texttt{array\_partition} directive divides the array into smaller memories, which the circuit accesses at the same time. The \texttt{cyclic} type distributes the elements among the memories in turn, and the \texttt{complete} type stores each element in FFs \cite{kastner-hls}.
+This work also uses loop unrolling, array partitioning, and task pipelining with the \texttt{dataflow} directive (Section~\ref{subsubsec:pipeline-tarefas}). The \texttt{unroll} directive creates several instances of the loop body, which can run in parallel. The instances need to read their data in the same cycle, but a BRAM allows few accesses per cycle. The \texttt{array\_partition} directive divides the array into smaller memories, which the circuit accesses at the same time. The \texttt{cyclic} type distributes the elements among the memories in turn, and the \texttt{complete} type stores each element in FFs \cite{kastner-hls}.
 % FONTE: Kastner et al. 2018, p. 41 e pp. 88-90.
 
-% ---------------------------------------------------------------------
 \subsection{Static and Dynamic Power}\label{subsec:potencia}
-% ---------------------------------------------------------------------
-The total on-chip power is the sum of the static power and the design power. The static power comes from the leakage current of the transistors. \textcolor{GREEN}{The design power, or dynamic power, comes from} the activity of the circuit. Vivado can estimate the power from the signal activity recorded in a simulation and stored in a SAIF (Switching Activity Interchange Format) file \cite{ug907}.
+The total on-chip power is the sum of the static power and the design power. The static power comes from the leakage current of the transistors. The design power, or dynamic power, comes from the activity of the circuit. Vivado can estimate the power from the signal activity recorded in a simulation and stored in a SAIF (Switching Activity Interchange Format) file \cite{ug907}.
 
 An average power $P$ held for a time $t$ consumes the energy
 \begin{equation}\label{eq:energia}
 E = P\, t.
 \end{equation}
-A circuit with more power can consume less energy per task if \textcolor{GREEN}{its time per task decreases by a larger factor than its power increases}. 
+A circuit with more power can consume less energy per task if its time per task decreases by a larger factor than its power increases.
 % FONTE (conta): E = P t.
 % FONTE: UG907 v2022.2, pp. 6 e 21.
 
@@ -67,13 +61,13 @@ An overflow occurs when a value does not fit in the integer part. A value that d
 % FONTE: Kastner et al. 2018, pp. 70-71 (estouro e arredondamento), pp. 73-74 (ap_fixed<W, I>).
 
 \subsection{Latency, Interval and Throughput}\label{subsubsec:latencia-intervalo}
-In HLS, a task is a function call. \textcolor{GREEN}{The task latency is the time from the start to the end of a task, and the task interval is the time from the start of one task to the start of the next one.} A pipelined circuit can start a new task before the previous one ends, so the interval can be smaller than the latency. \textcolor{GREEN}{In a pipelined loop, the initiation interval (II) is the number of cycles between the start of two consecutive iterations.}
+In HLS, a task is a function call. The task latency is the time from the start to the end of a task, and the task interval is the time from the start of one task to the start of the next one. A pipelined circuit can start a new task before the previous one ends, so the interval can be smaller than the latency. In a pipelined loop, the initiation interval (II) is the number of cycles between the start of two consecutive iterations.
 
-In a sequence of tasks, the first task ends after the latency $L$, and each of the next tasks ends one interval $\textcolor{red}{T_{\text{inv}}}$ after the previous one \cite{kastner-hls}. So, $n$ tasks end at
+In a sequence of tasks, the first task ends after the latency $L$, and each of the next tasks ends one interval $T_{\text{inv}}$ after the previous one \cite{kastner-hls}. So, $n$ tasks end at
 \begin{equation}\label{eq:fim-tarefas}
-t_n = L + (n-1)\, \textcolor{red}{T_{\text{inv}}}.
+t_n = L + (n-1)\, T_{\text{inv}}.
 \end{equation}
-\textcolor{GREEN}{A task in this work is one matrix inversion. The interval between inversions sets the throughput: a larger interval means fewer inversions per unit of time.}
+A task in this work is one matrix inversion. The interval between inversions sets the throughput: a larger interval means fewer inversions per unit of time.
 % FONTE: Kastner et al. 2018, pp. 20-22 (Fig. 1.7) e p. 45.
 
 \subsection{Task Pipeline}\label{subsubsec:pipeline-tarefas}
@@ -82,7 +76,7 @@ A task can have several steps. The steps of a task pipeline work at the same tim
 % FONTE: Kastner et al. 2018, pp. 113-115.
 
 \subsection{Systolic Array}\label{subsubsec:arranjo-sistolico}
-A systolic array is a set of identical processing elements (PEs), in which each PE exchanges data only with its neighbors. Unrolling an inner loop can create this kind of design, with each \textcolor{red}{instance} of the loop body as one PE \cite{kastner-hls}.
+A systolic array is a set of identical processing elements (PEs), in which each PE exchanges data only with its neighbors. Unrolling an inner loop can create this kind of design, with each instance of the loop body as one PE \cite{kastner-hls}.
 % FONTE: Kastner et al. 2018, pp. 153 e 180, glossário.
 
 Figure~\ref{fig:sistolico-classico} shows a grid systolic array that computes the Gram matrix of $\mathbf H$. This matrix is Hermitian, so the array computes only the lower triangle. The array reads one row of $\mathbf H$ per cycle. The data enter from the top and from the left and move to the PE below and to the PE on the right. Each PE multiplies its two inputs and accumulates the product. After all rows are read, each PE holds one element of the matrix \cite{wang2021tlbdinsa}.

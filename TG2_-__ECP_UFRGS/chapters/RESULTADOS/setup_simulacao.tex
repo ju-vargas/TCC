@@ -1,5 +1,5 @@
 \section{Simulation setup}
-The simulation parameters \textcolor{GREEN}{follow} the simulation flow of Figure~\ref{fig:fluxo_simulacao}. The \textcolor{red}{link configurations} are inputs of both parts of the flow. The channels are generated before the simulation, by a MATLAB script that runs QuaDRiGa (Section~\ref{subsec:setup_canal}). The Python simulator reads the stored channels and sets the other parameters: test conditions, signal and noise, receiver and evaluation (Section~\ref{subsec:setup_python}). In the tables, the source column gives the reference of each value, and the name in the code gives the variable that sets it. The parameter tables are in Appendix~\ref{ap:parametros}.
+The simulation parameters follow the simulation flow of Figure~\ref{fig:fluxo_simulacao}. The link configurations are inputs of both parts of the flow. The channels are generated before the simulation, by a MATLAB script that runs QuaDRiGa (Section~\ref{subsec:setup_canal}). The Python simulator reads the stored channels and sets the other parameters: test conditions, signal and noise, receiver and evaluation (Section~\ref{subsec:setup_python}). In the tables, the source column gives the reference of each value, and the name in the code gives the variable that sets it. The parameter tables are in Appendix~\ref{ap:parametros}.
 
 \subsection{Channel Generation in QuaDRiGa}\label{subsec:setup_canal}
 
@@ -7,13 +7,13 @@ Table~\ref{tab:param_canal} shows the parameters of the MATLAB script that gener
 
 The BS features a uniform linear array (ULA) of $M$ antennas, with a standard spacing of half a wavelength ($\lambda/2$) of the operating signal. The antennas at both the BS and the UEs are omnidirectional, meaning they provide the same gain in all directions.
 
-\textcolor{GREEN}{As in \cite{zhao2025jsac}, the system has a single cell, and the $r$ interfering UEs are drawn in the same area as the target UEs.} For each realization, the script randomly determines the positions of the $K$ target UEs and the $r$ interferers.
+As in \cite{zhao2025jsac}, the system has a single cell, and the $r$ interfering UEs are drawn in the same area as the target UEs. For each realization, the script randomly determines the positions of the $K$ target UEs and the $r$ interferers.
 % FONTE: zhao2025jsac paper.md:577 ("single-cell massive MIMO system"; interferentes "modeled
 %   similarly"); software/simulador/quadriga/export_quadriga_channels.m, linhas 60-62, 75 e 102-103
 %   (n_ue = K + r, mesmo setor de 120 graus e raio de 50 a 100 m); semente: linhas 63 e 83, rng(cfg.seed + rr) com cfg.seed = 0.
-The distance is sampled such that the UE density remains uniform across the entire area. \textcolor{red}{At each realization, the script sets the seed of the MATLAB random number generator to the realization number, so the positions change in every realization and can be reproduced.} Based on these positions, QuaDRiGa generates the frequency-domain channel response between each BS antenna and each UE within the propagation scenario.
+The distance is sampled such that the UE density remains uniform across the entire area. At each realization, the script sets the seed of the MATLAB random number generator to the realization number, so the positions change in every realization and can be reproduced. Based on these positions, QuaDRiGa generates the frequency-domain channel response between each BS antenna and each UE within the propagation scenario.
 
-This work used the \texttt{3GPP\_\allowbreak{}38.901\_\allowbreak{}UMa\_\allowbreak{}NLOS} propagation scenario, which represents an urban macrocell (UMa) with \textcolor{GREEN}{NLoS propagation between the BS and the UEs}. Table~\ref{tab:cenario_uma} presents the valid range for the UMa propagation scenario and the values selected. The system model assumes a flat-fading channel, in which all subcarriers within a \textcolor{GREEN}{PRB} experience the same channel conditions.
+This work used the \texttt{3GPP\_\allowbreak{}38.901\_\allowbreak{}UMa\_\allowbreak{}NLOS} propagation scenario, which represents an urban macrocell (UMa) with NLoS propagation between the BS and the UEs. Table~\ref{tab:cenario_uma} presents the valid range for the UMa propagation scenario and the values selected. The system model assumes a flat-fading channel, in which all subcarriers within a PRB experience the same channel conditions.
 
 \subsection{Python Simulator}\label{subsec:setup_python}
 
@@ -23,11 +23,11 @@ The Python simulator reads the stored channels and runs the rest of the simulati
 
 Table~\ref{tab:param_ruido} shows the parameters used to read the channels and to generate the transmitted symbols and the noise.
 
-The SNR depends solely on the ratio between the symbol energy $E_s$ and the thermal noise power $\sigma^2$, as defined by the parameter \texttt{M5\_\allowbreak{}Noise.\allowbreak{}snr\_\allowbreak{}definition}. Accordingly, the constellations were normalized to have unit average energy (parameter \texttt{M4\_\allowbreak{}Source.\allowbreak{}unit\_\allowbreak{}energy\_\allowbreak{}constellation}), and the symbol energy was set to $E_s = 1$ (parameter \texttt{M4\_\allowbreak{}Source.\allowbreak{}Es}). Thus, \textcolor{GREEN}{$\sigma^2$ follows from the simulated SNR.}
+The SNR depends solely on the ratio between the symbol energy $E_s$ and the thermal noise power $\sigma^2$, as defined by the parameter \texttt{M5\_\allowbreak{}Noise.\allowbreak{}snr\_\allowbreak{}definition}. Accordingly, the constellations were normalized to have unit average energy (parameter \texttt{M4\_\allowbreak{}Source.\allowbreak{}unit\_\allowbreak{}energy\_\allowbreak{}constellation}), and the symbol energy was set to $E_s = 1$ (parameter \texttt{M4\_\allowbreak{}Source.\allowbreak{}Es}). Thus, $\sigma^2$ follows from the simulated SNR.
 
-The power of the UEs was also adjusted via channel normalization, defined by the parameter \texttt{M2\_\allowbreak{}Channel.\allowbreak{}normalization}, \textcolor{GREEN}{so that signals from UEs at different distances arrive at the BS with the same average power.}
+The power of the UEs was also adjusted via channel normalization, defined by the parameter \texttt{M2\_\allowbreak{}Channel.\allowbreak{}normalization}, so that signals from UEs at different distances arrive at the BS with the same average power.
 
-With the channel normalized, each of the $r$ interferers reaches every BS antenna with the same average power. The interference received at each antenna is therefore scaled by the number of interferers, $r$. \textcolor{red}{The power $\beta$ of each interferer is the interference power given by the IoTh divided by $r$, so that the ratio of the total interference $r\beta$ to the thermal noise at each antenna equals} the IoTh value specified in the \textcolor{red}{link configuration} (parameter \texttt{M5\_\allowbreak{}Noise.\allowbreak{}iot\_\allowbreak{}db}). This convention \textcolor{GREEN}{(parameter \texttt{M5\_\allowbreak{}Noise.\allowbreak{}beta\_\allowbreak{}convention}) averages the interference at each antenna, as in} \cite{tomasin-interference}.
+With the channel normalized, each of the $r$ interferers reaches every BS antenna with the same average power. The interference received at each antenna is therefore scaled by the number of interferers, $r$. The power $\beta$ of each interferer is the interference power given by the IoTh divided by $r$, so that the ratio of the total interference $r\beta$ to the thermal noise at each antenna equals the IoTh value specified in the link configuration (parameter \texttt{M5\_\allowbreak{}Noise.\allowbreak{}iot\_\allowbreak{}db}). This convention (parameter \texttt{M5\_\allowbreak{}Noise.\allowbreak{}beta\_\allowbreak{}convention}) averages the interference at each antenna, as in \cite{tomasin-interference}.
 
 The parameter \texttt{M5\_\allowbreak{}Noise.\allowbreak{}data\_\allowbreak{}noise\_\allowbreak{}independent} specifies that the noise affecting the data symbols is drawn independently from the $N$ noise samples used to estimate the covariance matrix $\hat{\mathbf{R}}$. The parameter \texttt{M5\_\allowbreak{}Noise.\allowbreak{}resample\_\allowbreak{}noise\_\allowbreak{}per\_\allowbreak{}realization} specifies that the $N$ samples are re-drawn for each channel realization and each SNR point. This mimics the real behavior of the system, where samples come from the pilot REs and the data occupies other REs.
 
@@ -54,5 +54,5 @@ The equalizers receive the true $\mathbf{H}$ channel, without channel estimation
 \subsubsection{Evaluation}\label{subsec:setup_avaliacao}
 
 Table~\ref{tab:param_avaliacao} shows how the results are measured.
-\textcolor{red}{The Python simulator draws the symbols and the noise from a single random number generator, started with seed 0,} so that the results can be replicated.
+The Python simulator draws the symbols and the noise from a single random number generator, started with seed 0, so that the results can be replicated.
 

@@ -24,7 +24,7 @@ users or high-order modulation schemes~\cite{bello2022algorithms}.
 
 A filter receives a measured signal and produces another signal at its output. In a linear filter, each output sample is a linear combination of the measurements, where the weights serve as the filter coefficients \cite{oppenheim2010wiener}.
 
-\textcolor{GREEN}{Linear equalizers are linear filters and suboptimal alternatives to the ML detector. Their complexity is independent of the constellation scheme employed.} These
+Linear equalizers are linear filters and suboptimal alternatives to the ML detector. Their complexity is independent of the constellation scheme employed. These
 techniques estimate a continuous-valued approximation $\tilde{\mathbf{s}}$
 (soft-output) of $\mathbf{s}$ by applying a weight matrix $\mathbf{W}$ to
 the received signal vector $\mathbf{y}$~\cite{rodriguezsanchez2020}:
@@ -36,18 +36,18 @@ The $k$-th row of $\mathbf W$ contains the weights used to estimate the symbol f
 % FONTE: oppenheim2010wiener p. 195, Eq. 11.1; tse-viswanath pp. 351 e 358.
 
 \subsubsection{Zero-Forcing Equalizer}\label{subsubsec:zf}
-The Zero-Forcing (ZF) equalizer aims to eliminate interference between the UEs, without considering noise \cite{tse-viswanath}. To do this, it inverts the channel: multiplying $\mathbf y$ by the inverse of $\mathbf H$ undoes the mixing of the UE signals and leaves only the corresponding UE symbol at each output. However, $\mathbf H$ is an $M \times K$ matrix, which is not square\orientmark{7} and has no inverse. ZF uses the pseudo-inverse of $\mathbf H$ instead, which has the same effect of separating the symbols \cite{zero-forcing}:
+The Zero-Forcing (ZF) equalizer aims to eliminate interference between the UEs, without considering noise \cite{tse-viswanath}. To do this, it inverts the channel: multiplying $\mathbf y$ by the inverse of $\mathbf H$ undoes the mixing of the UE signals and leaves only the corresponding UE symbol at each output. However, $\mathbf H$ is an $M \times K$ matrix, which is not square and has no inverse. ZF uses the pseudo-inverse of $\mathbf H$ instead, which has the same effect of separating the symbols \cite{zero-forcing}:
 % FONTE: tse-viswanath pp. 351-352 e 358.
 \begin{equation}
 \mathbf{W}_\text{ZF}=
 \left(\mathbf{H}^H\mathbf{H}\right)^{-1}\mathbf{H}^H,
 \label{eq:zf_filter}
 \end{equation}
-where $\mathbf{H}^H$ denotes the conjugate transpose of $\mathbf{H}$. The product $\mathbf H^H\mathbf H$ is the Gram matrix of $\mathbf H$ \cite{jeon2019}. It is square, of size $K \times K$, and it is this matrix that ZF inverts. \textcolor{GREEN}{Since ZF does not consider the noise, it amplifies the noise present at the receiver, particularly in poorly conditioned channels.}
+where $\mathbf{H}^H$ denotes the conjugate transpose of $\mathbf{H}$. The product $\mathbf H^H\mathbf H$ is the Gram matrix of $\mathbf H$ \cite{jeon2019}. It is square, of size $K \times K$, and it is this matrix that ZF inverts. Since ZF does not consider the noise, it amplifies the noise present at the receiver, particularly in poorly conditioned channels.
 % FONTE: jeon2019 L105 (Gram matrix).
 
 \subsubsection{LMMSE Equalizer}\label{subsubsec:lmmse}
-The \textcolor{GREEN}{LMMSE} equalizer addresses the ZF
+The LMMSE equalizer addresses the ZF
 limitation by explicitly accounting for the noise statistics during equalizer
 design \cite{tse-viswanath}. The estimate $\tilde{\mathbf{s}}_\text{LMMSE}$ is obtained by applying the
 equalization matrix to the received signal:
@@ -69,7 +69,7 @@ The weights of $\mathbf W$ are chosen according to the criterion:
 \label{eq:lmmse_opt}
 \end{equation}
 % FONTE: zhao2025jsac paper.md:67 (Eq. 2); haykin p. 198, Eq. 5.36.
-which minimizes the mean squared error of the equalization \cite{zhao2025jsac}. This error is calculated using the expected value $\mathbb E[\cdot]$, the average value of a random variable, since the symbols and noise are random \cite{haykin}\textcolor{GREEN}{, so the minimization covers all their realizations}.
+which minimizes the mean squared error of the equalization \cite{zhao2025jsac}. This error is calculated using the expected value $\mathbb E[\cdot]$, the average value of a random variable, since the symbols and noise are random \cite{haykin}, so the minimization covers all their realizations.
 The squared error includes both interference and noise. Therefore, LMMSE can retain some interference to reduce noise, unlike ZF \cite{tse-viswanath}.
 
 % FONTE: tse-viswanath p. 358.
@@ -91,12 +91,12 @@ where $\mathbf{R}_n$ is the colored noise covariance matrix (Equation~\ref{eq:Rn
 denotes the average energy per transmitted symbol. The LMMSE approaches the ZF with low noise \cite{tse-viswanath}.
 % FONTE: tse-viswanath p. 361.
 
-\textcolor{GREEN}{The LMMSE equalizer is slightly more costly than ZF, as it also requires estimating} the noise covariance matrix $\mathbf{R}_n$ to compute the filter. Both equalizers share the same asymptotic complexity
+The LMMSE equalizer is slightly more costly than ZF, as it also requires estimating the noise covariance matrix $\mathbf{R}_n$ to compute the filter. Both equalizers share the same asymptotic complexity
 $\mathcal{O}(K^3)$, dominated by the matrix inversion, but the LMMSE
 generally achieves a lower BER than ZF~\cite{li-tradeofs}.
 % FONTE: li-tradeofs Fig. 5(a).
 
 The equalization
 matrix $\mathbf{W}$ is computed only once per coherence block and reused for
-each received symbol\textcolor{GREEN}{. This reduces the average computational cost per symbol by a factor of} \textcolor{GREEN}{$N_\text{coh}$}, where $N_\text{coh}$ is the number of symbols in the block \cite{zhao2025jsac}.
+each received symbol. This reduces the average computational cost per symbol by a factor of $N_\text{coh}$, where $N_\text{coh}$ is the number of symbols in the block \cite{zhao2025jsac}.
 % FONTE: zhao2025jsac paper.md:561.
