@@ -2,7 +2,7 @@
 
 The evolution toward fifth-generation (5G) and sixth-generation (6G) mobile
 systems demands ever-increasing spectral efficiency and data throughput. This demand drives
-the adoption of Massive Multi-User Multiple-Input Multiple-Output (MU-MIMO) as
+the adoption of Massive Multi-User Multiple-Input Multiple-Output (MIMO) as
 a key enabling technology. In massive MIMO, the Base Station (BS) can have hundreds of antennas and serves multiple users (User Equipments, UEs) at the same time~\cite{decentralized2017,jeon2019}.
 % FONTE: decentralized2017 (decentralized architecture/li2017_jetcas/*.md) L27 ("equip the BS with
 %   hundreds or thousands of antenna elements, which increases the spatial resolution"); jeon2019 L16
@@ -31,13 +31,13 @@ In BCD-MMSE, each DU inverts the $M_c \times M_c$ complex matrix $\mathbf G_c$, 
 %   G_c: bcd-calculo.tex eq:Gc (E_s H_c H_c^H + R_cc). Bloco de coerência: bloco-coerencia.tex:2.
 %   BS e UE: modelo-de-sistema.tex:1. UEs não-alvo em células vizinhas: covariancia.tex:31. Por PRB: amostras-tc.tex ("R_cc is unique per PRB within each
 %   coherence time"). Outras inversões: requisitos-tempo.tex:43 e simulacao.tex:62.
-Hardware implementations of matrix inversion already exist in MIMO detectors, some using Cholesky decomposition, an exact inversion method, but none of them is used in the context of BCD-MMSE (Chapter~\ref{chap:relatedwork}). Field-Programmable Gate Arrays (FPGAs) are
+Hardware implementations of matrix inversion already exist in MIMO detectors, some using Cholesky decomposition, a direct (non-iterative) inversion method, but none of them is used in the context of BCD-MMSE. Field-Programmable Gate Arrays (FPGAs) are
 a promising target for this operation, as they offer higher computing efficiency and lower transfer latency than GPUs~\cite{jeon2019,li2019cd}.
 % FONTE: zhao2025jsac paper.md:33; jeon2019 L438 e L510; li2019cd L216.
 
 This work proposes and evaluates a fixed-point FPGA accelerator for the inversion of $\mathbf G_c$. The main contributions of this work are:
 \begin{itemize}
-\item The implementation of a matrix inversion accelerator based on Cholesky decomposition, which works with a non-diagonal noise covariance.
+\item The implementation of a matrix inversion accelerator based on Cholesky decomposition  for the matrix $\mathbf G_c$ of BCD-MMSE. 
 \item An analysis of the impact of different fixed-point formats on the Symbol Error Rate (SER) curves. A Python simulator selects the fixed-point format by the increase in Signal-to-Noise Ratio (SNR) relative to the 64-bit floating-point inversion, measured on the SER curves. Two thresholds are used for this increase: one in which the SER curve is almost identical to the floating-point one (0.1dB), and another with a larger increase (3dB).
 \item An analysis of the real-time feasibility of the implemented accelerators for UEs of different mobility, that is, different movement speeds. Each architecture is sized to invert the $\mathbf G_c$ matrices of one DU, one per PRB, within the duration of the coherence block, before the next set of noise samples arrives. The architectures are evaluated by resource usage, power, energy per inversion, throughput, and delay.
 \item A comparison of the formats and the architectures by SNR increase, power, and energy.

@@ -1,4 +1,4 @@
-\subsubsection{Conditioning of the Estimate}\label{subsubsec:condicionamento-R}
+\subsubsection{Conditioning of the estimate}\label{subsubsec:condicionamento-R}
 
 The singular values of a matrix $\mathbf X$ are the square roots of the eigenvalues of $\mathbf X\mathbf X^H$ and measure how much the matrix expands or reduces a vector in each direction. The condition number of a matrix is the ratio between its largest and smallest singular values \cite{tse-viswanath}. The error of a matrix inversion with few bits increases with the condition number, and this number is linked to the ratio of interference to noise \cite{osinsky2023}. In this work, the IoTh measures this ratio (Section~\ref{subsec:ioth}).
 % FONTE: Tse e Viswanath, Seção 7.1.1, pp. 291-292 (valores singulares) e Seção 7.1.2, p. 295; Osinsky et al. 2023, p. 1603.
@@ -13,7 +13,7 @@ The rank of a matrix is the number of its non-zero singular values, and measures
 
 A matrix is singular, and has no inverse, when its rank is strictly less than its dimension. Thus, $\widehat{\mathbf R}_n$ has no inverse when $N$ is smaller than the number of antennas $M$, and $\hat{\mathbf R}_{cc}$ has no inverse when $N<M_c$, the number of antennas in the cluster.
 
-\subsubsection{Ledoit-Wolf Shrinkage}\label{subsubsec:ledoit-wolf}
+\subsubsection{Ledoit-Wolf shrinkage}\label{subsubsec:ledoit-wolf}
 In massive MIMO, $N$ can be smaller than $M$ or $M_c$ (Table~\ref{tab:n-maximo}), and the estimate then has no inverse. One solution is to average the estimate~\eqref{eq:Rn_est} with a multiple of the identity matrix, using a weight calculated from the samples themselves. This estimate, called Ledoit-Wolf shrinkage, is invertible and well-conditioned even when $N$ is smaller than the dimension~\cite{ledoit-wolf}.  In this work, each DU applies it to its $\hat{\mathbf R}_{cc}$.
 % FONTE: N da Tabela tab:n-maximo (24 a 2400 REs de DM-RS por PRB, 0 nos HST). ledoit-wolf (preprint 2001,
 %   referencias/ole1a.pdf) p. 1 (resumo) e p. 12 (Eq. 14). Por bloco: software/simulador/dbp_sim/m5_noise.py.

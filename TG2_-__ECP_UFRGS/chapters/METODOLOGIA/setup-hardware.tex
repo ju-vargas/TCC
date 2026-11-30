@@ -6,16 +6,16 @@
 %   hardware/cholesky_hardware_diretivas*/LEIAME.md; acompanhamento_experimentos.csv
 
 \subsection{\texorpdfstring{Tools and target device}{Tools and target device}}\label{subsec:hw-ferramentas}
-The inversion module was described in C++ and synthesized in Vitis HLS 2026.1. Vitis HLS generates the module's RTL. Then, the RTL was synthesized, placed, and routed in Vivado 2023.2. The target device is the AMD Alveo U50 board, with the XCU50-FSVH2104-2-E FPGA. All circuits use a clock frequency of 100 MHz, or a period of 10 ns.
+The inversion module was described in C++ and synthesized in Vitis HLS 2026.1, which generates the module's RTL. The RTL was then synthesized, placed, and routed in Vivado 2023.2. The target device is the AMD Alveo U50 board, with the XCU50-FSVH2104-2-E FPGA. All circuits use a clock frequency of 100 MHz, or a period of 10 ns.
 
-The inversion module is synthesized and implemented alone in Vivado, as the top-level design, without any other surrounding board logic. The flow performs synthesis, optimization, placement, physical optimization, and routing. The only timing constraint is the clock period, and the paths entering and exiting the module's ports are not constrained. Thus, the resource, timing, and power figures for this work are only for the module and come from the routed design in Vivado 2023.2.
+The inversion module is synthesized and implemented alone in Vivado, as the top-level design, without other board logic. The flow performs synthesis, optimization, placement, physical optimization, and routing. The only timing constraint is the clock period, and the paths entering and exiting the module's ports are not constrained. The resource, timing and power figures of this work are only for the module and come from the routed design in Vivado 2023.2.
 
 Each version went through the Vitis HLS C synthesis before the Vivado workflow. A version only went to Vivado if the HLS estimate fit within the FPGA: a maximum of 5,952 DSP blocks and a maximum of 90\% of the LUTs.
 
 \subsection{\texorpdfstring{Inversion module}{Inversion module}}\label{subsec:hw-modulo}
-The module receives the $M_c \times M_c$ matrix $\mathbf{G}_c$ and returns its inverse. It calculates the inverse using Cholesky decomposition (Section~\ref{sec:inversao}). Two sizes for $\mathbf{G}_c$, corresponding to the BS setups described in Section~\ref{subsec:configuracoes-bs}, have been implemented: $16 \times 16$ and $32 \times 32$. The input, output, and internal values use the \texttt{ap\_fixed} data type, following the formats selected in Section~\ref{sec:formato}.
+The module receives the $M_c \times M_c$ matrix $\mathbf{G}_c$ and returns its inverse. It calculates the inverse using Cholesky decomposition (Section~\ref{sec:inversao}). Two sizes of $\mathbf{G}_c$ were implemented, $16 \times 16$ and $32 \times 32$, for the BS setups of Section~\ref{subsec:configuracoes-bs}. The input, output, and internal values use the \texttt{ap\_fixed} data type, following the formats selected in Section~\ref{sec:formato}.
 
-The module consists of six steps, each implemented as a C++ function (Figure~\ref{fig:modulo-inversao}). These steps are executed sequentially, with each step passing its output to the next.
+The module consists of six steps, each implemented as a C++ function (Figure~\ref{fig:modulo-inversao}). The steps run in sequence, and each one passes its output to the next.
 \begin{figure}[!ht]
 \caption{Steps of the inversion module. Each block is one C++ function of the HLS code.}
 \label{fig:modulo-inversao}
@@ -31,7 +31,8 @@ The first step is the LU decomposition $\mathbf G_c = \mathbf L\mathbf U$, where
 %   L = R^H). Etapas, U = D L^H, diagonal de U = D e A^-1 = F^-H F^-1: hardware/cholesky_hardware/cholesky_top.cpp,
 %   lu_decomposition.cpp, dv_step.cpp, s_step.cpp, g_step.cpp, foward_substitution.cpp e inversion.cpp.
 
-Additions, multiplications, and divisions use \texttt{ap\_fixed} type operators. Complex multiplication and division operations are explicitly implemented in the code, with a specific type defined for each intermediate value; thus, the bit-width of every intermediate value is explicitly set within the code. The addition of two $b$-bit numbers requires $b+1$ bits, while their product requires $2b$ bits \cite[pp.~72--73]{kastner-hls}. The result of an operation with \texttt{ap\_fixed} types has a sufficient number of bits; overflow only occurs when this result is assigned to a type with a smaller bit-width \cite[p.~74]{kastner-hls}. Consequently, intermediate values use types with greater bit-widths than the $\langle W, I\rangle$ format (Table~\ref{tab:tipos-intermediarios}), with the result returning to the specified format only at the output of each step. Square root calculations are performed using the \texttt{hls::sqrt} function from Vitis HLS, operating directly within the defined format.
+Additions, multiplications, and divisions use \texttt{ap\_fixed} type operators. The code implements the complex multiplications and divisions explicitly and defines a type for each intermediate value, so the width of every intermediate value is set in the code. The addition of two $b$-bit numbers requires $b+1$ bits, while their product requires $2b$ bits. The result of an operation with \texttt{ap\_fixed} types has a sufficient number of bits; overflow only occurs when this result is assigned to a type with a smaller bit-width \cite{kastner-hls}. The intermediate values therefore use types wider than the $\langle W, I\rangle$ format (Table~\ref{tab:tipos-intermediarios}), and the result returns to the format only at the output of each step. The square root uses the \texttt{hls::sqrt} function of Vitis HLS, directly in the format.
+% FONTE: kastner-hls pp. 72-74.
 
 % FONTE: hardware/cholesky_hardware/cholesky_ops.h, cdiv (L61-78): x/y = x*conj(y)/|y|^2, q_re e q_im
 %   nas linhas 75 e 76. Chamadas: lu_decomposition.cpp L27; foward_substitution.cpp L23 e L40.

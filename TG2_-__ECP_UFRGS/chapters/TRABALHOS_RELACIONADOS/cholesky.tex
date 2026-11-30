@@ -3,8 +3,8 @@ of Hermitian block-diagonal sub-matrices on a Virtex-7 XC7VX980T FPGA
 and a TSMC 45~nm ASIC, with 15 bits for each of the real and imaginary parts. The
 inversion module uses a triangular systolic array for the Cholesky
 factorization, followed by a forward substitution unit, which computes $\mathbf L^{-1}$, and a matrix multiplication unit, which computes $(\mathbf L^{H})^{-1}\mathbf L^{-1}$.
-It is the hardware reference closest to the $M_c \times M_c$ inversion of BCD-MMSE, but it considers AWGN and inverts blocks of the Gram matrix. The complete detector, with matched filter, Gram matrix, inversion and estimation, uses 13,640 LUTs, 19,460 FFs and 277 DSP48 at 310~MHz, with a latency of 260 cycles \cite{wang2021tlbdinsa}. These numbers do not report the inversion separately.
-% FONTE: wang2021tlbdinsa L75 (canal com R e T), L485 (Cholesky, multiplicação m_UE x m_UE), L503, L556 (15 bits por dimensão complexa), L582 (m = 4, m_UE = 2), L530-L546.
+It is the hardware reference closest to the $M_c \times M_c$ inversion of BCD-MMSE, but it considers AWGN and applies the Cholesky inversion only to the $2 \times 2$ blocks on the diagonal of the Gram matrix. The complete detector, with matched filter, Gram matrix, inversion and estimation, uses 13,640 LUTs, 19,460 FFs and 277 DSP48 at 310~MHz, with a latency of 260 cycles \cite{wang2021tlbdinsa}. These numbers do not report the inversion separately.
+% FONTE: wang2021tlbdinsa L143 (blocos da diagonal), L485 (Cholesky so em D), L582 (m_UE = 2); L75 (canal com R e T), L485 (Cholesky, multiplicação m_UE x m_UE), L503, L556 (15 bits por dimensão complexa), L582 (m = 4, m_UE = 2), L530-L546.
 
 The BD-NS-EPA detector also inverts block-diagonal sub-matrices by Cholesky, in a 65~nm ASIC, with an average of 11 bits for each of the real and imaginary parts. Each inversion occupies 12.04~kGE of the 2,595~kGE of the detector \cite{wang2023bdnsepa}.
 % FONTE: wang2023bdnsepa (referencias/inversion avoidance/An_Efficient_Approximate_..._Neumann-Series.md):
@@ -16,7 +16,7 @@ A ZF detector uses a 28~nm ASIC unit that only factors the matrix, and another u
 
 The three detectors are centralized~\cite{wang2021tlbdinsa,wang2023bdnsepa,gangarajaiah2017cholesky}.
 % FONTE: wang2021tlbdinsa L593 (só uma BS; descentralizado como trabalho futuro); wang2023bdnsepa L610; gangarajaiah2017cholesky L8 (uma BS).
-Table~\ref{tab:hw_cholesky_cenario} shows the scenario of these detectors, and Table~\ref{tab:hw_cholesky} compares only the inversion or the factorization, including LDL (Section~\ref{sec:metodos-inversao}).
+Table~\ref{tab:hw_cholesky_cenario} shows the scenario of these detectors, and Table~\ref{tab:hw_cholesky} compares only the inversion or the factorization, including LDL (Section~\ref{sec:metodos-inversao}). The 28~nm unit spends about three orders of magnitude less energy than this work, but it is an ASIC, works on $8 \times 8$ matrices and does not include the substitution, so the two values are not directly comparable \cite{gangarajaiah2017cholesky}.
 
 \begin{table}[htbp]
 \centering
@@ -45,7 +45,7 @@ This work & 128/256 & 8/12 & 16/32 & TDL \\
 
 \begin{table}[htbp]
 \centering
-\caption[Hardware results of the Cholesky inversion or factorization.]{Hardware results of the Cholesky inversion or factorization, without the rest of the detector. LDL: \cite{ingemarsson2016ldl}. Gangarajaiah: \cite{gangarajaiah2017cholesky}. This work: range across the formats; energy is the dynamic power times the interval between inversions (Section~\ref{subsec:hw-potencia}). Block order: dimension of the inverted matrix. kGE: kilo gate-equivalent. $^{a}$Factorization only, without the substitution. $^{b}$Normalized by the authors to 28~nm and 0.8~V. $^{c}$Batch of 32 matrices. --: not reported.}
+\caption[Hardware results of the Cholesky inversion or factorization.]{Hardware results of the Cholesky inversion or factorization, without the rest of the detector. LDL: \cite{ingemarsson2016ldl}. Gangarajaiah: \cite{gangarajaiah2017cholesky}. This work: range across the formats; power is the total on-chip power, static and dynamic; energy is the dynamic power times the interval between inversions (Section~\ref{subsec:hw-potencia}). Block order: dimension of the inverted matrix. kGE: kilo gate-equivalent. $^{a}$Factorization only, without the substitution. $^{b}$Normalized by the authors to 28~nm and 0.8~V. $^{c}$Batch of 32 matrices. --: not reported.}
 \label{tab:hw_cholesky}
 \vspace{4pt}
 \footnotesize
@@ -85,3 +85,10 @@ No opt. & XCU50 & 32 & \begin{tabular}[t]{@{}c@{}}4,162 to\\9,042\end{tabular} &
 %   Potência: total (dinâmica + estática); dinâmica 0,15-0,38 (TDLA30-5), 2,91-4,70 (TDLB100-400), 0,031-0,065 (sem otimização).
 % FONTE (Tab. resultados): ingemarsson2016ldl Tab. I (L77-L93, 4x4) e Tab. II (L111-L125, 8x8); wang2023bdnsepa L603 (12,04 kGE) e Tab. II (500 MHz);
 %   gangarajaiah2017cholesky Tab. II; energia deste trabalho: resultados_vivado_servidor.csv (energia_por_inversao_uj).
+
+These works measure the detection error with the BER. This work uses the SER, the metric used to evaluate BCD-MMSE in \cite{zhao2025jsac}. The TL-BD-INSA detector, with 15 bits per complex dimension at the input and output, loses at most 0.1~dB of SNR in fixed point relative to floating point \cite{wang2021tlbdinsa}. This loss is the same kind of metric as the SNR increase used in this work, which is measured on the SER curves. The BD-NS-EPA detector uses 11 bits per complex dimension on average, and its authors compare the BER curves of the fixed-point and floating-point versions without giving a value for the loss \cite{wang2023bdnsepa}. The other two designs use 18 and 13 bits and do not report the effect of the format on the error rate \cite{ingemarsson2016ldl,gangarajaiah2017cholesky}. These results cannot be compared directly with the SNR increases of this work, because the metrics and the channels are different.
+% FONTE: zhao2025jsac paper.md:581 (SER do BCD-MMSE, Figs. 6-8);
+%   wang2021tlbdinsa L556 (15 bits por dimensao complexa), L580 (perda dentro de 0,1 dB, Fig. 20), L365/L408 (BER);
+%   wang2023bdnsepa L389 (BER), L536 (11 bits em media, Fig. 18, perda "acceptable");
+%   ingemarsson2016ldl L60 (18 bits por dimensao real, 6 inteiros e 12 fracionarios, sem metrica de erro);
+%   gangarajaiah2017cholesky L170 (13 bits), L60-L63 (BER do esquema de deteccao, nao do formato).

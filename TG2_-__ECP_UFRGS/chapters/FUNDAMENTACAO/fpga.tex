@@ -1,19 +1,19 @@
-\subsection{FPGA and the Alveo U50 Board}\label{subsec:fpga}\label{subsec:alveo-u50}
+\subsection{FPGA and the Alveo U50 board}\label{subsec:fpga}\label{subsec:alveo-u50}
 An FPGA (Field-Programmable Gate Array) has programmable logic, made of lookup tables (LUTs) and flip-flops (FFs), and fixed blocks. The DSP block performs multiplications and additions, and the BRAM (Block RAM) is a memory inside the chip \cite{kastner-hls}. This work measures the resources of a circuit by the number of LUTs, FFs, DSPs and BRAMs it uses.
 
-The Alveo U50 is an accelerator card for data centers. Its FPGA, the XCU50, has 872K LUTs, 1,743K FFs, 5,952 DSPs and 1,344 BRAMs of 36~Kb \cite{ds965}. The number of LUTs of the XCU50 is in the middle of the UltraScale+ family \cite{xmp103}.
+The Alveo U50 is a data center accelerator board. Its FPGA, the XCU50, has 872K LUTs, 1,743K FFs, 5,952 DSPs and 1,344 BRAMs of 36~Kb \cite{ds965}. The number of LUTs of the XCU50 is in the middle of the UltraScale+ family \cite{xmp103}.
 % FONTE: Kastner et al. 2018, pp. 13-14 e 17.
 % FONTE: DS965 v1.8, pp. 1-2 (Tabela 1); XMP103 v1.17, pp. 2-4.
 % FONTE (conta): XMP103, 11 dispositivos com menos LUTs que o XCU50, 2 iguais e 8 com mais.
 
-\subsection{High-Level Synthesis}\label{subsec:hls}
+\subsection{High-level synthesis}\label{subsec:hls}
 High-level synthesis (HLS) starts from a description of the circuit behavior in C or C++ and creates the RTL (Register-Transfer Level) design in Verilog or VHDL. The HLS tool decides which operations run in parallel, where to insert registers to reach the clock frequency, and how to store the data in memory. Logic synthesis then translates the RTL into a netlist of FPGA elements, and placement and routing map each element to a resource of the device \cite{kastner-hls}. Directives (pragmas) guide the HLS decisions, for example the pipelining of loops \cite{ug1399}.
 % FONTE: Kastner et al. 2018, pp. 11-13; UG1399, pp. 13-14.
 
 This work also uses loop unrolling, array partitioning, and task pipelining with the \texttt{dataflow} directive (Section~\ref{subsubsec:pipeline-tarefas}). The \texttt{unroll} directive creates several instances of the loop body, which can run in parallel. The instances need to read their data in the same cycle, but a BRAM allows few accesses per cycle. The \texttt{array\_partition} directive divides the array into smaller memories, which the circuit accesses at the same time. The \texttt{cyclic} type distributes the elements among the memories in turn, and the \texttt{complete} type stores each element in FFs \cite{kastner-hls}.
 % FONTE: Kastner et al. 2018, p. 41 e pp. 88-90.
 
-\subsection{Static and Dynamic Power}\label{subsec:potencia}
+\subsection{Static and dynamic power}\label{subsec:potencia}
 The total on-chip power is the sum of the static power and the design power. The static power comes from the leakage current of the transistors. The design power, or dynamic power, comes from the activity of the circuit. Vivado can estimate the power from the signal activity recorded in a simulation and stored in a SAIF (Switching Activity Interchange Format) file \cite{ug907}.
 
 An average power $P$ held for a time $t$ consumes the energy
@@ -24,7 +24,7 @@ A circuit with more power can consume less energy per task if its time per task 
 % FONTE (conta): E = P t.
 % FONTE: UG907 v2022.2, pp. 6 e 21.
 
-\subsection{Fixed-Point Representation}\label{subsubsec:ponto-fixo}
+\subsection{Fixed-point representation}\label{subsubsec:ponto-fixo}
 The Vitis HLS type \texttt{ap\_fixed}$\langle W, I\rangle$ represents a fixed-point number with $W$ bits in total. The integer part has $I$ bits \cite{kastner-hls}, and the fractional part has $F = W - I$ bits. This work writes the format as $\langle W, I\rangle$.
 
 An overflow occurs when a value does not fit in the integer part. A value that does not fit in the fractional part must be rounded \cite{kastner-hls}. The \texttt{ap\_fixed} type has 7 quantization modes and 5 overflow modes, which gives 35 combinations \cite{ug1399}. Table~\ref{tab:modos-apfixed} describes each mode.
@@ -60,7 +60,7 @@ An overflow occurs when a value does not fit in the integer part. A value that d
 % FONTE: UG1399, pp. 994-995 e 1039-1044.
 % FONTE: Kastner et al. 2018, pp. 70-71 (estouro e arredondamento), pp. 73-74 (ap_fixed<W, I>).
 
-\subsection{Latency, Interval and Throughput}\label{subsubsec:latencia-intervalo}
+\subsection{Latency, interval and throughput}\label{subsubsec:latencia-intervalo}
 In HLS, a task is a function call. The task latency is the time from the start to the end of a task, and the task interval is the time from the start of one task to the start of the next one. A pipelined circuit can start a new task before the previous one ends, so the interval can be smaller than the latency. In a pipelined loop, the initiation interval (II) is the number of cycles between the start of two consecutive iterations.
 
 In a sequence of tasks, the first task ends after the latency $L$, and each of the next tasks ends one interval $T_{\text{inv}}$ after the previous one \cite{kastner-hls}. So, $n$ tasks end at
@@ -70,17 +70,31 @@ t_n = L + (n-1)\, T_{\text{inv}}.
 A task in this work is one matrix inversion. The interval between inversions sets the throughput: a larger interval means fewer inversions per unit of time.
 % FONTE: Kastner et al. 2018, pp. 20-22 (Fig. 1.7) e p. 45.
 
-\subsection{Task Pipeline}\label{subsubsec:pipeline-tarefas}
+\subsection{Task pipeline}\label{subsubsec:pipeline-tarefas}
 A task can have several steps. The steps of a task pipeline work at the same time, each one on different data. So, the next task starts when the previous one finishes the first step. The interval of the whole pipeline is never smaller than the interval of the slowest step \cite{kastner-hls}. The \texttt{dataflow} directive in HLS creates this pipeline and lets functions and loops overlap \cite{ug1399}.
 % FONTE: UG1399, pp. 787-788 (DATAFLOW) e 855-856 (UNROLL).
 % FONTE: Kastner et al. 2018, pp. 113-115.
 
-\subsection{Systolic Array}\label{subsubsec:arranjo-sistolico}
+\subsection{Systolic array}\label{subsubsec:arranjo-sistolico}
 A systolic array is a set of identical processing elements (PEs), in which each PE exchanges data only with its neighbors. Unrolling an inner loop can create this kind of design, with each instance of the loop body as one PE \cite{kastner-hls}.
 % FONTE: Kastner et al. 2018, pp. 153 e 180, glossário.
 
-Figure~\ref{fig:sistolico-classico} shows a grid systolic array that computes the Gram matrix of $\mathbf H$. This matrix is Hermitian, so the array computes only the lower triangle. The array reads one row of $\mathbf H$ per cycle. The data enter from the top and from the left and move to the PE below and to the PE on the right. Each PE multiplies its two inputs and accumulates the product. After all rows are read, each PE holds one element of the matrix \cite{wang2021tlbdinsa}.
-% FONTE: wang2021tlbdinsa p. 2979, Fig. 14.
+When the unrolled loop accumulates a sum, the PEs form a linear array (Figure~\ref{fig:sistolico-linear}). Each PE adds its term to the partial sum received from the previous PE and passes the result to the next one \cite{kastner-hls}. This is the type of systolic array used in this work.
+
+\begin{figure}[!ht]
+\caption[Linear systolic array in which each PE adds one term to the partial sum.]{Linear systolic array in which each PE adds one term to the partial sum. $t_k$: term of PE $k$; $s_k$: partial sum.}
+\label{fig:sistolico-linear}
+\vspace{4pt}
+\centering
+\includegraphics{Images/FLUXO/arranjo_linear.pdf}
+\vspace{4pt}
+\legend{Source: adapted from \citesp{kastner-hls}.}
+\end{figure}
+% FONTE: kastner-hls p. 126 (Fig. 6.7, cadeia de somas ao desenrolar) e pp. 179-180 (Fig. 10.5, arranjo linear).
+
+A systolic array can also be two-dimensional. Figure~\ref{fig:sistolico-classico} shows a grid systolic array that computes the Gram matrix of $\mathbf H$. This matrix is Hermitian, so the array computes only the lower triangle. The array reads one row of $\mathbf H$ per cycle. The data enter from the top and from the left and move to the PE below and to the PE on the right. Each PE multiplies its two inputs and accumulates the product. After all rows are read, each PE holds one element of the matrix \cite{wang2021tlbdinsa}.
+A triangular array can also compute the Cholesky factorization \cite{wang2021tlbdinsa}. It has one PE per element of the lower triangle, so its implementation is harder than that of a linear array and was not done in this work.
+% FONTE: wang2021tlbdinsa p. 2979, Fig. 14; arranjo triangular da fatoração: cholesky.tex (TL-BD-INSA).
 
 \begin{figure}[!ht]
 \caption[Lower triangular systolic array that computes a Gram matrix.]{Lower triangular systolic array that computes a Gram matrix. $a_j$ and $b_i$: elements of one row of $\mathbf H$.}

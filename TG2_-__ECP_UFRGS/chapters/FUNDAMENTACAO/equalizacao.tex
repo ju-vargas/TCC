@@ -1,4 +1,4 @@
-\subsection{Maximum Likelihood Detector}\label{subsubsec:ml}
+\subsection{Maximum likelihood detector}\label{subsubsec:ml}
 % FONTE: TG1 (sbc-template.tex), Equalization.
 The optimal method for recovering transmitted symbols in MIMO systems is the
 Maximum Likelihood (ML) detector \cite{wang2021tlbdinsa}. The algorithm estimates the transmitted
@@ -35,7 +35,7 @@ the received signal vector $\mathbf{y}$~\cite{rodriguezsanchez2020}:
 The $k$-th row of $\mathbf W$ contains the weights used to estimate the symbol for UE $k$. Linear equalizers differ in the criterion used to select these weights \cite{tse-viswanath}.
 % FONTE: oppenheim2010wiener p. 195, Eq. 11.1; tse-viswanath pp. 351 e 358.
 
-\subsubsection{Zero-Forcing Equalizer}\label{subsubsec:zf}
+\subsubsection{Zero-forcing equalizer}\label{subsubsec:zf}
 The Zero-Forcing (ZF) equalizer aims to eliminate interference between the UEs, without considering noise \cite{tse-viswanath}. To do this, it inverts the channel: multiplying $\mathbf y$ by the inverse of $\mathbf H$ undoes the mixing of the UE signals and leaves only the corresponding UE symbol at each output. However, $\mathbf H$ is an $M \times K$ matrix, which is not square and has no inverse. ZF uses the pseudo-inverse of $\mathbf H$ instead, which has the same effect of separating the symbols \cite{zero-forcing}:
 % FONTE: tse-viswanath pp. 351-352 e 358.
 \begin{equation}
@@ -46,7 +46,7 @@ The Zero-Forcing (ZF) equalizer aims to eliminate interference between the UEs, 
 where $\mathbf{H}^H$ denotes the conjugate transpose of $\mathbf{H}$. The product $\mathbf H^H\mathbf H$ is the Gram matrix of $\mathbf H$ \cite{jeon2019}. It is square, of size $K \times K$, and it is this matrix that ZF inverts. Since ZF does not consider the noise, it amplifies the noise present at the receiver, particularly in poorly conditioned channels.
 % FONTE: jeon2019 L105 (Gram matrix).
 
-\subsubsection{LMMSE Equalizer}\label{subsubsec:lmmse}
+\subsubsection{LMMSE equalizer}\label{subsubsec:lmmse}
 The LMMSE equalizer addresses the ZF
 limitation by explicitly accounting for the noise statistics during equalizer
 design \cite{tse-viswanath}. The estimate $\tilde{\mathbf{s}}_\text{LMMSE}$ is obtained by applying the
@@ -93,7 +93,7 @@ denotes the average energy per transmitted symbol. The LMMSE approaches the ZF w
 
 The LMMSE equalizer is slightly more costly than ZF, as it also requires estimating the noise covariance matrix $\mathbf{R}_n$ to compute the filter. Both equalizers share the same asymptotic complexity
 $\mathcal{O}(K^3)$, dominated by the matrix inversion, but the LMMSE
-generally achieves a lower BER than ZF~\cite{li-tradeofs}.
+generally achieves a lower BER (Bit Error Ratio) than ZF~\cite{li-tradeofs}.
 % FONTE: li-tradeofs Fig. 5(a).
 
 The equalization

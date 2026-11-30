@@ -1,4 +1,4 @@
-\subsection{Algorithm Steps}\label{subsubsec:bcd-etapas}
+\subsection{Algorithm steps}\label{subsubsec:bcd-etapas}
 The BCD-MMSE has three phases: preprocessing, iterations, and filtering. The preprocessing calculates the initial equalizer $\mathbf W^0$, called BDAC-MMSE, with a block-diagonal approximation of the noise covariance, that is, each DU uses only its $\hat{\mathbf R}_{cc}$ \cite{zhao2021-globecom,zhao2025jsac}. Each DU calculates a $K \times K$ matrix $\mathbf X_c$ from its channel $\mathbf H_c$ and the inverse of $\hat{\mathbf R}_{cc}$. The DUs sum these matrices along the chain. The last DU inverts the sum and sends the result $\mathbf P$ to all DUs (Figure~\ref{fig:bcd-etapas}(a)). From $\mathbf P$, each DU calculates its block $\mathbf W_c^0$. This equalizer loses performance under colored noise, but serves as a starting point for BCD-MMSE. With the blocks $\mathbf W_c^0$, the DUs also compute the initial values of the interaction variables, $\mathbf A_0^0$ and $\mathbf b_{0,i}^0$~\eqref{eq:bcd_interacao}, which DU 1 uses in the first iteration.
 % FONTE: zhao2021-globecom L90-94 (aproximação bloco-diagonal, Eq. 6 = W^0); zhao2025jsac paper.md:136-140
 %   (Eq. 7, BDAC-MMSE: soma de H_c^H R_cc^-1 H_c, inversão e broadcast).
@@ -68,7 +68,7 @@ The filtering phase calculates $\tilde{\mathbf s}$ by \eqref{eq:bcd_filtro}.
 % FONTE: zhao2025jsac paper.md: Eq. 7, :132-140; Algoritmo 3, :407-433; nota 6, :450; iterações, :449, :461 e :585.
 %   Inversão K x K na última DU: software/Restrições - Parâmetros.csv, linhas 56-65 (modelo B).
 
-\subsection{Block Update}\label{subsec:bcd}
+\subsection{Block update}\label{subsec:bcd}
 DU $c$ minimizes the mean squared error \eqref{eq:lmmse_opt} with respect to its block $\mathbf W_c$, while the blocks of the other DUs remain fixed~\cite{zhao2021-globecom,zhao2025jsac}. The solution depends on the off-diagonal blocks $\hat{\mathbf R}_{jc}$ of the noise covariance (Figure~\ref{fig:rn-blocos}). DU $c$ cannot compute $\hat{\mathbf R}_{jc}$, because it does not have the samples $\mathbf n_j^i$ of the other clusters (Section~\ref{subsec:rcc-local}). However, these blocks appear only multiplied by the blocks $\mathbf W_j$ of the other DUs, and this product needs only the noise samples equalized by those DUs. DU $c$ receives these samples in $\mathbf b_{c-1,i}$, and the equalized channels in $\mathbf A_{c-1}$. Both variables also include the term of DU $c$ from the previous iteration~\eqref{eq:bcd_interacao}. Subtracting this term gives~\eqref{eq:bcd_update}~\cite{zhao2025jsac}.
 % FONTE: zhao2025jsac Eq. 26, paper.md:454, com (1/N) sum_i W_j n_j^i (n_c^i)^H = W_j R_jc; :447 (só sum W_j H_j e
 %   sum W_j n_j^i vêm de fora); Eq. 30, paper.md:504. zhao2021-globecom L152 (Eq. 8).
