@@ -1,0 +1,81 @@
+\documentclass[12pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}\renewcommand{\familydefault}{\sfdefault}\usepackage{sansmath}\sansmath
+\usepackage{amsmath,amssymb}
+\usepackage[dvipsnames,svgnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc, positioning, arrows.meta}
+\definecolor{winblue}{HTML}{0D366B}
+\definecolor{cellblue}{HTML}{4F7FBF}
+\definecolor{phonefill}{HTML}{CDE2FB}
+\definecolor{inksec}{HTML}{52514E}
+\definecolor{interf}{HTML}{C0504D}
+\definecolor{interffill}{HTML}{F4D9D8}
+% Adaptado de Hari Asti et al. (2012), uplink em uma celula (estilo da celula, torre e arranjo),
+% e Zhang et al. (2019), interferencia de UEs de celulas vizinhas (figuras/refs_imagens.txt).
+\newcommand{\R}{3}
+% celula hexagonal vista em perspectiva (achatada em y); #1 centro no plano do chao, #2 estilo
+\newcommand{\celula}[2]{%
+  \draw[line width=0.9pt, #2] ($#1+(0:\R)$) -- ($#1+(60:\R)$) -- ($#1+(120:\R)$) -- ($#1+(180:\R)$) -- ($#1+(240:\R)$) -- ($#1+(300:\R)$) -- cycle;}
+% torre trelicada com arranjo de antenas; #1 base, #2 cor, #3 escala
+\newcommand{\torre}[3]{%
+  \begin{scope}[shift={#1}, scale=#3, line width=0.9pt, draw=#2]
+    \draw (-0.7,0) -- (-0.12,2.6) (0.7,0) -- (0.12,2.6);
+    \foreach \ya/\yb in {0/0.5,0.5/1.0,1.0/1.5,1.5/2.0,2.0/2.6} {
+      \pgfmathsetmacro{\xa}{0.7-0.58*\ya/2.6}
+      \pgfmathsetmacro{\xb}{0.7-0.58*\yb/2.6}
+      \draw[line width=0.5pt] (-\xa,\ya) -- (\xb,\yb) (\xa,\ya) -- (-\xb,\yb) (-\xb,\yb) -- (\xb,\yb);
+    }
+    \draw (0,2.6) -- (0,2.85);
+    \draw (0,2.95) circle (0.1);
+    % barra e antenas
+    \draw (-1.6,2.85) -- (1.6,2.85);
+    \foreach \x in {-1.5,-0.9,0.9,1.5} {
+      \draw (\x,2.85) -- (\x,3.25);
+      \draw[line width=0.7pt] (\x,3.25) -- (\x-0.2,3.65) -- (\x+0.2,3.65) -- cycle;
+    }
+    \node[#2] at (0,3.35) {$\cdots$};
+  \end{scope}}
+% celular com ondas; #1 posicao, #2 preenchimento, #3 cor do contorno
+\newcommand{\phone}[3]{%
+  \begin{scope}[shift={#1}, rotate=-12]
+    \draw[line width=0.8pt, #3, fill=#2, rounded corners=3pt] (-0.2,-0.38) rectangle (0.2,0.38);
+    \draw[line width=0.6pt, #3, fill=white, rounded corners=1pt] (-0.13,0.0) rectangle (0.13,0.27);
+    \foreach \r in {0.18,0.32}
+      \draw[line width=0.7pt, #3] ([shift={(150:\r)}]-0.2,0.38) arc (150:220:\r);
+  \end{scope}}
+\begin{document}
+\begin{tikzpicture}[font=\fontsize{13}{16}\selectfont, >={Stealth[length=6pt]}]
+% chao em perspectiva: y achatado
+\begin{scope}[yscale=0.55]
+  \foreach \a in {210,330}
+    {\celula{(\a:{sqrt(3)*\R})}{cellblue!60}}
+  \celula{(0,0)}{cellblue}
+\end{scope}
+% BSs vizinhas (cinza, menores)
+\torre{(-5.4,-2.0)}{inksec!70}{0.55}
+\torre{(5.4,-2.0)}{inksec!70}{0.55}
+% BS alvo
+\torre{(0,-0.5)}{black}{1}
+\node[above] at (0,3.3) {antennas $1,\ 2\ \ldots\ M$};
+% UEs nao-alvo nas celulas vizinhas
+\foreach \x/\y/\ex/\ey in {-3.6/-0.9/-1.4/2.2, 3.6/-0.9/1.4/2.2} {
+  \phone{(\x,\y)}{interffill}{interf}
+  \draw[->, interf, dashed, line width=1pt] (\x,\y+0.5) -- (\ex,\ey);
+}
+% UEs alvo
+\foreach \x/\y/\l/\ex in {-2.0/-0.3/1/-1.15, -0.9/-1.1/2/-0.45, 0.9/-1.1/k/0.45, 2.0/-0.3/K/1.15} {
+  \phone{(\x,\y)}{phonefill}{winblue}
+  \node[below=12pt] at (\x,\y) {UE $\l$};
+  \draw[->, winblue, line width=1pt] (\x,\y+0.5) -- (\ex,2.2);
+}
+% legenda
+\begin{scope}[shift={(7.0,3.4)}]
+  \draw[->, winblue, line width=1pt] (0,0) -- (0.9,0) node[right, black] {uplink signal};
+  \draw[->, interf, dashed, line width=1pt] (0,-0.7) -- (0.9,-0.7) node[right, black] {inter-cell interference};
+  \phone{(0.45,-1.5)}{phonefill}{winblue} \node[right] at (0.9,-1.5) {UE of the cell};
+  \phone{(0.45,-2.5)}{interffill}{interf} \node[right] at (0.9,-2.5) {UE of a neighboring cell};
+\end{scope}
+\end{tikzpicture}
+\end{document}

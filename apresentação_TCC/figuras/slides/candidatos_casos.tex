@@ -1,0 +1,27 @@
+% FONTE: tese, METODOLOGIA/formato.tex (16 de 24 link configurations com ponto de operação entre -10 e 10 dB,
+%        x 5 condições = 80 casos; 5 escolhidas = 25 casos; Tabela 4.6 gc-ponto-operacao).
+% Dados: casos_gc_ponto_operacao.dat, percentil 99 de G_c nos dois pontos da grade em volta do ponto de
+%        operação (metrica_ponto_operacao.csv e hardware/testes/2_amostra_matrizes/*/indice_completo.csv).
+\begin{tikzpicture}[font=\scriptsize]
+  \begin{axis}[width=6.6cm, height=4.3cm,
+      xmode=log, xmin=35, xmax=3500, ymin=0, ymax=330,
+      xlabel={Largest $|$part$|$ of $\mathbf G_c$}, ylabel={Condition number of $\mathbf G_c$},
+      log basis x=10, xtick={100,1000}, xticklabels={100, 1000},
+      axis line style={InfGray}, tick style={InfGray},
+      legend style={draw=none, fill=none, font=\small, at={(1.08,1)}, anchor=north west, row sep=3pt},
+      legend cell align=left, clip=false]
+    \addplot[only marks, mark=*, mark size=1.3pt, inkprimary,
+      restrict expr to domain={\thisrow{escolhida}}{0:0}]
+      table[x=parte, y=cond] {figuras/slides/casos_gc_ponto_operacao.dat};
+    \addlegendentry{other cases (55)}
+    \addplot[only marks, mark=*, mark size=1.3pt, casoescolhido,
+      restrict expr to domain={\thisrow{escolhida}}{1:1}]
+      table[x=parte, y=cond] {figuras/slides/casos_gc_ponto_operacao.dat};
+    \addlegendentry{selected (25)}
+    \node[casoescolhido, font=\small\bfseries, anchor=south] at (axis cs:60,70) {1A};
+    \node[casoescolhido, font=\small\bfseries, anchor=north east] at (axis cs:3000,125) {1G, 1H};
+    \node[casoescolhido, font=\small\bfseries, anchor=east] at (axis cs:800,300) {2E, 2F};
+    \node[anchor=north west, align=left, font=\small] at (rel axis cs:1.08,0.5) {%
+      16 link configurations\\ $\times$ 5 test conditions\\ = 80 cases};
+  \end{axis}
+\end{tikzpicture}

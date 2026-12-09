@@ -1,0 +1,59 @@
+% FONTE: tese, FUNDAMENTACAO/rcc-local.tex (eq:Rcc_est; blocos fora da diagonal: troca M x N, zhao2025jsac paper.md:39-41,125,130)
+%   e figura rn_blocos (zhao2025jsac Fig. 3). Mesma construcao do slide anterior (M1, M2 e covariancia em laranja),
+%   ampliada para M = 6, C = 3, M_c = 2.
+\begin{tikzpicture}[font=\scriptsize]
+  \def\u{0.62}
+  % Blocos: diagonal (cada DU estima) em azul; fora da diagonal (covariancia entre clusters) em laranja
+  \foreach \r in {0,1,2} \foreach \c in {0,1,2} {
+    \ifnum\r=\c
+      \fill[diagfill] (2*\c*\u,-2*\r*\u) rectangle ++(2*\u,-2*\u);
+    \else
+      \fill[orange!40] (2*\c*\u,-2*\r*\u) rectangle ++(2*\u,-2*\u);
+    \fi
+  }
+  % Uma celula por par de antenas (a, b)
+  \foreach \k in {0,...,6} {
+    \draw[black!25, line width=0.3pt] (\k*\u,0) -- (\k*\u,-6*\u);
+    \draw[black!25, line width=0.3pt] (0,-\k*\u) -- (6*\u,-\k*\u);
+  }
+  % Divisao em blocos de M_c x M_c
+  \foreach \k in {0,2,4,6} {
+    \draw[black!70, line width=0.7pt] (\k*\u,0) -- (\k*\u,-6*\u);
+    \draw[black!70, line width=0.7pt] (0,-\k*\u) -- (6*\u,-\k*\u);
+  }
+  % Rotulos dos blocos
+  \foreach \r in {1,2,3} \foreach \c in {1,2,3} {
+    \ifnum\r=\c
+      \node[font=\footnotesize] at (2*\c*\u-\u,-2*\r*\u+\u) {$\hat{\mathbf R}_{\r\c}$};
+    \else
+      \node[font=\footnotesize] at (2*\c*\u-\u,-2*\r*\u+\u) {$\mathbf R_{\r\c}$};
+    \fi
+  }
+  % Antenas, como no slide anterior: M1..M6 em cima e a direita
+  \foreach \k in {1,...,6} {
+    \node[font=\footnotesize, anchor=south] at (\k*\u-\u/2,0.02) {M\k};
+    \node[font=\footnotesize, anchor=west] at (6*\u+0.05,-\k*\u+\u/2) {M\k};
+  }
+  % Clusters: cada DU fica com o ruido das suas antenas
+  \foreach \c in {1,2,3} {
+    \draw[decorate, decoration={brace, amplitude=4pt}, InfBlack, line width=0.6pt]
+      (2*\c*\u-2*\u+0.05,0.42) -- (2*\c*\u-0.05,0.42)
+      node[midway, above=4pt, align=center, font=\footnotesize] {DU \c\\$\mathbf n_{\c}^i$};
+    \draw[decorate, decoration={brace, amplitude=4pt, mirror}, InfBlack, line width=0.6pt]
+      (-0.12,-2*\c*\u+2*\u-0.05) -- (-0.12,-2*\c*\u+0.05)
+      node[midway, left=5pt, font=\footnotesize] {DU \c};
+  }
+  \node[anchor=east, font=\normalsize] at (-1.55,-3*\u) {$\mathbf R_n=$};
+  \node[anchor=north, font=\footnotesize, text=InfBlack] at (3*\u,-6*\u-0.2) {Example: $M=6$ antennas, $C=3$ DUs};
+  \node[anchor=north east, font=\scriptsize, text=InfGray, inner sep=0pt] at (6*\u,-6*\u-0.75) {Source: adapted from [2]};
+
+  % Coluna da direita: bullets
+  \node[anchor=west, align=left, font=\small, text width=7.3cm] at (6*\u+1.4,-3*\u+0.2) {%
+    \setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{6pt}
+      \item \textbf{Clusters:} each DU keeps only the noise of its own antennas, $\mathbf n_c^i$ \refcurta{2}.
+      \item \colorbox{diagfill}{\textbf{Diagonal blocks:}} each DU estimates its own block with its $N$ samples \refcurta{3}:\\[4pt]
+        $\hat{\mathbf R}_{cc} = \frac{1}{N}\sum_{i=1}^{N} \mathbf n_c^i (\mathbf n_c^i)^H$
+      \item \colorbox{orange!40}{\textbf{Off-diagonal blocks:}} covariance between antennas of two DUs.
+      \item \textbf{Not estimated:} it would need $M \times N$ samples exchanged between DUs, more than the link between them carries \refcurta{2}.
+    \end{itemize}};
+\end{tikzpicture}

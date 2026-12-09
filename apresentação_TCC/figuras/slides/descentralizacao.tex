@@ -1,0 +1,39 @@
+% FONTE: tese, FUNDAMENTACAO/bcd.tex e bcd-calculo.tex (cadeia de DUs, G_c por PRB); INTRODUCAO.tex (contribuições)
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+    du/.style={draw=diagdark, fill=diagfill, minimum width=1.5cm, minimum height=0.75cm, align=center},
+    etapa/.style={draw=InfGray, rounded corners=2pt, minimum height=0.6cm, align=center, inner sep=3pt},
+    ant/.style={draw=InfBlack}]
+  % Quatro DUs em cadeia
+  \foreach \i/\x in {1/0,2/2.6,3/5.2,4/7.8} {
+    \node[du] (du\i) at (\x,0) {DU \i};
+    % antenas do cluster
+    \foreach \k in {-0.45,-0.15,0.15,0.45} {
+      \draw[ant] (\x+\k,0.75) -- (\x+\k,1.15);
+      \draw[ant] (\x+\k-0.08,1.15) -- (\x+\k,1.03) -- (\x+\k+0.08,1.15);
+      \draw[InfGray] (\x+\k,0.75) -- (\x+\k,0.38);
+    }
+  }
+  \node[InfGray] at (3.9,1.45) {$M$ antennas in $C$ clusters of $M_c = M/C$ antennas};
+  \draw[->, thick, diagdark] (du1) -- (du2);
+  \draw[->, thick, diagdark] (du2) -- (du3);
+  \draw[->, thick, diagdark] (du3) -- (du4);
+  \node[draw=InfBlack, minimum height=0.75cm, align=center] (out) at (10.4,0) {equalized\\symbols};
+  \draw[->, thick] (du4) -- (out);
+  \node[InfGray] at (3.9,-0.62) {DUs in a daisy chain};
+
+  % Dentro de cada DU, por PRB
+  \node[etapa] (s1) at (0.3,-2.05) {$N$ noise\\samples};
+  \node[etapa] (s2) at (2.55,-2.05) {$\hat{\mathbf R}_{cc}$\\($M_c \times M_c$)};
+  \node[etapa] (s3) at (4.65,-2.05) {$\mathbf G_c$};
+  \node[etapa, draw=InfRed, very thick, text=InfRed] (s4) at (6.6,-2.05) {$\mathbf G_c^{-1}$};
+  \node[etapa] (s5) at (8.75,-2.05) {BCD-MMSE\\filter};
+  \draw[->] (s1) -- (s2);
+  \draw[->] (s2) -- (s3);
+  \draw[->] (s3) -- (s4);
+  \draw[->] (s4) -- (s5);
+  \begin{scope}[on background layer]
+    \draw[densely dashed, InfGray, rounded corners=3pt] (-0.6,-1.45) rectangle (9.9,-2.65);
+  \end{scope}
+  \node[InfGray, anchor=south west] at (-0.6,-1.45) {in each DU, for each PRB, every $T_c$};
+  \node[InfRed, align=center] at (6.6,-2.95) {this work: FPGA,\\fixed point};
+\end{tikzpicture}

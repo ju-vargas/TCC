@@ -1,0 +1,47 @@
+% FONTE: tese, FUNDAMENTACAO/bloco-coerencia.tex (plano tempo-frequencia, B_c = 1 PRB, zhao2025jsac; Bjornson Fig. 2.1),
+%   amostras-tc.tex (DM-RS duplo nos simbolos 2, 3, 10 e 11; 4 x 12 = 48 REs por PRB por slot, TS 38.211;
+%   numero de amostras = REs de DM-RS dentro de T_c; T_c = 8 simbolos -> 24 REs, Tab. n-maximo).
+%   Junta as figuras bloco_coerencia, prb_dmrs e dmrs_n.
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=5pt]}]
+  \def\w{0.33}
+  % Plano tempo-frequencia em blocos de coerencia (em cima da grade)
+  \def\bw{1.05}\def\bh{0.33}\def\px{0.55}\def\py{5.15}
+  \draw[->, line width=0.7pt] (\px-0.25,\py-0.15) -- (\px+4*\bw+0.5,\py-0.15) node[below left] {Time};
+  \draw[->, line width=0.7pt] (\px-0.25,\py-0.15) -- (\px-0.25,\py+6*\bh+0.35) node[above right] {Frequency};
+  \fill[black!12] (\px+1*\bw,\py) rectangle ++(\bw,\bh);
+  \foreach \i in {0,...,3} \foreach \j in {0,...,5}
+    \draw[black!60, line width=0.4pt] (\px+\i*\bw,\py+\j*\bh) rectangle ++(\bw,\bh);
+  \draw[densely dashed, InfBlack, line width=0.9pt] (\px+1*\bw,\py) rectangle ++(\bw,\bh);
+  \node at (\px+4*\bw+0.3,\py+3*\bh) {$\cdots$};
+  \node[anchor=east, align=right] (cb) at (\px-0.45,\py+3*\bh) {coherence block:\\1 PRB during $T_c$};
+  \draw[->, black!75, line width=0.6pt] (cb.south east) to[out=-30, in=180] (\px+1*\bw-0.05,\py+0.5*\bh);
+
+  % Ampliacao do bloco ate a janela T_c da grade
+  \draw[dashed, black!75, line width=0.8pt] (\px+1*\bw,\py) -- (3*\w,12*\w+0.55);
+  \draw[dashed, black!75, line width=0.8pt] (\px+2*\bw,\py) -- (11*\w,12*\w+0.55);
+
+  % PRB: 14 simbolos x 12 subportadoras, DM-RS nos simbolos 2, 3, 10 e 11
+  \foreach \s in {2,3,10,11} \fill[diagfill] (\s*\w,0) rectangle ++(\w,12*\w);
+  \foreach \s in {0,...,14} \draw[black!35, line width=0.3pt] (\s*\w,0) -- (\s*\w,12*\w);
+  \foreach \k in {0,...,12} \draw[black!35, line width=0.3pt] (0,\k*\w) -- (14*\w,\k*\w);
+  \draw[black!80, line width=0.6pt] (0,0) rectangle (14*\w,12*\w);
+  \foreach \s in {0,2,3,10,11,13} \node[below, font=\scriptsize] at (\s*\w+\w/2,0) {\s};
+  \node[below] at (7*\w,-0.3) {OFDM symbol in the slot (14 symbols)};
+  \node[anchor=north east, align=right, font=\scriptsize, text=InfGray, inner sep=0pt] at (14*\w,-0.95) {Source: adapted from [9];\\DM-RS positions from [8]};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, line width=0.5pt] (-0.12,12*\w) -- (-0.12,0)
+    node[midway, left=5pt, align=right] {1 PRB:\\12 subcarriers};
+
+  % Janela T_c de 8 simbolos: simbolos 3 a 10, com 2 simbolos de DM-RS dentro
+  \foreach \s in {3,10} \draw[diagdark, line width=1.3pt] (\s*\w,0) rectangle ++(\w,12*\w);
+  \draw[<->, InfBlack, line width=0.6pt] (3*\w,12*\w+0.25) -- (11*\w,12*\w+0.25)
+    node[right] {$T_c$ = $x$ OFDM symbols};
+
+  % Legenda
+  \fill[diagfill] (14*\w+0.5,9*\w) rectangle ++(0.3,0.3);
+  \draw[black!45, line width=0.4pt] (14*\w+0.5,9*\w) rectangle ++(0.3,0.3);
+  \node[right, align=left] at (14*\w+0.85,9*\w+0.15) {DM-RS RE:\\noise sample};
+  \draw[black!45, line width=0.4pt] (14*\w+0.5,6.5*\w) rectangle ++(0.3,0.3);
+  \node[right, align=left] at (14*\w+0.85,6.5*\w+0.15) {data RE};
+  \node[right, align=left] at (14*\w+0.45,3.5*\w) {inside $T_c$:\\$N = 2 \times 12 = 24$};
+
+\end{tikzpicture}

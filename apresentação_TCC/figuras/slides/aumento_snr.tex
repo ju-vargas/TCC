@@ -1,0 +1,21 @@
+% FONTE: tese, METODOLOGIA/formato.tex (aumento de SNR em SER = 1e-2; limiares 0,1 e 3 dB).
+% Curvas ilustrativas, sem dado do simulador.
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+  \begin{axis}[width=8.5cm, height=5.6cm,
+      ymode=log, xmin=-10, xmax=6, ymin=1e-4, ymax=1,
+      xlabel={SNR (dB)}, ylabel={SER},
+      xtick=\empty, ytick={1e-4,1e-2,1}, yticklabels={$10^{-4}$, $10^{-2}$, $1$},
+      legend style={draw=none, fill=none, font=\scriptsize, at={(0.5,-0.18)}, anchor=north, legend columns=2},
+      legend cell align=left]
+    \addplot[inkprimary, thick, dashed, domain=-10:2.8, samples=60] {10^(-(x+10)/3.2)};
+    \addlegendentry{BCD-MMSE, 64-bit float inverse}
+    \addplot[bcdfixo, very thick, domain=-7.8:5, samples=60] {10^(-(x+10-2.2)/3.2)};
+    \addlegendentry{BCD-MMSE, fixed-point inverse}
+    \draw[InfGray, densely dotted] (axis cs:-10,1e-2) -- (axis cs:6,1e-2);
+    \draw[<->, InfBlack] (axis cs:-3.6,1e-2) -- (axis cs:-1.4,1e-2);
+    \node[above, align=center] at (axis cs:-2.5,1.4e-2) {SNR\\increase};
+  \end{axis}
+  \node[anchor=west, align=left] at (7.9,2.2) {%
+    threshold 0.1 dB:\\ curve almost identical\\ to the float one\\[8pt]
+    threshold 3 dB:\\ each UE would need\\ twice the energy per symbol};
+\end{tikzpicture}

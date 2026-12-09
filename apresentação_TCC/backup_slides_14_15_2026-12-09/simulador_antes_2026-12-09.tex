@@ -1,0 +1,32 @@
+% FONTE: tese, METODOLOGIA/simulacao.tex (QuaDRiGa, simulador Python, inversa em ponto fixo) e condicoes-teste.tex
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+    tool/.style={draw=InfGray, rounded corners=3pt, align=center, inner sep=4pt},
+    blk/.style={draw=diagdark, fill=diagfill, align=center, inner sep=3pt, minimum height=0.85cm},
+    note/.style={InfGray, align=left}]
+  % QuaDRiGa
+  \node[tool, minimum width=2.4cm, minimum height=2.2cm] (q) at (0,0) {QuaDRiGa\\(MATLAB)\\[4pt] channels\\ $\mathbf H$ and $\overline{\mathbf H}$\\[2pt] 100 realizations};
+  \node[note, below=2pt of q] {$M$, $K$, $r$,\\ carrier frequency};
+
+  % Simulador Python
+  \node[blk] (b1) at (3.6,0.55) {colored noise\\ ($\overline{\mathbf H}$, IoTh, SNR)};
+  \node[blk] (b2) at (3.6,-0.75) {$N$ noise samples\\ 480 data symbols};
+  \node[blk, minimum width=2.3cm] (b3) at (6.6,-0.1) {equalizers\\[2pt] LMMSE, ZF\\ BCD-MMSE};
+  \node[blk] (b4) at (9.2,-0.1) {SER};
+  \draw[->] (b1) -- (b2);
+  \draw[->] (b2.east) -- (b3.west |- b2.east);
+  \draw[->] (b3) -- (b4);
+  \begin{scope}[on background layer]
+    \draw[InfGray, rounded corners=3pt] (2.1,-1.6) rectangle (10.0,1.55);
+  \end{scope}
+  \node[anchor=north west] at (2.1,1.55) {Python simulator: for each realization, for each SNR point};
+  \draw[->] (q.east) -- (2.1,0) ;
+
+  % C++
+  \node[tool, draw=InfRed, text=InfRed] (c) at (6.6,-2.65) {C++ with \texttt{ap\_fixed}\\ $\mathbf G_c^{-1}$ in fixed point};
+  \draw[->, InfRed] ([xshift=-3pt]b3.south) -- ([xshift=-3pt]c.north) node[midway, left, InfRed] {$\mathbf G_c$};
+  \draw[<-, InfRed] ([xshift=3pt]b3.south) -- ([xshift=3pt]c.north) node[midway, right, InfRed] {$\mathbf G_c^{-1}$};
+  \node[note, anchor=west] at (8.0,-2.65) {reference:\\ $\mathbf G_c^{-1}$ in 64-bit float};
+
+  % Observacoes
+  \node[note, anchor=north west] at (-1.2,-2.2) {test condition changes only\\ the carrier and $N$;\\ channel constant in the\\ coherence block (no time)};
+\end{tikzpicture}

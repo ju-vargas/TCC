@@ -1,0 +1,48 @@
+% FONTE: tese, METODOLOGIA/formato.tex (real e imaginário com o mesmo formato; parte inteira pela maior |parte|,
+%        fracionária pelo condicionamento; Tabela 4.6, coluna 192; 3.5) e FUNDAMENTACAO/fpga.tex (<W, I>, F = W - I)
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+  % Matriz G_c com um elemento destacado
+  \def\c{0.3}
+  \foreach \i in {0,...,7} {
+    \foreach \j in {0,...,7} {
+      \draw[InfGray, fill=diagfill] (\j*\c,-\i*\c) rectangle ++(\c,\c);
+    }
+  }
+  \filldraw[draw=InfRed, very thick, fill=InfRed!25] (5*\c,-2*\c) rectangle ++(\c,\c);
+  \node[above] at (4*\c,\c) {$\mathbf G_c$ ($M_c \times M_c$)};
+  \coordinate (el) at (6*\c,-1.5*\c);
+
+  % Palavra <24,12>: parte real e imaginaria
+  \def\bw{0.26}
+  \begin{scope}[shift={(4.2,0.1)}]
+    \foreach \y/\lab in {0/real, -0.8/imaginary} {
+      \node[anchor=east] at (-0.1,\y+0.15) {\lab};
+      \foreach \b in {0,...,23} {
+        \ifnum\b<12
+          \filldraw[draw=diagdark, fill=diagfill] (\b*\bw,\y) rectangle ++(\bw,0.3);
+        \else
+          \filldraw[draw=InfGray, fill=InfLightGray!35] (\b*\bw,\y) rectangle ++(\bw,0.3);
+        \fi
+      }
+      \fill[InfBlack] (12*\bw-0.01,\y-0.06) rectangle ++(0.02,0.42);
+    }
+    \draw[decorate, decoration={brace, amplitude=4pt}, diagdark] (0.02,0.4) -- (12*\bw-0.02,0.4)
+      node[midway, above=5pt] {$I$ integer bits};
+    \draw[decorate, decoration={brace, amplitude=4pt}, InfGray] (12*\bw+0.02,0.4) -- (24*\bw-0.02,0.4)
+      node[midway, above=5pt] {$F = W - I$ fractional};
+    \node[anchor=west, align=left] at (24*\bw+0.3,-0.25) {$\langle W, I\rangle$\\ e.g. $\langle 24,12\rangle$};
+    \coordinate (pal) at (-1.45,-0.25);
+  \end{scope}
+  \draw[->, InfRed, thick] (el) -- (pal);
+
+  % O que define cada parte
+  \begin{scope}[shift={(4.2,-1.55)}]
+    \node[anchor=north west, align=left, text width=4.9cm, draw=diagdark, rounded corners=2pt, inner sep=4pt] (r1) at (-1.6,0) {%
+      integer bits: largest $|$part$|$\\ of the elements\\[3pt]
+      63 (1A) to 2470 (1H)};
+    \node[anchor=north west, align=left, text width=4.9cm, draw=InfGray, rounded corners=2pt, inner sep=4pt] (r2) at (4.0,0) {%
+      fractional bits: condition number\\ of the matrix\\[3pt]
+      57 (1A) to 286 (2E)};
+  \end{scope}
+  \node[InfGray, anchor=north west] at (2.6,-3.0) {operating point, $N = 192$, 3.5 GHz; 99th percentile};
+\end{tikzpicture}

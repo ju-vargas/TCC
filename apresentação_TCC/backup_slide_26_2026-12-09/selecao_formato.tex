@@ -1,0 +1,20 @@
+% FONTE: tese, METODOLOGIA/formato.tex (seleção de candidatos, Tabela 4.5, validação e critérios)
+\begin{tikzpicture}[font=\small, >=Stealth,
+    stage/.style={draw=diagdark, fill=diagfill, rounded corners=3pt, align=center, inner sep=6pt,
+                  text width=3.8cm, minimum height=2.4cm, anchor=north},
+    hd/.style={font=\normalsize, anchor=south}]
+  \node[stage] (s1) at (0,0) {%
+    sweep of integer and fractional bits\\[4pt]
+    5 extreme link configurations};
+  \node[stage] (s2) at (5.4,0) {%
+    10 candidate formats\\[4pt]
+    all link configurations};
+  \node[stage] (s3) at (10.8,0) {%
+    smallest format within the threshold\\[4pt]
+    per BS setup and test condition};
+  \node[hd] at (s1.north) {Candidate selection};
+  \node[hd] at (s2.north) {Validation};
+  \node[hd] at (s3.north) {Choice};
+  \draw[->, thick] (s1.east) -- (s2.west);
+  \draw[->, thick] (s2.east) -- (s3.west);
+\end{tikzpicture}

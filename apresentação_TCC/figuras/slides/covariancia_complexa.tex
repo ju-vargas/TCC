@@ -1,0 +1,40 @@
+% FONTE: tese, FUNDAMENTACAO/rcc-local.tex (produto n_a^i (n_b^i)^*, media estima R_n), covariancia.tex (eq:Rn: r_12 = beta h1 h2^*).
+% Amostras ilustrativas complexas (semente 5, N = 250), sem dado do simulador:
+%   produto_colorido.dat: s ~ CN(0,1), h1 = 1, h2 = 0.85 e^{j pi/4}, termico CN(0,0.09); media = 0.56 - 0.55j (teorico 0.60 - 0.60j).
+%   produto_branco.dat: n1, n2 ~ CN(0,1) independentes; media = 0.07 - 0.04j.
+%   Eixos cortados em +-2.5 (2% e 4% dos pontos ficam fora); a media usa todos os pontos.
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=5pt]}]
+  \pgfplotsset{produto/.style={width=5.2cm, height=5.2cm,
+      xmin=-2.5, xmax=2.5, ymin=-2.5, ymax=2.5,
+      xtick=\empty, ytick=\empty,
+      xlabel={real}, ylabel={imaginary},
+      axis lines=middle, axis line style={InfGray},
+      xlabel style={at={(axis description cs:1,0.5)}, anchor=west, font=\footnotesize},
+      ylabel style={at={(axis description cs:0.5,1)}, anchor=south, rotate=0, font=\footnotesize},
+      title style={font=\small, align=center, yshift=12pt}}}
+  \begin{axis}[produto, name=branco, title={Thermal noise only\\(white)}]
+    \addplot[only marks, mark=*, mark size=0.8pt, InfBlack, opacity=0.55]
+      table[x=re, y=im] {figuras/slides/produto_branco.dat};
+    \addplot[only marks, mark=*, mark size=2.6pt, draw=InfBlack, fill=orange!80!black] coordinates {(0.07,-0.04)};
+  \end{axis}
+  \node[anchor=north, font=\footnotesize] at ([yshift=-0.1cm]branco.south) {$r_{12} = 0.07-0.04j\approx 0$};
+  \begin{axis}[produto, name=colorido, at={(branco.east)}, anchor=west, xshift=1.4cm,
+      title={With the non-target UE\\(colored)}]
+    \addplot[only marks, mark=*, mark size=0.8pt, InfBlack, opacity=0.55]
+      table[x=re, y=im] {figuras/slides/produto_colorido.dat};
+    \draw[->, very thick, orange!80!black] (axis cs:0,0) -- (axis cs:0.53,-0.52);
+    \addplot[only marks, mark=*, mark size=2.6pt, draw=InfBlack, fill=orange!80!black] coordinates {(0.56,-0.55)};
+  \end{axis}
+  \node[anchor=north, font=\footnotesize] at ([yshift=-0.1cm]colorido.south) {$r_{12} = $ \colorbox{orange!40}{$0.56-0.55j$}};
+  \node[anchor=north, font=\footnotesize] at ($(branco.south)!0.5!(colorido.south)+(0,-0.75)$) {%
+    \tikz\fill[draw=InfBlack, fill=orange!80!black] (0,0) circle (2.6pt); \ covariance $r_{12}$: the average of all the points};
+
+  \node[anchor=west, align=left] at ([xshift=0.9cm]colorido.east) {%
+    Each point: $n_1^i(n_2^i)^*$ of one sample $i$,\\
+    a complex number\\[8pt]
+    $^*$: complex conjugate\\[8pt]
+    Colored: $r_{12} = \beta\,\overline h_1\overline h_2^{*}$\\
+    a complex number, with magnitude and phase\\[8pt]
+    In this example: $\overline h_1 = 1$, $\overline h_2 = 0.85\,e^{j\pi/4}$, $\beta = 1$\\
+    $\beta\,\overline h_1\overline h_2^{*} = 0.60-0.60j$};
+\end{tikzpicture}

@@ -1,0 +1,35 @@
+% FONTE: tese, FUNDAMENTACAO/bcd-calculo.tex:72 (blocos fora da diagonal so aparecem como W_j R_jc, que chega em b);
+%   bcd-calculo.tex (eq:bcd_update, eq:bcd_interacao e texto seguinte: A e b_i, eq:Gc);
+%   rcc-local.tex (R_cc com N amostras); G_c^-1 uma vez por PRB e reutilizada nas iteracoes
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+    etapa/.style={draw=InfBlack, rounded corners=2pt, minimum height=0.75cm, align=center, inner sep=4pt},
+    vizinho/.style={draw=diagdark, fill=diagfill, minimum width=1.3cm, minimum height=0.75cm, align=center}]
+  % DUs vizinhos
+  \node[vizinho] (ant) at (-1.6,-1.2) {DU $c-1$};
+  \node[vizinho] (prox) at (14.3,-1.2) {DU $c+1$};
+
+  % Dentro do DU c: matriz local
+  \node[etapa] (n) at (2.4,0.6) {$N$ noise samples\\$\mathbf n_c^i$};
+  \node[etapa] (r) at (4.75,0.6) {$\hat{\mathbf R}_{cc}$};
+  \node[etapa] (g) at (7.3,0.6) {$\mathbf G_c = E_s\mathbf H_c\mathbf H_c^H + \hat{\mathbf R}_{cc}$};
+  \node[etapa, draw=InfRed, very thick, text=InfRed] (gi) at (10.05,0.6) {$\mathbf G_c^{-1}$};
+  \draw[->] (n) -- (r);
+  \draw[->] (r) -- (g);
+  \draw[->] (g) -- (gi);
+  \node[InfRed, right=0.15cm of gi, align=left] {this work:\\FPGA, fixed point};
+
+  % Dentro do DU c: iteracao
+  \node[etapa] (w) at (3.4,-1.2) {update $\mathbf W_c$ using\\$\mathbf G_c^{-1}$, $\mathbf H_c$ and $\mathbf n_c^i$};
+  \node[etapa] (ab) at (8.5,-1.2) {update\\$\mathbf A$ and $\mathbf b$};
+  \draw[->] (w) -- (ab);
+  \draw[->] (gi.south) |- ($(w.north)+(0.8,0.35)$) -- ($(w.north)+(0.8,0)$);
+
+  % Troca com os vizinhos
+  \draw[->, thick, diagdark] (ant) -- node[pos=0.3, above] {$\mathbf A$, $\mathbf b$} (w);
+  \draw[->, thick, diagdark] (ab) -- node[pos=0.72, above] {$\mathbf A$, $\mathbf b$} (prox);
+
+  % Moldura do DU c
+  \draw[densely dashed, InfBlack, rounded corners=3pt] (0.9,1.4) rectangle (12.7,-2.0);
+  \node[anchor=south west] at (0.9,1.4) {DU $c$};
+
+\end{tikzpicture}

@@ -1,0 +1,35 @@
+% FONTE: tese, FUNDAMENTACAO/modelo-de-sistema.tex, subsec:uplink (eq:systemmodel; tarefas da banda base
+%   decentralized2017; equalizacao bjornson-mimo; deteccao por modulacao)
+\begin{tikzpicture}[font=\scriptsize, >=Stealth, node distance=0.55cm,
+    radio/.style={draw=InfBlack, minimum height=0.95cm, minimum width=2.2cm, align=center},
+    etapa/.style={draw=InfGray, fill=black!8, rounded corners=2pt, minimum height=0.95cm, text width=1.75cm, align=center}]
+  % Transmissao
+  \node[radio] (ue) {$K$ UEs\\transmit $\mathbf s$};
+  \node[radio, right=1.0cm of ue] (canal) {channel $\mathbf H$};
+  \node[circle, draw=InfBlack, inner sep=1pt, right=0.6cm of canal] (soma) {$+$};
+  \node[above=0.35cm of soma] (ruido) {noise $\mathbf n$};
+  \node[radio, right=0.6cm of soma] (ant) {$M$ BS antennas\\receive $\mathbf y$};
+  \draw[->] (ue) -- (canal);
+  \draw[->] (canal) -- (soma);
+  \draw[->] (ruido) -- (soma);
+  \draw[->] (soma) -- (ant);
+  \node[right=0.6cm of ant, font=\small] {$\mathbf y = \mathbf H \mathbf s + \mathbf n$};
+
+  % Processamento em banda base na BS
+  \node[etapa, below=1.5cm of ue.south west, anchor=north west] (fft) {time to\\frequency\\domain};
+  \node[etapa, right=of fft] (comp) {compensate\\signal\\imperfections};
+  \node[etapa, right=of comp, fill=diagfill, draw=InfRed, very thick] (eq) {equalization:\\estimate $\hat{\mathbf s}$\\from $\mathbf y$};
+  \node[etapa, right=of eq] (det) {detection:\\symbols\\to bits};
+  \node[etapa, right=of det] (dec) {channel\\decoder};
+  \draw[->] (fft) -- (comp);
+  \draw[->] (comp) -- (eq);
+  \draw[->] (eq) -- (det);
+  \draw[->] (det) -- (dec);
+  \draw[->] (ant.south) |- ($(fft.north)+(0,0.55)$) -- (fft.north);
+  \node[InfRed, below=0.15cm of eq, align=center] {uses the known channel $\mathbf H$};
+  \begin{scope}[on background layer]
+    \draw[densely dashed, InfBlack, rounded corners=3pt]
+      ($(fft.north west)+(-0.25,0.3)$) rectangle ($(dec.south east)+(0.25,-0.75)$);
+  \end{scope}
+  \node[InfBlack, anchor=south east] at ($(dec.north east)+(0.25,0.3)$) {baseband processing at the BS};
+\end{tikzpicture}

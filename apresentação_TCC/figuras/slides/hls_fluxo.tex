@@ -1,0 +1,12 @@
+% FONTE: tese, FUNDAMENTACAO/fpga.tex (subsec:hls e subsec:fpga); Kastner et al. 2018, pp. 11-14 e 17
+\begin{tikzpicture}[font=\footnotesize, >=Stealth,
+    etapa/.style={draw=InfBlack, rounded corners=2pt, minimum width=4.2cm, minimum height=0.8cm, align=center, inner sep=4pt},
+    passo/.style={right, align=left, font=\scriptsize}]
+  \node[etapa] (c) at (0,0) {C/C++ code\\+ pragmas};
+  \node[etapa] (rtl) at (0,-1.9) {RTL design\\(Verilog or VHDL)};
+  \node[etapa] (net) at (0,-3.8) {netlist of FPGA elements};
+  \node[etapa, draw=diagdark, fill=diagfill] (fpga) at (0,-5.7) {FPGA resources:\\LUT, FF, DSP, BRAM};
+  \draw[->] (c) -- node[passo] {HLS} (rtl);
+  \draw[->] (rtl) -- node[passo] {logic synthesis} (net);
+  \draw[->] (net) -- node[passo] {placement and routing} (fpga);
+\end{tikzpicture}

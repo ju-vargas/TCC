@@ -1,0 +1,524 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta, positioning, calc, backgrounds, decorations.pathreplacing, matrix}
+
+\usetheme{Inf}
+
+% Cores dos diagramas (as mesmas das figuras da tese)
+\definecolor{diagfill}{HTML}{CDE2FB}
+\definecolor{diagdark}{HTML}{0D366B}
+% Cores das curvas de SER (software/testes/MANUAL_GRAFICOS.md, seção 3)
+\definecolor{bcdfixo}{HTML}{EDA100}
+\definecolor{inkprimary}{HTML}{0B0B0B}
+
+\graphicspath{{figuras/}{figuras/graficos/}{figuras/resultados/}}
+
+% Figura que ocupa a area util do slide
+\newcommand{\fig}[2][0.78]{%
+  \centering\includegraphics[width=\linewidth,height=#1\textheight,keepaspectratio]{#2}}
+
+% Diagrama TikZ de figuras/slides/, ampliado ate a area util do slide
+\newcommand{\diagrama}[2][0.8]{%
+  \centering\adjustbox{max width=\linewidth, max height=#1\textheight, min width=0.9\linewidth}{\input{figuras/slides/#2}}}
+
+% Fonte de imagem, embaixo da figura (numero da referencia do slide Key References)
+\newcommand{\fonte}[1]{\par\vspace{2pt}{\hfill\scriptsize\color{InfGray} #1}}
+
+% Referencia no texto do slide: so o numero, lista no slide Key References
+\newcommand{\refcurta}[1]{{\footnotesize[#1]}}
+
+% Titulo da figura, uma linha acima dela
+\newcommand{\figtitulo}[1]{{\raggedright\small #1\par}\vspace{14pt}}
+
+% Espaco reservado para um diagrama novo
+\newcommand{\novodiagrama}[1]{%
+  \centering
+  \fbox{\parbox[c][0.6\textheight][c]{0.85\linewidth}{\centering\color{InfGray}\small NEW DIAGRAM\\[4pt] #1}}}
+
+\title{Hardware Accelerator for Matrix Inversion in Decentralized Massive MIMO LMMSE Equalization Under Colored Noise}
+\subtitle{Undergraduate Thesis}
+\author{Juliana Rodrigues de Vargas}
+\advisor{Prof.~Dr.~Gabriel Luca Nazar}
+\institute{Instituto de Informática --- UFRGS}
+\date{December 10, 2026}
+
+\begin{document}
+
+\InfTitlePage
+
+\begin{frame}
+  \frametitle{Agenda}
+  \tableofcontents
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+
+% FONTE: tese, INTRODUCAO.tex (5G/6G, massive MIMO) e FUNDAMENTACAO/modelo-de-sistema.tex:1,4 (uplink, M e K)
+\begin{frame}
+  \frametitle{Massive MIMO}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \item 5G and 6G demand ever higher spectral efficiency and data throughput.
+        \item Massive Multi-User Multiple-Input Multiple-Output (MIMO) is a key enabling technology for 5G and beyond.
+        \item The base station (BS) has hundreds of antennas and serves multiple users (User Equipments, UEs) at the same time.
+        \item Uplink: transmission from the UEs to their BS.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering\includegraphics[width=\linewidth,height=0.7\textheight,keepaspectratio]{foto_antena_mimo}
+      % FONTE: telit.com/blog/beamforming-massive-mimo-5g-technology
+      \fonte{Source: [1]}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% FONTE: tese, INTRODUCAO.tex (AWGN diagonal, UEs nao-alvo, ruido colorido, custo cubico, DBP, BCD-MMSE,
+%   FPGA, contribuicoes; LMMSE near-optimal: zhao2025jsac); FUNDAMENTACAO/modelo-de-sistema.tex (equalizacao)
+\begin{frame}
+  \frametitle{Motivation}
+  \begin{itemize}
+    \item \textbf{Equalization:} the BS estimates the transmitted symbols of each UE from the signals received at all its antennas.
+    \item \textbf{Received signal:} includes both the desired signals and noise:
+      \begin{itemize}
+        \item Additive White Gaussian Noise (AWGN).
+        \item Inter-cell interference from non-target UEs \refcurta{2}.
+      \end{itemize}
+    \item \textbf{Linear Minimum Mean-Square Error (LMMSE) equalization:} widely adopted for its near-optimal performance \refcurta{2}, it accounts for the channel and the noise statistics through a matrix inversion.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Decentralized Equalization}
+  \begin{itemize}
+    \item \textbf{Computational cost:} LMMSE matrix inversion requires $O(n^3)$ operations for $n$ antennas.
+    \item \textbf{Decentralized Baseband Processing (DBP):}
+      \begin{itemize}
+        \item Antennas are divided into clusters, each processed by a Distributed Unit (DU).
+        \item Each DU inverts a smaller matrix.
+      \end{itemize}
+    \item \textbf{BCD-MMSE:} extends decentralized LMMSE equalization to account for interference from non-target UEs, beyond the AWGN-only assumption of earlier methods \refcurta{2, 3}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Goal}
+  \begin{itemize}
+    \item \textbf{This work:} a fixed-point FPGA accelerator for the matrix inversion in BCD-MMSE, evaluated in terms of hardware resource usage and uplink quality.
+  \end{itemize}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Background \& Related Work}
+
+\begin{frame}[plain]
+  \sectionpage
+\end{frame}
+
+% FONTE: tese, figura constelacoes (FUNDAMENTACAO/simbolos.tex); ondas em src/constelacoes_slide.tex
+\begin{frame}
+  \frametitle{QPSK and 16-QAM}
+  {\centering\small Each symbol sets the phase (QPSK) or the amplitude and phase (16-QAM) of the wave.\par}
+  \vspace{6pt}
+  \fig[0.74]{constelacoes_slide}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/simbolos.tex (subsubsec:grade-recursos: OFDM, subportadoras, tse-viswanath)
+\begin{frame}
+  \frametitle{Orthogonal Frequency Division Multiplexing}
+  {\centering\small OFDM: one symbol per orthogonal subcarrier \refcurta{4}.\par}
+  \vspace{4pt}
+  \fig[0.75]{ofdm_subportadoras}
+\end{frame}
+
+% FONTE: figuras/refs_imagens.txt (mimo-1-cell.png e multi-cell-mimo.png); src/uplink_multicelula.tex
+\begin{frame}
+  \frametitle{Massive MIMO Uplink}
+  \figtitulo{Uplink with interference from UEs in neighboring cells}
+  % largura natural 572.6 pt; o slide seguinte usa a mesma escala
+  {\centering\includegraphics[width=\linewidth]{uplink_multicelula}\par}
+  \fonte{Source: adapted from [5, 6]}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/covariancia.tex:31 (UEs nao-alvo na mesma celula); zhao2025jsac paper.md:33, 577
+\begin{frame}
+  \frametitle{Uplink Model of This Work}
+  \figtitulo{Non-target UEs placed in the same cell as the target UEs}
+  % mesma escala do slide anterior: 384.1/572.6 da largura
+  {\centering\begin{minipage}{0.6708\linewidth}
+    \includegraphics[width=\linewidth]{uplink_celula_unica}
+    \fonte{Source: adapted from [5]; model from [2]}
+  \end{minipage}\par}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/modelo-de-sistema.tex (subsec:uplink)
+\begin{frame}
+  \frametitle{Uplink Processing}
+  \diagrama{uplink_etapas}
+\end{frame}
+
+
+% FONTE: tese, FUNDAMENTACAO/dbp.tex, equalizacao.tex, bcd.tex, bcd-calculo.tex
+\begin{frame}
+  \frametitle{Centralized and Decentralized Equalization}
+  \diagrama{dbp_topologias}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/covariancia.tex (eq:modelo-interferencia, eq:Rn) com M = 2 e r = 1
+\begin{frame}
+  \frametitle{How Interference Creates Covariance}
+  \diagrama{interferente_covariancia}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Variance and Covariance}
+  \diagrama{variancia_covariancia}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/rcc-local.tex (eq:Rcc_est, blocos fora da diagonal) e figura rn_blocos
+\begin{frame}
+  \frametitle{Colored Noise Covariance}
+  \diagrama{rn_blocos}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/bloco-coerencia.tex e amostras-tc.tex (figuras bloco_coerencia, prb_dmrs e dmrs_n)
+\begin{frame}
+  \frametitle{Noise Samples per PRB}
+  \centering\hspace*{-8mm}\adjustbox{max width=\linewidth, max height=0.8\textheight}{\input{figuras/slides/amostras_ruido}}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/amostras-tc.tex (Tabela tab:n-maximo); multipercurso.tex (T_c a partir de f_D); bloco-coerencia.tex (SCS 30/120 kHz)
+\begin{frame}
+  \frametitle{Noise Samples per Test Condition}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      \centering\scriptsize
+      \renewcommand{\arraystretch}{1.25}
+      \setlength{\tabcolsep}{4pt}
+      \begin{tabular}{lcccc}
+        \toprule
+        Test condition & Range & $T_c$ (ms) & \shortstack{OFDM symbols\\in $T_c$} & $N$ \\
+        \midrule
+        TDLA30-5    & FR1 & 25.0000 & 700 & 2400 \\
+        TDLA30-10   & FR1 & 12.5000 & 350 & 1200 \\
+        TDLA30-75   & FR2 & 1.6667  & 186 & 648 \\
+        TDLA30-300  & FR2 & 0.4167  & 46  & 168 \\
+        TDLC300-100 & FR1 & 1.2500  & 35  & 132 \\
+        TDLB100-400 & FR1 & 0.3125  & 8   & 24 \\
+        HST350      & FR1 & 0.0536  & 1   & 0 \\
+        HST500      & FR1 & 0.0375  & 1   & 0 \\
+        \bottomrule
+      \end{tabular}
+      \fonte{Source: the author, from [4, 8, 10]}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \small
+      \begin{itemize}\setlength{\itemsep}{6pt}
+        \item \textbf{Test condition:} 3GPP channel with a maximum Doppler shift $f_D$ \refcurta{10}.
+        \item \textbf{$T_c$:} shorter for a larger $f_D$ \refcurta{4}.
+        \item \textbf{FR1, FR2:} Frequency Ranges 1 and 2, with subcarrier spacing of 30 and 120 kHz \refcurta{10}.
+        \item \textbf{$N$:} DM-RS REs per PRB available to every data symbol of the slot \refcurta{8}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/bcd.tex e bcd-calculo.tex
+\begin{frame}
+  \frametitle{Operation in Each DU}
+  \diagrama{du_operacao}
+\end{frame}
+
+
+% FONTE: tese, TRABALHOS_RELACIONADOS/lacuna.tex (Tabela 3.3)
+\begin{frame}
+  \frametitle{Related Work}
+  \centering\small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{lccc}
+    \toprule
+    & Colored noise & Decentralized & Hardware \\
+    \midrule
+    Decentralized algorithms (10 works) & 2 of 10 & 10 of 10 & -- \\
+    Inversion methods (3 works) & -- & 1 of 3 & 1 of 3 (FPGA) \\
+    Hardware implementations (5 works) & -- & 2 of 5 & 5 of 5 \\
+    \midrule
+    \color{InfRed}This work & \color{InfRed}yes & \color{InfRed}daisy chain & \color{InfRed}FPGA \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{1.2em}
+  None of the hardware works derives a deadline for the inversion\\ or the detection from user mobility.
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Methodology}
+
+\begin{frame}[plain]
+  \sectionpage
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/configuracoes.tex (hard e soft constraints, Tabela 4.2)
+\begin{frame}
+  \frametitle{Link Configurations}
+  \diagrama{link_configurations}
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/requisitos-tempo.tex (Tabela 4.4)
+% FONTE: tese, METODOLOGIA/condicoes-teste.tex (Tabela 4.3) e requisitos-tempo.tex (Tabela 4.4)
+\begin{frame}
+  \frametitle{Test Conditions and Inversion Cycle Limit}
+  \begin{columns}[c]
+    \begin{column}{0.62\textwidth}
+      \centering\scriptsize
+      \renewcommand{\arraystretch}{1.25}
+      \begin{tabular}{lcccc}
+        \toprule
+        Test condition & UE speed (km/h) & $N$ & $T_c$ (ms) & Limit (cycles) \\
+        \midrule
+        \multicolumn{5}{l}{\color{InfGray}Low mobility} \\
+        TDLA30-5    & 1.5   & 192 & 25.000 & 9090 \\
+        TDLA30-10   & 3.1   & 192 & 12.500 & 4545 \\
+        TDLA30-75   & 2.9   & 192 & 1.667  & 606 \\
+        \multicolumn{5}{l}{\color{InfGray}High mobility} \\
+        TDLA30-300  & 11.6  & 168 & 0.417  & 151 \\
+        TDLC300-100 & 30.8  & 132 & 1.250  & 454 \\
+        TDLB100-400 & 123.3 & 24  & 0.313  & 113 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \small
+      One inversion of $\mathbf G_c$ per PRB, $N_{\text{PRB}} = 275$ PRBs every $T_c$:
+      \[
+        T_{\text{inv}} \leq \frac{T_c}{N_{\text{PRB}}}
+      \]
+      $T_{\text{inv}}$: interval between the start of two inversions (throughput)\\[6pt]
+      Clock: 100 MHz
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/simulacao.tex (figuras simulacao_a e simulacao_b)
+\begin{frame}
+  \frametitle{Simulation Workflow}
+  \diagrama{simulador}
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/setup-hardware.tex (Tabela 4.1) e formato.tex (Tabela 4.6)
+\begin{frame}
+  \frametitle{Word Format and $\mathbf{G}_c$}
+  \diagrama{formato_palavra}
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/formato.tex (varredura inteira e fracionária, validação)
+\begin{frame}
+  \frametitle{SNR Increase}
+  \diagrama{aumento_snr}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Selection of the Fixed-Point Format}
+  \diagrama{selecao_formato}
+\end{frame}
+
+% FONTE: tese, figura modulo_inversao (METODOLOGIA/setup-hardware.tex)
+\begin{frame}
+  \frametitle{Inversion Module}
+  \fig{modulo_inversao}
+\end{frame}
+
+% FONTE: tese, figuras hw_pipeline_lacos, hw_c2, hw_copias_grupos, hw_c4 (METODOLOGIA/arquiteturas-hardware.tex)
+\begin{frame}
+  \frametitle{Hardware Architectures}
+  \only<1>{\fig{hw_pipeline_lacos}}
+  \only<2>{\fig{hw_c2}}
+  \only<3>{\fig{hw_copias_grupos}}
+  \only<4>{\fig{hw_c4}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Results}
+
+\begin{frame}[plain]
+  \sectionpage
+\end{frame}
+
+% FONTE: tese, RESULTADOS/formatos.tex (Tabela 5.1)
+\begin{frame}
+  \frametitle{Chosen Formats}
+  \centering\scriptsize
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lcccccc}
+    \toprule
+    & \multicolumn{2}{c}{BS setup 1} & \multicolumn{2}{c}{BS setup 2} & \multicolumn{2}{c}{BS setup 3} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+    Test condition & 3 dB & 0.1 dB & 3 dB & 0.1 dB & 3 dB & 0.1 dB \\
+    \midrule
+    TDLA30-5 and TDLA30-10 & $\langle 24,12\rangle$ & $\langle 26,12\rangle$ & $\langle 26,12\rangle$ & $\langle 30,14\rangle^{*}$ & $\langle 24,12\rangle$ & $\langle 28,14\rangle$ \\
+    TDLA30-75   & $\langle 22,12\rangle$ & $\langle 26,12\rangle$ & $\langle 26,12\rangle$ & $\langle 30,14\rangle^{*}$ & $\langle 24,12\rangle$ & $\langle 28,14\rangle$ \\
+    TDLC300-100 & $\langle 24,12\rangle$ & $\langle 26,12\rangle$ & $\langle 28,14\rangle$ & $\langle 30,14\rangle^{*}$ & $\langle 24,12\rangle$ & $\langle 28,14\rangle$ \\
+    TDLA30-300  & $\langle 24,12\rangle$ & $\langle 26,12\rangle$ & $\langle 28,14\rangle$ & $\langle 30,14\rangle^{*}$ & $\langle 24,12\rangle$ & $\langle 28,14\rangle$ \\
+    TDLB100-400 & $\langle 24,12\rangle$ & $\langle 26,12\rangle$ & $\langle 26,12\rangle$ & $\langle 30,14\rangle^{*}$ & $\langle 24,12\rangle$ & $\langle 30,14\rangle^{*}$ \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.8em}
+  UE profiles A to H. Modes \texttt{AP\_RND\_ZERO}/\texttt{AP\_WRAP}; $^{*}$\texttt{AP\_TRN}/\texttt{AP\_SAT}.\\[2pt]
+  With only UE profiles A to D (IoTh 10 dB): $\langle 18,8\rangle$ to $\langle 24,12\rangle$.
+\end{frame}
+
+% FONTE: tese, figuras descentralizacao_grupo1 e perfis_mobilidade_formatos (RESULTADOS/formatos.tex)
+\begin{frame}
+  \frametitle{What Changes the Format}
+  \only<1>{\fig{descentralizacao_grupo1}}
+  \only<2>{\fig{perfis_mobilidade_formatos}}
+\end{frame}
+
+% FONTE: tese, figura curvas_ser_grupos_range_C300 (RESULTADOS/formatos.tex)
+\begin{frame}
+  \frametitle{SER Curves}
+  \fig{curvas_ser_grupos_range_C300}
+\end{frame}
+
+% FONTE: tese, figura recursos_faixa_arquitetura (RESULTADOS/hardware.tex); vazao_arquiteturas_data.csv via graficos_slides.py
+\begin{frame}
+  \frametitle{Resources and Throughput per Architecture}
+  \only<1>{\fig{recursos_faixa_arquitetura}}
+  \only<2>{\fig{vazao}}
+\end{frame}
+
+% FONTE: hardware/resultados_servidor/figuras/potencia_recursos_lado_data.csv (servidor 2023.2), via figuras/scripts/graficos_slides.py
+\begin{frame}
+  \frametitle{Power and Energy per Format}
+  \fig[0.82]{potencia_energia}
+\end{frame}
+
+% FONTE: tese, figura quadrantes_cond_g1 (RESULTADOS/compromisso.tex)
+\begin{frame}
+  \frametitle{SNR Increase, Power and Energy}
+  \fig{quadrantes_cond_g1}
+\end{frame}
+
+% FONTE: tese, RESULTADOS/latencia-vazao.tex (Tabela 5.4)
+\begin{frame}
+  \frametitle{Throughput and Delay}
+  \centering
+  \begin{tikzpicture}[font=\scriptsize]
+    \begin{axis}[width=12.5cm, height=5.6cm,
+        ybar, bar width=8pt, ymode=log, log origin=infty,
+        ymin=0.1, ymax=60,
+        symbolic x coords={TDLA30-5,TDLA30-10,TDLA30-75,TDLC300-100,TDLA30-300,TDLB100-400},
+        xtick=data, ylabel={time (ms)},
+        ytick={0.1,1,10}, yticklabels={0.1,1,10},
+        legend style={draw=none, fill=none, at={(0.5,1.03)}, anchor=south, legend columns=2},
+        legend cell align=left, enlarge x limits=0.1]
+      \addplot[fill=InfLightGray, draw=InfGray] coordinates {
+        (TDLA30-5,25.000) (TDLA30-10,12.500) (TDLA30-75,1.667)
+        (TDLC300-100,1.250) (TDLA30-300,0.417) (TDLB100-400,0.313)};
+      \addlegendentry{$T_c$}
+      \addplot[fill=diagfill, draw=diagdark] coordinates {
+        (TDLA30-5,25.724) (TDLA30-10,11.186) (TDLA30-75,2.115)
+        (TDLC300-100,2.643) (TDLA30-300,0.924) (TDLB100-400,0.579)};
+      \addlegendentry{total delay of a block of 275 inversions (largest)}
+    \end{axis}
+  \end{tikzpicture}
+
+  Total delay = sample collection + time until the last inversion of the block\\
+  {\color{InfGray}Designed for the throughput limit; meeting a delay limit was outside the scope}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion}
+
+\begin{frame}[plain]
+  \sectionpage
+\end{frame}
+
+\begin{frame}
+  \frametitle{Conclusions}
+\end{frame}
+
+% FONTE: tese, CONCLUSAO.TEX (Future work)
+\begin{frame}
+  \frametitle{Future Work}
+  \begin{itemize}
+    \item Delay deadline
+    \item $32 \times 32$ inversion module
+    \item 4 BCD iterations
+    \item Other modulations
+    \item Inversion without square roots or divisions
+    \item Triangular systolic array for Cholesky
+  \end{itemize}
+\end{frame}
+
+% FONTE: TG2_-__ECP_UFRGS/biblio.bib (zhao2025jsac, zhao2021-globecom, tse-viswanath, tomasin-interference, 3gpp-ts38211);
+%   figuras/refs_imagens.txt (Telit, Hari Asti et al., Zhang et al.)
+\begin{frame}
+  \frametitle{Key References}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.05}
+  \begin{tabular}{@{}l@{\hspace{8pt}}p{0.94\linewidth}@{}}
+    {[1]} & Telit. Blog post. https://www.telit.com/blog/beamforming-massive-mimo-5g-technology/ \\
+    {[2]} & X. Zhao, M. Li, B. Wang, E. Song, T.-H. Chang and Q. Shi. Efficient LMMSE equalization for massive MIMO systems under decentralized baseband processing architecture. \emph{IEEE Journal on Selected Areas in Communications}, 43(3):736--751, 2025. \\
+    {[3]} & X. Zhao, X. Guan, M. Li and Q. Shi. Decentralized linear MMSE equalizer under colored noise for massive MIMO systems. In \emph{IEEE Global Communications Conference (GLOBECOM)}, 2021. \\
+    {[4]} & D. Tse and P. Viswanath. \emph{Fundamentals of Wireless Communication}. Cambridge University Press, 2005. \\
+    {[5]} & S. M. Hari Asti, W. Peng and F. Adachi. Impact of antenna placement on frequency domain adaptive antenna array in hybrid FRF cellular system. \emph{International Journal of Antennas and Propagation}, 2012:538161, 2012. \\
+    {[6]} & X. Zhang, S. Wu, S. Yu, J. Liu and L. Hanzo. Achievable rate analysis of the generalized spatial modulation uplink in multi-cell multi-user systems in the face of pilot contamination. \emph{IEEE Transactions on Vehicular Technology}, 68(9):8435--8448, 2019. \\
+    {[7]} & S. Tomasin, R. Hasler, A. M. Tulino and M. S\'anchez-Fern\'andez. Estimation of interference correlation in mmWave cellular systems. \emph{IEEE Transactions on Wireless Communications}, 23(3):1771--1782, 2024. \\
+    {[8]} & 3GPP. NR; Physical channels and modulation. Technical Specification TS 38.211, version 18.6.0, 2025. \\
+    {[9]} & E. Bj\"ornson, J. Hoydis and L. Sanguinetti. Massive MIMO networks: spectral, energy, and hardware efficiency. \emph{Foundations and Trends in Signal Processing}, 11(3--4):154--655, 2017. \\
+    {[10]} & 3GPP. NR; Base Station (BS) radio transmission and reception. Technical Specification TS 38.104, version 16.4.0, 2020. \\
+  \end{tabular}
+\end{frame}
+
+\section*{}
+\begin{frame}
+  \frametitle{Thank You!}
+  \InfContacts
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\appendix
+
+% FONTE: tese, FUNDAMENTACAO/fpga.tex (Tabela 2.3)
+\begin{frame}
+  \frametitle{Backup: HLS and \texttt{ap\_fixed} Modes}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/rcc-local.tex e covariancia.tex (eq:Rn)
+\begin{frame}
+  \frametitle{Backup: Covariance with Complex Noise}
+  \diagrama{covariancia_complexa}
+\end{frame}
+
+% FONTE: tese, figura simulacao_b (METODOLOGIA/simulacao.tex)
+\begin{frame}
+  \frametitle{Backup: Detailed Simulator Flow}
+  \fig[0.85]{simulacao_b}
+\end{frame}
+
+% FONTE: tese, figura etapas_dominantes (RESULTADOS/hardware.tex)
+\begin{frame}
+  \frametitle{Backup: Resources and Power per Inversion Step}
+  \fig{etapas_dominantes}
+\end{frame}
+
+% FONTE: tese, figura quadrantes_cond_g3 (RESULTADOS/compromisso.tex)
+\begin{frame}
+  \frametitle{Backup: SNR Increase, Power and Energy (BS Setup 3)}
+  \fig{quadrantes_cond_g3}
+\end{frame}
+
+\end{document}

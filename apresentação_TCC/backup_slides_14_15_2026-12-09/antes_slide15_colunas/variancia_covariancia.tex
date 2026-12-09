@@ -1,0 +1,72 @@
+% FONTE: tese, FUNDAMENTACAO/covariancia.tex (eq:Rn com M = 2 e r = 1, H barra, beta), ioth-snr.tex (sigma^2 termico),
+%   rcc-local.tex:2-11 (eq:Rn_est; tomasin-interference Eq. 6).
+% Amostras ilustrativas, sem dado do simulador, 14 por grafico. ruido_branco_14.dat: N(0,1), semente 60 (escolhida com media de n1*n2 = 0.00).
+% ruido_colorido_14.dat: as mesmas 14 amostras do slide anterior (interferente_amostras.dat); media de n1*n2 = 0.44.
+% Elipse: 2 desvios nos eixos principais de R = [1.09 0.85; 0.85 0.8125] (40 graus, raios 2.69 e 0.60).
+\definecolor{interf}{HTML}{C0504D}
+\begin{tikzpicture}[font=\scriptsize]
+  % Uma linha por caso: grafico de dispersao -> matriz R_n
+  \pgfplotsset{dispersao/.style={width=3.4cm, height=3.4cm, scale only axis,
+      xmin=-3, xmax=3, ymin=-3, ymax=3, xtick=\empty, ytick=\empty,
+      axis lines=middle, axis line style={InfGray},
+      xlabel={$n_1^i$}, ylabel={$n_2^i$},
+      xlabel style={at={(axis description cs:1,0.5)}, anchor=west, font=\footnotesize},
+      ylabel style={at={(axis description cs:0.5,1)}, anchor=south, rotate=0, font=\footnotesize},
+      clip=false, title style={font=\small, at={(axis description cs:0,1)}, anchor=south west, xshift=-0.6cm, yshift=12pt}}}
+  \tikzset{sinal/.style={InfBlack, font=\small},
+    rmat/.style={matrix of math nodes, left delimiter={[}, right delimiter={]},
+      column sep=4pt, row sep=4pt, nodes={font=\footnotesize, minimum height=0.5cm, anchor=center}},
+    rotulo/.style={font=\footnotesize},
+    caso/.style={anchor=west, font=\small, align=left}}
+
+  % Caso 1: so ruido termico
+  \begin{axis}[dispersao, name=branco, at={(0,0.5cm)}, title={Thermal noise only (white), \ covariance $\approx 0$}]
+    \addplot[only marks, mark=*, mark size=1.8pt, InfBlack, opacity=0.8] table[x=a1, y=a2] {figuras/slides/ruido_branco_14.dat};
+    \draw[InfGray, thick, dashed] (axis cs:0,0) circle [radius=2];
+    \node[sinal] at (axis cs:2.4,2.4) {$+$};
+    \node[sinal] at (axis cs:-2.4,-2.4) {$+$};
+    \node[sinal] at (axis cs:-2.4,2.4) {$-$};
+    \node[sinal] at (axis cs:2.4,-2.4) {$-$};
+  \end{axis}
+  \matrix (mb) [rmat, nodes={minimum width=1.15cm}, anchor=west] at ([xshift=2.2cm]branco.east) {
+    \sigma^2 & \approx 0 \\
+    \approx 0 & \sigma^2 \\};
+  \node[anchor=east, font=\footnotesize] at ([xshift=-2pt]mb.west) {$\mathbf R_n=$};
+
+  % Caso 2: com o UE nao-alvo
+  \begin{axis}[dispersao, name=colorido, at={(0,-4.4cm)}, title={With the non-target UE (colored), \ \colorbox{orange!40}{covariance $> 0$}}]
+    \addplot[only marks, mark=*, mark size=1.8pt, InfBlack, opacity=0.8] table[x=a1, y=a2] {figuras/slides/ruido_colorido_14.dat};
+    \draw[InfGray, thick, dashed, rotate around={40:(axis cs:0,0)}] (axis cs:0,0) ellipse [x radius=2.69, y radius=0.6];
+    \node[sinal] at (axis cs:2.4,2.4) {$+$};
+    \node[sinal] at (axis cs:-2.4,-2.4) {$+$};
+    \node[sinal] at (axis cs:-2.4,2.4) {$-$};
+    \node[sinal] at (axis cs:2.4,-2.4) {$-$};
+  \end{axis}
+  \matrix (mc) [rmat, nodes={minimum width=1.85cm}, anchor=west] at ([xshift=2.2cm]colorido.east) {
+    \beta|\overline h_1|^2+\sigma^2 & |[fill=orange!40]| \beta\,\overline h_1\overline h_2^{*} \\
+    |[fill=orange!40]| \beta\,\overline h_2\overline h_1^{*} & \beta|\overline h_2|^2+\sigma^2 \\};
+  \node[anchor=east, font=\footnotesize] at ([xshift=-2pt]mc.west) {$\mathbf R_n=$};
+
+  % Rotulos das antenas nas duas matrizes, nas cores do slide anterior
+  \foreach \m in {mb, mc} {
+    \node[rotulo, anchor=south] at ([yshift=1pt]\m-1-1.north |- \m.north) {M1};
+    \node[rotulo, anchor=south] at ([yshift=1pt]\m-1-2.north |- \m.north) {M2};
+    \node[rotulo, anchor=west] at ([xshift=7pt]\m.east |- \m-1-2) {M1};
+    \node[rotulo, anchor=west] at ([xshift=7pt]\m.east |- \m-2-2) {M2};
+  }
+
+  % Legenda de beta e sigma^2 embaixo da matriz colorida
+  \node[anchor=north, align=left, font=\footnotesize, text=InfBlack] at ([yshift=-4pt]mc.south) {$\beta=\mathrm{E}\big[|\overline s^{\,i}|^2\big]$: power of the non-target UE\\$\sigma^2$: thermal noise power};
+
+  % Coluna da direita: leitura dos graficos e das matrizes, em bullets
+  \node[anchor=west, align=left, font=\small, text width=7.3cm] at ([xshift=0.9cm]mc.east |- 0,0.3) {%
+    \setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{6pt}
+      \item \textbf{Point:} one sample $i$, at $(n_1^i,\, n_2^i)$.
+      \item \textbf{Covariance:} average of $n_1^i\, n_2^i$.
+      \item \textbf{Diagonal of $\mathbf R_n$:} noise power at each antenna.
+      \item \textbf{Off-diagonal:} \colorbox{orange!40}{covariance}.
+      \item \textbf{Estimation:} $\overline h$ and $\beta$ are unknown, so the BS averages $N$ noise samples \refcurta{7}:\\[4pt]
+        $\widehat{\mathbf R}_n = \frac{1}{N}\sum_{i=1}^{N} \mathbf n^i (\mathbf n^i)^H$\\[2pt]
+        {\footnotesize $\mathbf n^i$: noise at the $M$ antennas in sample $i$}
+    \end{itemize}};
+\end{tikzpicture}

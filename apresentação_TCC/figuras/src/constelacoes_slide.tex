@@ -1,0 +1,56 @@
+\documentclass[12pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}\renewcommand{\familydefault}{\sfdefault}\usepackage{sansmath}\sansmath
+\usepackage{amsmath,amssymb}
+\usepackage[dvipsnames,svgnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc, arrows.meta}
+\definecolor{winblue}{HTML}{0D366B}
+\definecolor{inksec}{HTML}{52514E}
+\definecolor{InfRed}{RGB}{255,0,0}
+% sinal de tres simbolos em sequencia: #1 centro, #2 lista I/Q/bits
+\newcommand{\onda}[2]{%
+  \begin{scope}[shift={#1}]
+    \draw[->, inksec, line width=0.6pt] (-3.6,0) -- (3.7,0) node[right] {time};
+    \draw[->, inksec, line width=0.6pt] (-3.6,-1.3) -- (-3.6,1.4) node[above] {signal};
+    \foreach \i/\q/\b [count=\k from 0] in {#2} {
+      \draw[winblue, line width=1pt, domain=0:2.25, samples=100, smooth]
+        plot ({\x-3.45+2.25*\k}, {0.3*((\i)*cos(2*360*\x/2.25) - (\q)*sin(2*360*\x/2.25))});
+      \node[InfRed] at (-2.325+2.25*\k,1.35) {\b};
+      \draw[densely dashed, inksec!60] (-3.45+2.25*\k,-1.2) -- (-3.45+2.25*\k,1.2);
+    }
+    \draw[densely dashed, inksec!60] (3.3,-1.2) -- (3.3,1.2);
+    \path (0,-1.45);
+  \end{scope}}
+\begin{document}
+\begin{tikzpicture}[font=\fontsize{9}{10.8}\selectfont, >={Stealth[length=5pt]}]
+\def\a{1.6}
+\pgfmathsetmacro{\d}{\a/sqrt(5)}
+\def\L{2.75}
+% painel QPSK
+\begin{scope}
+  \draw[->, inksec, line width=0.6pt] (-\L,0) -- (\L,0) node[right] {I};
+  \draw[->, inksec, line width=0.6pt] (0,-\L) -- (0,\L) node[above] {Q};
+  \foreach \x/\y/\b in {1/1/00, 1/-1/01, -1/1/10, -1/-1/11} {
+    \fill[winblue] (\x*\a,\y*\a) circle (2.2pt);
+    \node[above=1pt, font=\fontsize{8}{9}\selectfont] at (\x*\a,\y*\a) {\b};
+  }
+  \foreach \x/\y in {1/-1, -1/-1, 1/1} \draw[InfRed, line width=1pt] (\x*\a,\y*\a) circle (5pt);
+  \node at (0,-\L-0.6) {QPSK (2 bits/symbol)};
+  \onda{(0,-\L-3.0)}{{1*\a}/{-1*\a}/01, {-1*\a}/{-1*\a}/11, {1*\a}/{1*\a}/00}
+\end{scope}
+% painel 16-QAM
+\begin{scope}[xshift=8.6cm]
+  \draw[->, inksec, line width=0.6pt] (-\L,0) -- (\L,0) node[right] {I};
+  \draw[->, inksec, line width=0.6pt] (0,-\L) -- (0,\L) node[above] {Q};
+  \foreach \x/\y/\b in {1/1/0000, 1/3/0001, 3/1/0010, 3/3/0011, 1/-1/0100, 1/-3/0101, 3/-1/0110, 3/-3/0111, -1/1/1000, -1/3/1001, -3/1/1010, -3/3/1011, -1/-1/1100, -1/-3/1101, -3/-1/1110, -3/-3/1111} {
+    \fill[winblue] (\x*\d,\y*\d) circle (2.2pt);
+    \node[above=1pt, font=\fontsize{8}{9}\selectfont] at (\x*\d,\y*\d) {\b};
+  }
+  \foreach \x/\y in {1/1, 3/3, 1/-3} \draw[InfRed, line width=1pt] (\x*\d,\y*\d) circle (5pt);
+  \node at (0,-\L-0.6) {16-QAM (4 bits/symbol)};
+  \onda{(0,-\L-3.0)}{{1*\d}/{1*\d}/0000, {3*\d}/{3*\d}/0011, {1*\d}/{-3*\d}/0101}
+\end{scope}
+\end{tikzpicture}
+\end{document}

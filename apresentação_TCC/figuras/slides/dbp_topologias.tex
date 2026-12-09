@@ -1,0 +1,45 @@
+% FONTE: tese, FUNDAMENTACAO/dbp.tex (M antenas em C clusters de M_c, DU por cluster, daisy chain);
+%   equalizacao.tex (LMMSE centralizado usa H e R_n de todas as M antenas); bcd.tex (s = soma de W_c y_c);
+%   bcd-calculo.tex (variaveis de interacao A e b passadas ao DU seguinte, tamanho independente de M)
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+    du/.style={draw=diagdark, fill=diagfill, minimum width=1.25cm, minimum height=0.75cm, align=center},
+    cu/.style={draw=diagdark, fill=diagfill, minimum width=3.4cm, minimum height=0.75cm, align=center},
+    saida/.style={draw=InfBlack, minimum height=0.75cm, align=center}]
+  % antena: #1 = x, #2 = y da base
+  \newcommand{\ant}[2]{%
+    \draw (#1,#2) -- (#1,#2+0.4);
+    \draw (#1-0.08,#2+0.4) -- (#1,#2+0.28) -- (#1+0.08,#2+0.4);}
+
+  %%% Centralizada
+  \node[font=\small] at (0,2.3) {Centralized};
+  \node[cu] (cu) at (0,0) {central unit};
+  \foreach \x in {-1.5,-1.25,...,1.5} {
+    \ant{\x}{0.75}
+    \draw[InfGray] (\x,0.75) -- (\x,0.38);
+  }
+  \node at (0,1.45) {all $M$ antennas};
+  \node[saida, below=0.55cm of cu] (s1) {$\tilde{\mathbf s}_{\text{LMMSE}} = \mathbf W_{\text{LMMSE}} \mathbf y$};
+  \draw[->, thick] (cu) -- (s1);
+  \node[align=center, below=0.2cm of s1] {uses $\mathbf y$, $\mathbf H$ and $\mathbf R_n$\\of all $M$ antennas};
+
+  %%% Daisy chain
+  \begin{scope}[xshift=4.6cm]
+    \node[font=\small] at (2.3,2.3) {Decentralized: daisy chain};
+    \foreach \i/\x/\l in {1/0/DU 1, 2/2.0/DU 2, 3/4.6/DU $C$} {
+      \node[du] (du\i) at (\x,0) {\l};
+      \foreach \k in {-0.36,-0.12,0.12,0.36} {
+        \ant{\x+\k}{0.75}
+        \draw[InfGray] (\x+\k,0.75) -- (\x+\k,0.38);
+      }
+    }
+    \node at (2.3,1.45) {$C$ clusters of $M_c$ antennas};
+    \node (dots) at (3.3,0) {$\cdots$};
+    \draw[->, thick, diagdark] (du1) -- node[below] {$\mathbf A, \mathbf b$} (du2);
+    \draw[->, thick, diagdark] (du2) -- (dots);
+    \draw[->, thick, diagdark] (dots) -- (du3);
+    \node[saida, below=0.55cm of du3] (s2) {$\tilde{\mathbf s}_{\text{BCD-MMSE}} = \sum_{c=1}^{C} \mathbf W_c \mathbf y_c$};
+    \draw[->, thick] (du3) -- (s2);
+    \node[align=center] at (1.0,-1.6) {each DU uses only its\\$\mathbf y_c$, $\mathbf H_c$ and noise samples};
+    \node[align=center, diagdark] at (1.0,-2.4) {$\mathbf A, \mathbf b$: sums passed along the chain,\\size independent of $M$};
+  \end{scope}
+\end{tikzpicture}

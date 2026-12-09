@@ -1,0 +1,26 @@
+% FONTE: tese, METODOLOGIA/formato.tex (seleção de candidatos, Tabela 4.5, validação e critérios)
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+    stage/.style={draw=diagdark, fill=diagfill, rounded corners=3pt, align=left, inner sep=6pt,
+                  text width=4.4cm, minimum height=3.3cm, anchor=north},
+    hd/.style={font=\small, anchor=south}]
+  \node[stage] (s1) at (0,0) {%
+    5 link configurations with\\ extreme $\mathbf G_c$: 1A, 1G, 1H, 2E, 2F\\[4pt]
+    integer sweep: $I$ from 6 to 32\\
+    fractional sweep: $F$ from 4 to 32\\[4pt]
+    35 mode combinations\\[4pt]
+    keep the smallest resource usage\\ within the threshold};
+  \node[stage] (s2) at (5.9,0) {%
+    10 candidate formats\\[4pt]
+    all 24 link configurations,\\ 5 test conditions,\\ 35 mode combinations\\[4pt]
+    one mode combination\\ per format and BS setup\\[4pt]
+    complete SER curves};
+  \node[stage] (s3) at (11.8,0) {%
+    smallest format that keeps\\ all UE profiles of the BS setup\\ within the threshold\\[4pt]
+    one per BS setup,\\ test condition and threshold\\[4pt]
+    repeated with UE profiles\\ A to D only (IoTh 10 dB)};
+  \node[hd] at (s1.north) {Candidate selection};
+  \node[hd] at (s2.north) {Validation};
+  \node[hd] at (s3.north) {Choice};
+  \draw[->, thick] (s1.east) -- (s2.west) node[midway, above, InfRed] {10};
+  \draw[->, thick] (s2.east) -- (s3.west);
+\end{tikzpicture}

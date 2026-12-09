@@ -1,0 +1,31 @@
+% FONTE: tese, METODOLOGIA/configuracoes.tex (Tabela 4.2), condicoes-teste.tex (Tabela 4.3), RESULTADOS/formatos.tex (Tabela 5.1)
+\begin{tikzpicture}[font=\footnotesize, every node/.style={align=center}]
+  \def\rx{4.2}\def\ry{2.2}
+  \coordinate (BS) at (-2.3,1.0);
+  \coordinate (UE) at (2.3,1.0);
+  \coordinate (TC) at (0,-1.5);
+
+  \fill[diagfill, fill opacity=0.75] (BS) ellipse ({\rx} and {\ry});
+  \fill[InfLightGray, fill opacity=0.30] (UE) ellipse ({\rx} and {\ry});
+  \fill[InfRed, fill opacity=0.10] (TC) ellipse ({\rx} and {\ry});
+  \draw[diagdark, thick] (BS) ellipse ({\rx} and {\ry});
+  \draw[InfGray, thick] (UE) ellipse ({\rx} and {\ry});
+  \draw[InfRed, thick] (TC) ellipse ({\rx} and {\ry});
+
+  % Titulos dos conjuntos
+  \node[diagdark, font=\small] at (-4.0,2.45) {BS setup};
+  \node[diagdark] at (-4.0,2.0) {hard constraints};
+  \node[InfBlack, font=\small] at (4.0,2.45) {UE profile};
+  \node[InfBlack] at (4.0,2.0) {soft constraints};
+  \node[InfRed, font=\small] at (0,-3.25) {Test condition};
+
+  % Conteudo exclusivo de cada conjunto
+  \node[anchor=west, align=left] at (-6.1,0.75) {1: $M = 128$, $C = 8$\\[1pt] 2: $M = 256$, $C = 8$\\[1pt] 3: $M = 256$, $C = 16$};
+  \node[anchor=east, align=left] at (6.1,0.75) {IoTh: 10 or 20 dB\\[1pt] QPSK or 16-QAM\\[1pt] $K = 8$ or 12 UEs\\[1pt] A to H};
+  \node at (0,-2.45) {UE speed $\rightarrow$ $T_c$ and $N$\\[1pt] TDLA30-5 \dots{} TDLB100-400};
+
+  % Intersecoes
+  \node at (0,1.65) {link configuration\\[1pt] 1A \dots{} 3H (24)};
+  \node at (0,-0.05) {case};
+  \node at (-2.3,-0.5) {chosen\\ format};
+\end{tikzpicture}

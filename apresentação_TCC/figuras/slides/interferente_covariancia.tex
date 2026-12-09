@@ -1,0 +1,88 @@
+% FONTE: tese, FUNDAMENTACAO/covariancia.tex (eq:modelo-interferencia); torre e celular de src/uplink_celula_unica.tex.
+% Amostras ilustrativas (interferente_amostras.dat): s ~ N(0,1), h1 = 1, h2 = 0.85, sigma = 0.3, semente 7, valores reais; media de n1*n2 = 0.44.
+\definecolor{interf}{HTML}{C0504D}
+\definecolor{interffill}{HTML}{F4D9D8}
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=5pt]}]
+
+  % Desenho (torre, UE e canais) deslocado para baixo, abaixo da equacao
+  \begin{scope}[yshift=-1.8cm, scale=1.1, transform shape]
+  % Torre com arranjo de antenas (como no slide do modelo de uplink)
+  \begin{scope}[shift={(3.1,-0.3)}, scale=1.15, line width=0.9pt]
+    \draw (-0.7,0) -- (-0.12,2.6) (0.7,0) -- (0.12,2.6);
+    \foreach \ya/\yb in {0/0.5,0.5/1.0,1.0/1.5,1.5/2.0,2.0/2.6} {
+      \pgfmathsetmacro{\xa}{0.7-0.58*\ya/2.6}
+      \pgfmathsetmacro{\xb}{0.7-0.58*\yb/2.6}
+      \draw[line width=0.5pt] (-\xa,\ya) -- (\xb,\yb) (\xa,\ya) -- (-\xb,\yb) (-\xb,\yb) -- (\xb,\yb);
+    }
+    \draw (0,2.6) -- (0,2.85);
+    \draw (0,2.95) circle (0.1);
+    \draw (-1.6,2.85) -- (1.6,2.85);
+    \foreach \x in {-1.5,-0.9,0.9,1.5} {
+      \draw (\x,2.85) -- (\x,3.25);
+      \draw[line width=0.7pt] (\x,3.25) -- (\x-0.2,3.65) -- (\x+0.2,3.65) -- cycle;
+    }
+    \node at (0,3.35) {$\cdots$};
+    \coordinate (a1) at (-1.5,3.45);
+    \coordinate (a2) at (-0.9,3.45);
+    % antenas 1 e 2 nas cores das curvas n_1 e n_2
+    \foreach \x/\c in {-1.5/diagdark, -0.9/bcdfixo} {
+      \draw[\c, line width=1.2pt] (\x,2.85) -- (\x,3.25);
+      \draw[\c, line width=1.1pt, fill=\c!25] (\x,3.25) -- (\x-0.2,3.65) -- (\x+0.2,3.65) -- cycle;
+    }
+    \node[above, font=\small, diagdark] at (-1.5,3.7) {1};
+    \node[above, font=\small, bcdfixo] at (-0.9,3.7) {2};
+  \end{scope}
+  \node[anchor=west, InfBlack] at (5.0,3.5) {antennas};
+
+  % UE nao-alvo (celular vermelho)
+  \begin{scope}[shift={(-1.1,0.6)}, rotate=-12, scale=1.35]
+    \draw[line width=0.8pt, interf, fill=interffill, rounded corners=3pt] (-0.2,-0.38) rectangle (0.2,0.38);
+    \draw[line width=0.6pt, interf, fill=white, rounded corners=1pt] (-0.13,0.0) rectangle (0.13,0.27);
+    \foreach \r in {0.18,0.32}
+      \draw[line width=0.7pt, interf] ([shift={(150:\r)}]-0.2,0.38) arc (150:220:\r);
+  \end{scope}
+  \node[interf, below, align=center] at (-1.1,-0.05) {non-target UE\\sends $\overline s^{\,i}$};
+
+  % Canais ate as antenas 1 e 2
+  \draw[->, interf, dashed, line width=1pt] (-1.0,1.3) -- ($(a1)+(-0.05,-0.12)$) node[pos=0.6, above left] {$\overline h_1$};
+  \draw[->, interf, dashed, line width=1pt] (-0.7,1.2) -- ($(a2)+(0,-0.15)$) node[pos=0.6, below right] {$\overline h_2$};
+
+  \end{scope}
+
+  % Equacao do ruido em cima do desenho, alinhada ao titulo da coluna da direita
+  \node[anchor=north west, align=left, font=\normalsize, inner sep=0pt] (eqs) at (-1.9,5.2) {%
+    Noise at antenna $m$ ({\color{diagdark}$m=1$}, {\color{bcdfixo!85!black}$m=2$}, \dots):\\[6pt]
+    \quad $\displaystyle n_m^i = \underbrace{\color{interf}\overline h_m\,\overline s^{\,i}}_{\text{interference}} + \underbrace{\overline n_m^{\,i}}_{\text{thermal}}$};
+  % Nota do ruido termico embaixo do desenho
+  % FONTE: tese, FUNDAMENTACAO/ioth-snr.tex (eq:iot); zhao2025jsac paper.md:577
+  \node[anchor=north west, align=left, font=\footnotesize, text=InfBlack, inner sep=0pt] at (-1.9,-2.95) {Thermal noise: independent at each antenna.\\[4pt]
+    \textbf{IoTh (Interference over Thermal):} power of interference plus\\ thermal noise, over thermal noise power, in dB. Larger IoTh,\\ larger covariance \refcurta{2}.};
+
+  % Coluna da direita: amostras no tempo e produto n_1 n_2 (interferente_amostras.dat), mesma escala nos 3
+  \pgfplotsset{amostras/.style={scale only axis, width=6.6cm, height=2.0cm,
+      xmin=0.5, xmax=14.5, xtick={1,...,14}, xticklabels={1,,,,,,7,,,,,,,14},
+      ymin=-1.7, ymax=1.7, ytick={-1,0,1},
+      xmajorgrids, grid style={InfLightGray},
+      axis x line=bottom, axis y line=left, axis line style={InfGray, -},
+      tick label style={font=\tiny},
+      ylabel style={rotate=-90, font=\footnotesize}, clip=false}}
+  \node[anchor=west, align=left, font=\footnotesize] at (7.4,4.9) {Noise at each antenna, sample by sample ($i$)\\[1pt]
+    {\color{interf}Same $\overline s^{\,i}$ at both antennas: the noise rises and falls together}};
+  \begin{axis}[amostras, at={(8.5cm,2.2cm)}, ylabel={$n_1^i$}, ylabel style={text=diagdark}, xticklabels={}]
+    \draw[InfGray] (axis cs:0.5,0) -- (axis cs:14.5,0);
+    \addplot[diagdark, thick, mark=*, mark size=1.2pt] table[x=i, y=n1] {figuras/slides/interferente_amostras.dat};
+  \end{axis}
+  \begin{axis}[amostras, at={(8.5cm,-0.05cm)}, ylabel={$n_2^i$}, ylabel style={text=bcdfixo!85!black}]
+    \draw[InfGray] (axis cs:0.5,0) -- (axis cs:14.5,0);
+    \addplot[bcdfixo, thick, mark=square*, mark size=1.1pt] table[x=i, y=n2] {figuras/slides/interferente_amostras.dat};
+  \end{axis}
+  \node[anchor=west, font=\footnotesize] at (7.4,-0.8) {Product: mostly positive, covariance $=$ average of the products};
+  \begin{axis}[amostras, at={(8.5cm,-3.15cm)}, ylabel={$n_1^i\,n_2^i$}, xticklabels={}]
+    \draw[InfGray] (axis cs:0.5,0) -- (axis cs:14.5,0);
+    \addplot[InfBlack, thick, mark=*, mark size=1.2pt] table[x=i, y=p] {figuras/slides/interferente_amostras.dat};
+    \draw[thick, dashed, orange!80!black] (axis cs:0.5,0.44) -- (axis cs:14.5,0.44);
+    \node[anchor=north east, fill=white, inner sep=1pt, font=\footnotesize, text=orange!80!black] at (axis cs:14.5,-0.25) {average $= 0.44$};
+  \end{axis}
+  % Margem invisivel: mesma largura da versao anterior (559.8 pt), mesma escala no slide
+  \path ([xshift=-0.97cm]current bounding box.west) ([xshift=0.97cm]current bounding box.east);
+\end{tikzpicture}
