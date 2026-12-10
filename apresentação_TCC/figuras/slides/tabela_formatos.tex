@@ -1,0 +1,61 @@
+% FONTE: tese, RESULTADOS/formatos.tex:50-78 (Tabela tab:formatos-escolhidos); células iguais em sequência mescladas
+\begin{tikzpicture}[font=\scriptsize, x=1cm, y=1cm]
+  \def\w{1.2}   % largura de uma coluna de formato
+  \def\h{0.5}  % altura de uma linha
+  \def\xz{3.3}  % início da primeira coluna de formato
+  % bloco: coluna, primeira linha, última linha, texto
+  \newcommand{\bloco}[4]{%
+    \draw[InfBlack, line width=0.5pt, rounded corners=1.5pt]
+      (\xz+#1*\w-\w+0.05, -#2*\h+\h-0.025) rectangle (\xz+#1*\w-0.05, -#3*\h+0.025);
+    \node at (\xz+#1*\w-\w/2, {-(#2+#3-1)*\h/2}) {#4};}
+
+  % cabeçalho
+  \foreach \s [count=\i] in {1,2,3} {
+    \node[font=\scriptsize\bfseries] at (\xz+\i*4*\w-2*\w, 1.3) {BS setup \s};
+    \draw (\xz+\i*4*\w-4*\w+0.1, 1.1) -- (\xz+\i*4*\w-0.1, 1.1);
+    \node[font=\scriptsize\bfseries] at (\xz+\i*4*\w-3*\w, 0.85) {A to H};
+    \node[font=\scriptsize\bfseries] at (\xz+\i*4*\w-\w, 0.85) {A to D};
+    \draw (\xz+\i*4*\w-4*\w+0.1, 0.65) -- (\xz+\i*4*\w-2*\w-0.1, 0.65);
+    \draw (\xz+\i*4*\w-2*\w+0.1, 0.65) -- (\xz+\i*4*\w-0.1, 0.65);
+  }
+  \foreach \c in {1,3,...,11} {
+    \node[font=\scriptsize\bfseries] at (\xz+\c*\w-\w/2, 0.37) {3 dB};
+    \node[font=\scriptsize\bfseries] at (\xz+\c*\w+\w/2, 0.37) {0.1 dB};
+  }
+  \node[font=\scriptsize\bfseries, anchor=west] at (0, 0.37) {Test condition};
+  \draw[line width=0.8pt] (0, 1.6) -- (\xz+12*\w, 1.6);
+  \draw[line width=0.5pt] (0, 0.15) -- (\xz+12*\w, 0.15);
+  \draw[line width=0.8pt] (0, -6*\h-0.12) -- (\xz+12*\w, -6*\h-0.12);
+
+  % linhas: condições de teste, agrupadas por mobilidade
+  \foreach \n [count=\r] in {TDLA30-5, TDLA30-10, TDLA30-75, TDLC300-100, TDLA30-300, TDLB100-400}
+    \node[anchor=west] at (1.35, -\r*\h+\h/2) {\n};
+  \node[align=left, anchor=west] at (0, -1.5*\h) {Low\\ mobility};
+  \node[align=left, anchor=west] at (0, -4.5*\h) {High\\ mobility};
+  \draw[InfGray] (1.25, -0.06) -- (1.25, -3*\h+0.06);
+  \draw[InfGray] (1.25, -3*\h-0.06) -- (1.25, -6*\h+0.06);
+
+  % BS setup 1
+  \bloco{1}{1}{2}{$\langle 24,12\rangle$}
+  \bloco{1}{3}{3}{$\langle 22,12\rangle$}
+  \bloco{1}{4}{6}{$\langle 24,12\rangle$}
+  \bloco{2}{1}{6}{$\langle 26,12\rangle$}
+  \bloco{3}{1}{6}{$\langle 18,8\rangle$}
+  \bloco{4}{1}{2}{$\langle 22,12\rangle$}
+  \bloco{4}{3}{4}{$\langle 24,12\rangle$}
+  \bloco{4}{5}{5}{$\langle 22,12\rangle$}
+  \bloco{4}{6}{6}{$\langle 24,12\rangle$}
+  % BS setup 2
+  \bloco{5}{1}{3}{$\langle 26,12\rangle$}
+  \bloco{5}{4}{5}{$\langle 28,14\rangle$}
+  \bloco{5}{6}{6}{$\langle 26,12\rangle$}
+  \bloco{6}{1}{6}{$\langle 30,14\rangle^{*}$}
+  \bloco{7}{1}{6}{$\langle 22,12\rangle$}
+  \bloco{8}{1}{6}{$\langle 24,12\rangle$}
+  % BS setup 3
+  \bloco{9}{1}{6}{$\langle 24,12\rangle$}
+  \bloco{10}{1}{5}{$\langle 28,14\rangle$}
+  \bloco{10}{6}{6}{$\langle 30,14\rangle^{*}$}
+  \bloco{11}{1}{6}{$\langle 22,12\rangle$}
+  \bloco{12}{1}{6}{$\langle 24,12\rangle$}
+\end{tikzpicture}

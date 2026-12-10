@@ -1,38 +1,41 @@
 % FONTE: tese, METODOLOGIA/simulacao.tex (QuaDRiGa, simulador Python, inversa em ponto fixo), condicoes-teste.tex e formato.tex (aumento de SNR)
-\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+\begin{tikzpicture}[font=\small, >=Stealth, line width=0.6pt,
     tool/.style={draw=InfBlack, rounded corners=3pt, align=center, inner sep=4pt},
-    blk/.style={draw=diagdark, fill=diagfill, align=center, inner sep=3pt, minimum height=0.85cm},
-    inp/.style={InfBlack, align=center, font=\scriptsize}]
+    blk/.style={draw=diagdark, fill=diagfill, align=center, inner sep=3pt, minimum height=0.95cm},
+    inp/.style={InfBlack, align=center, font=\small}]
   % QuaDRiGa
-  \node[tool, minimum width=2.3cm, minimum height=1.9cm] (q) at (0,0) {\textbf{QuaDRiGa}\\(MATLAB)\\[4pt] channels\\ $\mathbf H$ and $\overline{\mathbf H}$};
+  \node[tool, minimum width=2.4cm, minimum height=2.1cm] (q) at (0,0) {\textbf{QuaDRiGa}\\(MATLAB)\\[4pt] channels\\ $\mathbf H$ and $\overline{\mathbf H}$};
   \node[inp, above=4pt of q] {$M$, $K$, $r$,\\ carrier frequency};
 
   % Simulador Python
-  \node[blk] (b1) at (3.5,0.55) {colored noise\\ ($\overline{\mathbf H}$, IoTh, SNR)};
-  \node[blk] (b2) at (3.5,-0.75) {$N$ noise samples,\\ 480 data symbols};
-  \node[blk, minimum width=2.3cm] (b3) at (6.6,-0.1) {equalizers\\[2pt] LMMSE, ZF,\\ BCD-MMSE};
+  \node[blk] (b1) at (3.55,0.6) {colored noise\\ ($\overline{\mathbf H}$, IoTh, SNR)};
+  \node[blk] (b2) at (3.55,-0.8) {$N$ noise samples,\\ 480 data symbols};
+  \node[blk, minimum width=2.4cm] (b3) at (6.75,-0.1) {equalizers\\[2pt] LMMSE, ZF,\\ BCD-MMSE};
   \draw[->] (b1) -- (b2);
   \draw[->] (b2.east) -- (b3.west |- b2.east);
+  % depois dos equalizadores: deteccao dos simbolos e SER (simulacao.tex, subsubsec:simul-python; simulador_detalhado.tex)
+  \node[blk, minimum width=2.4cm] (b4) at (9.85,-0.1) {symbol detection,\\[2pt] SER per realization\\ and SNR point};
+  \draw[->] (b3.east) -- (b4.west);
   \begin{scope}[on background layer]
-    \draw[InfBlack, rounded corners=3pt] (2.1,-1.6) rectangle (8.1,1.55);
+    \draw[InfBlack, rounded corners=3pt] (1.85,-1.65) rectangle ([xshift=0.3cm]b4.east |- 0,1.75);
   \end{scope}
-  \node[anchor=north west] at (2.1,1.55) {\textbf{Python simulator}};
-  \node[inp, anchor=south] at (5.1,1.6) {inputs: $C$, modulation, IoTh, SNR points\\ loop: 100 realizations $\times$ SNR points};
-  \draw[->] (q.east) -- (2.1,0);
+  \node[anchor=north west] at (1.85,1.75) {\textbf{Python simulator}};
+  \node[inp, anchor=south] at (6.75,1.8) {inputs: $C$, modulation, IoTh, SNR points\\ loop: 100 realizations $\times$ SNR points};
+  \draw[->] (q.east) -- (1.85,0);
 
   % SER
-  \node[blk, minimum width=1.9cm] (ser) at (10.9,-0.1) {SER curves\\ (average of the\\ 100 realizations)};
-  \draw[->] (b3.east) -- (ser.west);
+  \node[blk, minimum width=2.2cm] (ser) at (13.9,-0.1) {SER curves\\ (average of the\\ 100 realizations)};
+  \draw[->] (b4.east) -- (ser.west);
 
   % Inversa de G_c: duas versoes
-  \node[tool, draw=InfRed, text=InfRed] (c) at (7.45,-2.75) {\textbf{C++ with \texttt{ap\_fixed}}\\ $\mathbf G_c^{-1}$ in fixed\\ point $\langle W, I\rangle$};
-  \node[tool] (f) at (3.6,-2.75) {$\mathbf G_c^{-1}$ in 64-bit\\ floating point (reference)};
-  \draw[->, InfRed] ([xshift=16pt]b3.south) -- ([xshift=16pt]b3.south |- c.north) node[pos=0.75, left, InfRed] {$\mathbf G_c$};
-  \draw[<-, InfRed] ([xshift=27pt]b3.south) -- ([xshift=27pt]b3.south |- c.north) node[pos=0.75, right, InfRed] {$\mathbf G_c^{-1}$};
-  \draw[<->] ([xshift=-26pt]b3.south) |- (f.east);
+  \node[tool, draw=InfRed, text=InfRed] (c) at (7.5,-3.3) {\textbf{C++ with}\\ \textbf{\texttt{ap\_fixed}}\\[2pt] $\mathbf G_c^{-1}$ in fixed\\ point $\langle W, I\rangle$};
+  \node[tool] (f) at (3.3,-3.3) {$\mathbf G_c^{-1}$ in 64-bit\\ floating point (reference)};
+  \draw[->, InfRed] ([xshift=8pt]b3.south) -- ([xshift=8pt]b3.south |- c.north) node[pos=0.38, left=2pt, InfRed] {$\mathbf G_c$};
+  \draw[<-, InfRed] ([xshift=22pt]b3.south) -- ([xshift=22pt]b3.south |- c.north) node[pos=0.38, right=2pt, InfRed] {$\mathbf G_c^{-1}$};
+  \draw[<->] ([xshift=-24pt]b3.south) |- (f.east);
   \node[inp, anchor=north] at (c.south) {same inverse as the hardware};
 
   % Saida: aumento de SNR
-  \node[tool, minimum width=1.9cm] (snr) at (10.9,-2.75) {SNR increase\\ at $\mathrm{SER} = 10^{-2}$:\\ fixed point vs. reference};
+  \node[tool, minimum width=2.2cm] (snr) at (13.9,-3.3) {SNR increase\\ at $\mathrm{SER} = 10^{-2}$:\\ fixed point\\ vs. reference};
   \draw[->] (ser.south) -- (ser.south |- snr.north);
 \end{tikzpicture}

@@ -1,0 +1,73 @@
+% FONTE: tese, METODOLOGIA/simulacao.tex (figura simulacao_b); mesmo conteúdo, reorganizado em paisagem para o slide
+\begin{tikzpicture}[font=\scriptsize, >=Stealth, node distance=4mm,
+    box/.style={draw=diagdark, fill=diagfill, align=center, inner sep=3pt, text width=#1},
+    box/.default=2.5cm,
+    term/.style={draw=InfBlack, rounded corners=6pt, align=center, inner xsep=8pt, inner ysep=3pt},
+    inp/.style={draw=InfBlack, align=center, inner sep=3pt, text width=#1},
+    lab/.style={anchor=north west, font=\scriptsize\bfseries, inner sep=3pt},
+    grp/.style={font=\scriptsize\bfseries, inner sep=1pt},
+    seta/.style={->, draw=black, line width=0.6pt},
+    bus/.style={draw=black, line width=0.6pt}]
+
+  % Entrada, numa linha acima dos laços
+  \node[term] (ini) at (0,0) {Start};
+  \node[inp=4.6cm, right=5mm of ini] (ins) {\textbf{Inputs:} link configuration ($M$, $C$, $K$, IoTh, modulation), test condition ($N$, carrier frequency), SNR points, realizations, BCD-MMSE iterations};
+  \node[box=2.6cm, right=5mm of ins] (rd) {reads the channels $\mathbf H$ and $\overline{\mathbf H}$ (QuaDRiGa)};
+  \node[box=3.0cm, right=5mm of rd] (gen) {random generator (seed $= 0$): noise samples, symbols and noise};
+  \draw[seta] (ini) -- (ins);
+  \draw[seta] (ins) -- (rd);
+  \draw[seta] (rd) -- (gen);
+
+  % Laços: realizações por fora, pontos de SNR por dentro
+  \def\ytop{-1.35}
+  % Signal and noise
+  \node[box=2.6cm, anchor=north] (cov) at (1.4,\ytop-1.0) {colored noise covariance from $\overline{\mathbf H}$, IoTh and SNR};
+  \node[box=2.6cm, below=4mm of cov] (smp) {$N$ noise samples $\mathbf n^i$ ($M \times 1$ each)};
+  \draw[seta] (cov) -- (smp);
+  % Receiver
+  \node[box=2.4cm] (d1) at (5.4,\ytop-1.45) {\textbf{each DU:} Ledoit-Wolf estimate ($M_c \times M_c$)};
+  \node[box=1.9cm, right=4mm of d1] (d3) {BDAC-MMSE initialization};
+  \node[box=2.4cm, right=4mm of d3] (d4) {BCD-MMSE: $\mathbf G_c^{-1}$ in float64 or \textbf{fixed point}};
+  \node[box=2.4cm] (z1) at (5.4,\ytop-2.6) {ZF (does not use $\mathbf n^i$)};
+  \node[box=2.4cm] (c1) at (5.4,\ytop-3.6) {\textbf{centralized:} Ledoit-Wolf estimate ($M \times M$)};
+  \node[box=1.9cm, right=4mm of c1] (c3) {LMMSE};
+  \draw[seta] (d1) -- (d3);
+  \draw[seta] (d3) -- (d4);
+  \draw[seta] (c1) -- (c3);
+  % Evaluation
+  \node[box=2.6cm, anchor=north] (sym) at (15.1,\ytop-1.0) {480 symbols per UE: $\mathbf y = \mathbf H \mathbf s + \mathbf n$};
+  \node[box=2.6cm, below=4mm of sym] (ser) {each equalizer detects the symbols; SER of this realization and SNR};
+  \draw[seta] (sym) -- (ser);
+
+  % barramentos
+  \draw[bus] (smp.east) -- (smp.east -| 3.6,0);
+  \draw[bus] (d1 -| 3.6,0) -- (c1 -| 3.6,0);
+  \draw[seta] (d1 -| 3.6,0) -- (d1.west);
+  \draw[seta] (z1 -| 3.6,0) -- (z1.west);
+  \draw[seta] (c1 -| 3.6,0) -- (c1.west);
+  \draw[bus] (d4.east) -- (d4 -| 13.35,0);
+  \draw[bus] (z1.east) -- (z1 -| 13.35,0);
+  \draw[bus] (c3.east) -- (c3 -| 13.35,0);
+  \draw[bus] (d4 -| 13.35,0) -- (c3 -| 13.35,0);
+  \draw[seta] (sym.west -| 13.35,0) -- (sym.west);
+
+  % nomes dos grupos e molduras
+  \node[grp] at (1.4,\ytop-4.45) {Signal and noise};
+  \node[grp] at (8.2,\ytop-4.45) {Receiver};
+  \node[grp] at (15.1,\ytop-4.45) {Evaluation};
+  \begin{scope}[on background layer]
+    \draw[draw=InfBlack, rounded corners=3pt, fill=black!3] (-0.3,\ytop) rectangle (16.8,\ytop-4.95);
+    \draw[draw=InfBlack, rounded corners=3pt, fill=white] (-0.05,\ytop-0.45) rectangle (16.55,\ytop-4.75);
+  \end{scope}
+  \node[lab] at (-0.3,\ytop) {Monte Carlo loop: for each realization (100), with its $\mathbf H$ and $\overline{\mathbf H}$};
+  \node[lab, anchor=north east] at (16.55,\ytop-0.45) {for each SNR point (11)};
+  \draw[seta] (gen.south) |- ($(cov.north)+(0,0.25)$) -- (cov.north);
+
+  % Saída, numa linha abaixo dos laços
+  \node[box=2.6cm, anchor=north] (avg) at (15.1,\ytop-5.35) {average of the 100 SERs of each SNR point};
+  \node[box=2.2cm, left=5mm of avg] (crv) {SER $\times$ SNR curves};
+  \node[term, left=5mm of crv] (fim) {End};
+  \draw[seta] (ser.south) -- (avg.north);
+  \draw[seta] (avg) -- (crv);
+  \draw[seta] (crv) -- (fim);
+\end{tikzpicture}

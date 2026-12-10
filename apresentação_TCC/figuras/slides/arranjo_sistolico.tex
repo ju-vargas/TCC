@@ -1,0 +1,21 @@
+% FONTE: tese, FUNDAMENTACAO/fpga.tex (fig:sistolico-linear); Kastner et al. 2018, p. 126 (Fig. 6.7) e pp. 179-180 (Fig. 10.5)
+\begin{tikzpicture}[font=\footnotesize, >=Stealth,
+    pe/.style={draw=diagdark, fill=diagfill, rounded corners=2pt, minimum width=1.0cm, minimum height=0.75cm, inner sep=0pt},
+    seta/.style={->, draw=InfBlack}]
+  % laco que da origem ao arranjo
+  \node[draw=InfBlack, rounded corners=2pt, align=left, inner sep=5pt, font=\scriptsize\ttfamily] (cod) at (4.75,3.55)
+    {s = 0;\\for (k = 1; k <= 4; k++) \{\\\ \ \#pragma HLS unroll\\\ \ s += t[k];\\\}};
+  \def\dx{1.9}
+  \foreach \k in {1,...,4} {
+    \node[pe] (p\k) at (\k*\dx, 0) {PE};
+    \draw[seta] (\k*\dx, 1.0) node[above] {$t_{\k}$} -- (p\k.north);
+  }
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, draw=InfBlack] (8.1,1.6) -- (1.4,1.6)
+    node[midway, above=6pt, font=\scriptsize] {\texttt{unroll}: one PE per iteration};
+  \draw[seta] (0.25, 0) node[left] {$s_0 = 0$} -- (p1.west);
+  \foreach \k in {1,...,3} {
+    \pgfmathtruncatemacro{\kp}{\k+1}
+    \draw[seta] (p\k.east) -- node[below] {$s_{\k}$} (p\kp.west);
+  }
+  \draw[seta] (p4.east) -- ++(0.7, 0) node[right] {$s_4$};
+\end{tikzpicture}

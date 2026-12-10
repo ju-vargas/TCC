@@ -8,11 +8,18 @@
   \def\bw{1.05}\def\bh{0.33}\def\px{0.55}\def\py{5.15}
   \draw[->, line width=0.7pt] (\px-0.25,\py-0.15) -- (\px+4*\bw+0.5,\py-0.15) node[below left] {Time};
   \draw[->, line width=0.7pt] (\px-0.25,\py-0.15) -- (\px-0.25,\py+6*\bh+0.35) node[above right] {Frequency};
-  \fill[black!12] (\px+1*\bw,\py) rectangle ++(\bw,\bh);
+  % mesma janela T_c em todos os PRBs (coluna clara); bloco ampliado mais escuro
+  \fill[black!6] (\px+1*\bw,\py) rectangle ++(\bw,6*\bh);
+  \fill[black!18] (\px+1*\bw,\py) rectangle ++(\bw,\bh);
+  \draw[decorate, decoration={brace, amplitude=4pt}, line width=0.5pt] (\px+1*\bw,\py+6*\bh+0.05) -- (\px+2*\bw,\py+6*\bh+0.05)
+    node[midway, above=4pt] {$T_c$};
   \foreach \i in {0,...,3} \foreach \j in {0,...,5}
     \draw[black!60, line width=0.4pt] (\px+\i*\bw,\py+\j*\bh) rectangle ++(\bw,\bh);
   \draw[densely dashed, InfBlack, line width=0.9pt] (\px+1*\bw,\py) rectangle ++(\bw,\bh);
   \node at (\px+4*\bw+0.3,\py+3*\bh) {$\cdots$};
+  % N_PRB ate 275 PRBs na frequencia, cada um com seu bloco em cada T_c (simbolos.tex; 3gpp-ts38211)
+  \draw[decorate, decoration={brace, amplitude=4pt}, line width=0.5pt] (\px+4*\bw+0.7,\py+6*\bh) -- (\px+4*\bw+0.7,\py)
+    node[midway, right=5pt, align=left] {$N_{\text{PRB}} \leq 275$:\\one block per\\PRB in each $T_c$};
   \node[anchor=east, align=right] (cb) at (\px-0.45,\py+3*\bh) {coherence block:\\1 PRB during $T_c$};
   \draw[->, black!75, line width=0.6pt] (cb.south east) to[out=-30, in=180] (\px+1*\bw-0.05,\py+0.5*\bh);
 
@@ -27,7 +34,7 @@
   \draw[black!80, line width=0.6pt] (0,0) rectangle (14*\w,12*\w);
   \foreach \s in {0,2,3,10,11,13} \node[below, font=\scriptsize] at (\s*\w+\w/2,0) {\s};
   \node[below] at (7*\w,-0.3) {OFDM symbol in the slot (14 symbols)};
-  \node[anchor=north east, align=right, font=\scriptsize, text=InfGray, inner sep=0pt] at (14*\w,-0.95) {Source: adapted from [9];\\DM-RS positions from [8]};
+  \node[anchor=north east, align=right, font=\scriptsize, text=InfGray, inner sep=0pt] at (14*\w,-0.95) {Source: adapted from [9];\\DM-RS positions from [8];\\275 PRBs from [8]};
   \draw[decorate, decoration={brace, amplitude=4pt, mirror}, line width=0.5pt] (-0.12,12*\w) -- (-0.12,0)
     node[midway, left=5pt, align=right] {1 PRB:\\12 subcarriers};
 
@@ -42,6 +49,6 @@
   \node[right, align=left] at (14*\w+0.85,9*\w+0.15) {DM-RS RE:\\noise sample};
   \draw[black!45, line width=0.4pt] (14*\w+0.5,6.5*\w) rectangle ++(0.3,0.3);
   \node[right, align=left] at (14*\w+0.85,6.5*\w+0.15) {data RE};
-  \node[right, align=left] at (14*\w+0.45,3.5*\w) {inside $T_c$:\\$N = 2 \times 12 = 24$};
+  \node[right, align=left] at (14*\w+0.45,3.5*\w) {in this PRB,\\inside $T_c$:\\$N = 2 \times 12 = 24$};
 
 \end{tikzpicture}

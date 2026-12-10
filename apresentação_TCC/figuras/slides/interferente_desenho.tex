@@ -1,0 +1,47 @@
+% FONTE: tese, FUNDAMENTACAO/covariancia.tex (eq:modelo-interferencia); torre e celular de src/uplink_celula_unica.tex.
+\begin{tikzpicture}[font=\Large, >={Stealth[length=5pt]}]
+  \begin{scope}[scale=1.1, transform shape]
+  % Torre com arranjo de antenas (como no slide do modelo de uplink)
+  \begin{scope}[shift={(3.1,-0.3)}, scale=1.15, line width=0.9pt]
+    \draw (-0.7,0) -- (-0.12,2.6) (0.7,0) -- (0.12,2.6);
+    \foreach \ya/\yb in {0/0.5,0.5/1.0,1.0/1.5,1.5/2.0,2.0/2.6} {
+      \pgfmathsetmacro{\xa}{0.7-0.58*\ya/2.6}
+      \pgfmathsetmacro{\xb}{0.7-0.58*\yb/2.6}
+      \draw[line width=0.5pt] (-\xa,\ya) -- (\xb,\yb) (\xa,\ya) -- (-\xb,\yb) (-\xb,\yb) -- (\xb,\yb);
+    }
+    \draw (0,2.6) -- (0,2.85);
+    \draw (0,2.95) circle (0.1);
+    \draw (-1.6,2.85) -- (1.6,2.85);
+    \foreach \x in {-1.5,-0.9,0.9,1.5} {
+      \draw (\x,2.85) -- (\x,3.25);
+      \draw[line width=0.7pt] (\x,3.25) -- (\x-0.2,3.65) -- (\x+0.2,3.65) -- cycle;
+    }
+    \node at (0,3.35) {$\cdots$};
+    \coordinate (a1) at (-1.5,3.45);
+    \coordinate (a2) at (-0.9,3.45);
+    % antenas 1 e 2 nas cores das curvas n_1 e n_2
+    \foreach \x/\c in {-1.5/diagdark, -0.9/bcdfixo} {
+      \draw[\c, line width=1.2pt] (\x,2.85) -- (\x,3.25);
+      \draw[\c, line width=1.1pt, fill=\c!25] (\x,3.25) -- (\x-0.2,3.65) -- (\x+0.2,3.65) -- cycle;
+    }
+    \node[above, font=\Large, diagdark] at (-1.5,3.7) {1};
+    \node[above, font=\Large, bcdfixo] at (-0.9,3.7) {2};
+  \end{scope}
+  \node[anchor=west, InfBlack] at (5.0,3.5) {antennas};
+
+  % UE nao-alvo (celular vermelho)
+  \begin{scope}[shift={(-1.1,0.6)}, rotate=-12, scale=1.35]
+    \draw[line width=0.8pt, interf, fill=interffill, rounded corners=3pt] (-0.2,-0.38) rectangle (0.2,0.38);
+    \draw[line width=0.6pt, interf, fill=white, rounded corners=1pt] (-0.13,0.0) rectangle (0.13,0.27);
+    \foreach \r in {0.18,0.32}
+      \draw[line width=0.7pt, interf] ([shift={(150:\r)}]-0.2,0.38) arc (150:220:\r);
+  \end{scope}
+  \node[interf, below, align=center] at (-1.1,-0.05) {non-target UE\\sends $\overline s^{\,i}$};
+
+  % Canais ate as antenas 1 e 2
+  \draw[->, interf, dashed, line width=1pt] (-1.0,1.3) -- ($(a1)+(-0.05,-0.12)$) node[pos=0.6, above left] {$\overline h_1$};
+  \draw[->, interf, dashed, line width=1pt] (-0.7,1.2) -- ($(a2)+(0,-0.15)$) node[pos=0.6, below right] {$\overline h_2$};
+
+  \end{scope}
+
+\end{tikzpicture}

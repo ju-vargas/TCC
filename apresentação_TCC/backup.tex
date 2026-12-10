@@ -1,0 +1,114 @@
+% Slides de backup da defesa, em PDF a parte (backup.pdf). Mesmo preambulo de main.tex.
+% As referencias [n] seguem a numeracao dos slides Key References e Other References de main.tex.
+\input{preambulo_slides}
+
+\begin{document}
+
+% FONTE: tese, FUNDAMENTACAO/fpga.tex:30-57 (Tabela 2.3, ug1399)
+\begin{frame}
+  \frametitle{Backup: HLS and \texttt{ap\_fixed} Modes}
+  {\centering\scriptsize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Quantization mode} & \textbf{Behavior (fractional bits)} \\
+    \midrule
+    \texttt{AP\_TRN} & discards the least significant bits; rounds toward $-\infty$ \\
+    \texttt{AP\_TRN\_ZERO} & rounds toward zero \\
+    \texttt{AP\_RND} & nearest value; on a tie, toward $+\infty$ \\
+    \texttt{AP\_RND\_ZERO} & nearest value; on a tie, toward zero \\
+    \texttt{AP\_RND\_MIN\_INF} & nearest value; on a tie, toward $-\infty$ \\
+    \texttt{AP\_RND\_INF} & nearest value; on a tie, away from zero \\
+    \texttt{AP\_RND\_CONV} & nearest value; on a tie, to the even value \\
+    \midrule
+    \textbf{Overflow mode} & \textbf{Behavior (integer bits)} \\
+    \midrule
+    \texttt{AP\_SAT} & saturates at the largest or smallest representable value \\
+    \texttt{AP\_SAT\_ZERO} & sets the result to zero \\
+    \texttt{AP\_SAT\_SYM} & saturates symmetrically \\
+    \texttt{AP\_WRAP} & discards the most significant bits (two's complement wraparound) \\
+    \texttt{AP\_WRAP\_SM} & discards the same bits, in sign-magnitude \\
+    \bottomrule
+  \end{tabular}\par}
+  \fonte{Source: [12]}
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/formato.tex:98 (35 combinações nos 10 formatos), :106 (uma combinação por BS setup;
+%        um circuito tem uma só) e :108-118 (critérios, nesta ordem)
+\begin{frame}
+  \frametitle{Backup: Choice of the Mode Combination}
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{Validation:} the 10 formats were simulated with the 35 mode combinations in the 24 link configurations and the 5 test conditions.
+    \item \textbf{One per BS setup:} a circuit has a single mode combination, so the architectures of all test conditions use it.
+  \end{itemize}}
+  \vspace{4pt}
+  {\small\textbf{Criteria, in this order:}
+  \begin{enumerate}\setlength{\itemsep}{1pt}
+    \item the most cases within the 3 dB threshold;
+    \item the lowest resource usage;
+    \item the quantization mode \texttt{AP\_RND\_ZERO};
+    \item the smallest SNR increase in the worst case;
+    \item the order of the mode combinations in the \texttt{ap\_fixed} table.
+  \end{enumerate}}
+  \fonte{Source: the author}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/rcc-local.tex e covariancia.tex (eq:Rn)
+\begin{frame}
+  \frametitle{Backup: Covariance with Complex Noise}
+  \diagrama{covariancia_complexa}
+\end{frame}
+
+% FONTE: tese, figura simulacao_b (METODOLOGIA/simulacao.tex), reorganizada em figuras/slides/simulador_detalhado.tex
+\begin{frame}
+  \frametitle{Backup: Detailed Simulator Flow}
+  \diagrama[0.78]{simulador_detalhado}
+\end{frame}
+
+% FONTE: tese, figura etapas_dominantes (RESULTADOS/hardware.tex); etapas_dominantes_data.csv via graficos_slides.py
+\begin{frame}
+  \frametitle{Backup: Share of Each Inversion Step}
+  \fig{etapas}
+  \fonte{Source: the author}
+\end{frame}
+
+% FONTE: tese, figura quadrantes_cond_g3 (RESULTADOS/compromisso.tex); quadrantes_cond_g3_data.csv via graficos_slides.py
+\begin{frame}
+  \frametitle{Backup: Energy, BS Setup 3}
+  \fig{quadrantes_energia_g3}
+  \fonte{Source: the author}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Backup: Power, BS Setup 3}
+  \fig{quadrantes_potencia_g3}
+  \fonte{Source: the author}
+\end{frame}
+
+% FONTE: tese, figura perfis_mobilidade_formatos (RESULTADOS/formatos.tex:140); aumento_snr_perfis_data.csv via graficos_slides.py
+\begin{frame}
+  \frametitle{Backup: Mobility Profiles}
+  \fig{perfis}
+  \fonte{Source: the author}
+\end{frame}
+
+% FONTE: tese, figura curvas_ser_grupos_range_C300 (RESULTADOS/formatos.tex), via figuras/scripts/curvas_ser_slide.py
+\begin{frame}
+  \frametitle{Backup: SER Curves, BS Setup 1}
+  \fig{curvas_ser_backup_g1}
+  \fonte{Source: the author, test condition TDLC300-100}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Backup: SER Curves, BS Setup 2}
+  \fig{curvas_ser_backup_g2}
+  \fonte{Source: the author, test condition TDLC300-100}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Backup: SER Curves, BS Setup 3}
+  \fig{curvas_ser_backup_g3}
+  \fonte{Source: the author, test condition TDLC300-100}
+\end{frame}
+
+\end{document}

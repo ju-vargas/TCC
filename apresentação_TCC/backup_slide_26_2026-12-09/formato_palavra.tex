@@ -1,0 +1,37 @@
+% FONTE: tese, METODOLOGIA/formato.tex (real e imaginário com o mesmo formato; parte inteira pela maior |parte|,
+%        fracionária pelo condicionamento), FUNDAMENTACAO/fpga.tex (<W, I>, F = W - I; overflow e arredondamento),
+%        bcd-calculo.tex (eq:Gc); formato.tex: autovalor pequeno, perto de singular, depende mais de F;
+%        condicionamento.tex (osinsky2023 p. 1603: ligado à razão interferência/ruído)
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \def\bw{0.44}
+  % G_c
+  \node at (12*\bw,1.75) {$\mathbf G_c = E_s\mathbf H_c\mathbf H_c^H + \hat{\mathbf R}_{cc}$\quad ($M_c \times M_c$, one per PRB)};
+
+  % Palavra <W, I>: parte real e imaginaria de cada elemento
+  \foreach \y/\lab in {0/real part, -0.6/imaginary part} {
+    \node[anchor=east] at (-0.1,\y+0.2) {\lab};
+    \foreach \b in {0,...,23} {
+      \ifnum\b<12
+        \filldraw[draw=diagdark, fill=diagfill] (\b*\bw,\y) rectangle ++(\bw,0.4);
+      \else
+        \filldraw[draw=InfGray, fill=InfLightGray!35] (\b*\bw,\y) rectangle ++(\bw,0.4);
+      \fi
+    }
+    \fill[InfBlack] (12*\bw-0.015,\y-0.08) rectangle ++(0.03,0.56);
+  }
+  \node[anchor=west] at (24*\bw+0.3,-0.1) {$\langle W, I\rangle$};
+  \draw[decorate, decoration={brace, amplitude=5pt}, diagdark, thick] (0.03,0.55) -- (12*\bw-0.03,0.55)
+    node[midway, above=6pt, text=InfBlack] {$I$ integer bits};
+  \draw[decorate, decoration={brace, amplitude=5pt}, InfGray, thick] (12*\bw+0.03,0.55) -- (24*\bw-0.03,0.55)
+    node[midway, above=6pt, text=InfBlack] {$F = W - I$ fractional bits};
+
+  % O que de G_c define cada parte
+  % FONTE: RESULTADOS/setup_simulacao.tex (E_s = 1, sigma^2 pelo SNR; r beta pela IoTh): elementos de R_cc
+  %        escalam com r beta + sigma^2; osinsky2023 p. 1603 (interferência alta, erro da inversa grande)
+  \node[anchor=north, align=center, text width=4.5cm, draw=diagdark, thick, rounded corners=2pt, inner sep=5pt]
+    (ri) at (6*\bw,-1.15) {more bits when the\\ \textbf{noise plus interference}\\ power is larger\\ (low SNR, high IoTh)};
+  \node[anchor=north, align=center, text width=4.5cm, draw=InfGray, thick, rounded corners=2pt, inner sep=5pt]
+    (rf) at (18*\bw,-1.15) {more bits when the \textbf{IoTh}\\ is larger: the rounding error\\ of the inversion grows [15]};
+  \draw[->, diagdark, thick] (ri.north) -- (6*\bw,-0.65);
+  \draw[->, InfGray, thick] (rf.north) -- (18*\bw,-0.65);
+\end{tikzpicture}

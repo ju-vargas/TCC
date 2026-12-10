@@ -1,0 +1,27 @@
+% FONTE: amostras ilustrativas (interferente_amostras.dat): s ~ N(0,1), h1 = 1, h2 = 0.85, sigma = 0.3, semente 7, valores reais; media de n1*n2 = 0.44.
+\begin{tikzpicture}[font=\small]
+  % Coluna da direita: amostras no tempo e produto n_1 n_2 (interferente_amostras.dat), mesma escala nos 3
+  \pgfplotsset{amostras/.style={scale only axis, width=5.0cm, height=1.7cm,
+      xmin=0.5, xmax=14.5, xtick={1,...,14}, xticklabels={1,,,,,,7,,,,,,,14},
+      ymin=-1.7, ymax=1.7, ytick={-1,0,1},
+      xmajorgrids, grid style={InfLightGray},
+      axis x line=bottom, axis y line=left, axis line style={InfGray, -},
+      tick label style={font=\small},
+      ylabel style={rotate=-90, font=\normalsize}, clip=false}}
+  \node[anchor=west, align=left, font=\normalsize] at (7.4,4.4) {Noise at each antenna, sample by sample ($i$)};
+  \begin{axis}[amostras, at={(8.5cm,2.2cm)}, ylabel={$n_1^i$}, xticklabels={}]
+    \draw[InfGray] (axis cs:0.5,0) -- (axis cs:14.5,0);
+    \addplot[diagdark, thick, mark=*, mark size=1.2pt] table[x=i, y=n1] {figuras/slides/interferente_amostras.dat};
+  \end{axis}
+  \begin{axis}[amostras, at={(8.5cm,-0.05cm)}, ylabel={$n_2^i$}]
+    \draw[InfGray] (axis cs:0.5,0) -- (axis cs:14.5,0);
+    \addplot[bcdfixo, thick, mark=square*, mark size=1.1pt] table[x=i, y=n2] {figuras/slides/interferente_amostras.dat};
+  \end{axis}
+  \node[anchor=west, align=left, font=\normalsize] at (7.4,-0.85) {Covariance $=$ average of the products};
+  \begin{axis}[amostras, at={(8.5cm,-3.05cm)}, ylabel={$n_1^i\,n_2^i$}, xticklabels={}]
+    \draw[InfGray] (axis cs:0.5,0) -- (axis cs:14.5,0);
+    \addplot[InfBlack, thick, mark=*, mark size=1.2pt] table[x=i, y=p] {figuras/slides/interferente_amostras.dat};
+    \draw[thick, dashed, orange!80!black] (axis cs:0.5,0.44) -- (axis cs:14.5,0.44);
+    \node[anchor=north east, fill=white, inner sep=1pt, font=\normalsize, text=orange!80!black] at (axis cs:14.5,-0.25) {average $= 0.44$};
+  \end{axis}
+\end{tikzpicture}

@@ -1,0 +1,69 @@
+% Preambulo comum de main.tex (apresentacao) e backup.tex (slides de backup, PDF a parte)
+\documentclass[aspectratio=169]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta, positioning, calc, backgrounds, decorations.pathreplacing, matrix}
+
+\usetheme{Inf}
+
+% Cores dos diagramas (as mesmas das figuras da tese)
+\definecolor{diagfill}{HTML}{CDE2FB}
+\definecolor{diagdark}{HTML}{0D366B}
+% Cores das curvas de SER (software/testes/MANUAL_GRAFICOS.md, seção 3)
+\definecolor{bcdfixo}{HTML}{EDA100}
+\definecolor{casoescolhido}{HTML}{8E24AA}
+\definecolor{inkprimary}{HTML}{0B0B0B}
+\definecolor{interf}{HTML}{C0504D}% UE nao-alvo (slides de covariancia)
+\definecolor{interffill}{HTML}{F4D9D8}
+
+\graphicspath{{figuras/}{figuras/graficos/}{figuras/resultados/}}
+
+% Figura que ocupa a area util do slide
+\newcommand{\fig}[2][0.78]{%
+  \centering\includegraphics[width=\linewidth,height=#1\textheight,keepaspectratio]{#2}}
+
+% Diagrama TikZ de figuras/slides/, ampliado ate a area util do slide
+\newcommand{\diagrama}[2][0.8]{%
+  \centering\adjustbox{max width=\linewidth, max height=#1\textheight, min width=0.9\linewidth}{\input{figuras/slides/#2}}}
+
+% Bullets a esquerda e figura/tabela a direita, mesmo tamanho nos slides 15-18
+\newcommand{\textoefig}[2]{%
+  \begin{columns}[c]
+    \begin{column}{0.42\textwidth}
+      \footnotesize\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{6pt}#1\end{itemize}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \centering #2
+    \end{column}
+  \end{columns}}
+\newcommand{\figdireita}[2][0.7]{\makebox[\linewidth]{\scalebox{#1}{\input{figuras/slides/#2}}}}% escala comum; rn_blocos usa 0.85
+
+% Fonte de imagem, embaixo da figura (numero da referencia do slide Key References)
+\newcommand{\fonte}[1]{\par\vspace{2pt}{\hfill\scriptsize\color{InfGray} #1}}
+
+% Referencia no texto do slide: so o numero, lista no slide Key References
+\newcommand{\refcurta}[1]{{\footnotesize[#1]}}
+
+% Titulo da figura, uma linha acima dela
+\newcommand{\figtitulo}[1]{{\raggedright\small #1\par}\vspace{14pt}}
+
+% Espaco reservado para um diagrama novo
+\newcommand{\novodiagrama}[1]{%
+  \centering
+  \fbox{\parbox[c][0.6\textheight][c]{0.85\linewidth}{\centering\color{InfGray}\small NEW DIAGRAM\\[4pt] #1}}}
+
+\title{Hardware Accelerator for Matrix Inversion in Decentralized Massive MIMO LMMSE Equalization Under Colored Noise}
+\author{Juliana Rodrigues de Vargas}
+\advisor{Prof.~Dr.~Gabriel Luca Nazar}
+\institute{Instituto de Informática --- UFRGS}
+\date{December 10, 2026}
+

@@ -1,0 +1,690 @@
+\input{preambulo_slides}
+
+\begin{document}
+
+\InfTitlePage
+
+% Agenda: seções na ordem do sumário, com os assuntos de cada uma
+\begin{frame}
+  \frametitle{Agenda}
+  \setlength{\leftmargini}{1.6em}\setlength{\leftmarginii}{1.1em}
+  \begin{columns}[t]
+    \begin{column}{0.5\textwidth}
+      \begin{enumerate}\setlength{\itemsep}{8pt}
+        \item Introduction
+          {\footnotesize\begin{itemize}\setlength{\itemsep}{1pt}
+            \item Massive MIMO and decentralized equalization
+            \item Goal
+          \end{itemize}}
+        \item Background \& Related Work
+          {\footnotesize\begin{itemize}\setlength{\itemsep}{1pt}
+            \item Uplink and colored noise
+            \item Decentralized LMMSE equalization
+            \item FPGA design with HLS
+          \end{itemize}}
+        \item Methodology
+          {\footnotesize\begin{itemize}\setlength{\itemsep}{1pt}
+            \item Link configurations and test conditions
+            \item Fixed-point format selection
+            \item Hardware architectures
+          \end{itemize}}
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{enumerate}\setcounter{enumi}{3}\setlength{\itemsep}{8pt}
+        \item Results
+          {\footnotesize\begin{itemize}\setlength{\itemsep}{1pt}
+            \item Selected fixed-point formats
+            \item Throughput, resources, power and energy
+            \item Delay
+          \end{itemize}}
+        \item Conclusion
+          {\footnotesize\begin{itemize}\setlength{\itemsep}{1pt}
+            \item Future work
+          \end{itemize}}
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+
+% FONTE: tese, INTRODUCAO.tex (5G/6G, massive MIMO) e FUNDAMENTACAO/modelo-de-sistema.tex:1,4 (uplink, M e K)
+\begin{frame}
+  \frametitle{Massive MIMO}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \item 5G and 6G demand ever higher spectral efficiency and data throughput.
+        \item Massive Multi-User Multiple-Input Multiple-Output (MIMO) is a key enabling technology for 5G and beyond.
+        \item The base station (BS) has hundreds of antennas and serves multiple users (User Equipments, UEs) at the same time.
+        \item Uplink: transmission from the UEs to their BS.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering\includegraphics[width=\linewidth,height=0.7\textheight,keepaspectratio]{foto_antena_mimo}
+      % FONTE: telit.com/blog/beamforming-massive-mimo-5g-technology
+      \fonte{Source: [1]}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% FONTE: tese, INTRODUCAO.tex (AWGN diagonal, UEs nao-alvo, ruido colorido, custo cubico, DBP, BCD-MMSE,
+%   FPGA, contribuicoes; LMMSE near-optimal: zhao2025jsac); FUNDAMENTACAO/modelo-de-sistema.tex (equalizacao)
+\begin{frame}
+  \frametitle{Motivation}
+  \begin{itemize}
+    \item \textbf{Equalization:} the BS estimates the transmitted symbols of each UE from the signals received at all its antennas.
+    \item \textbf{Received signal:} includes both the desired signals and noise:
+      \begin{itemize}
+        \item Additive White Gaussian Noise (AWGN).
+        \item Inter-cell interference from non-target UEs \refcurta{2}.
+      \end{itemize}
+    \item \textbf{Linear Minimum Mean-Square Error (LMMSE) equalization:} widely adopted for its near-optimal performance \refcurta{2}, it accounts for the channel and the noise statistics through a matrix inversion.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Decentralized Equalization}
+  \begin{itemize}
+    \item \textbf{Computational cost:} LMMSE matrix inversion requires $O(n^3)$ operations for $n$ antennas.
+    \item \textbf{Decentralized Baseband Processing (DBP):}
+      \begin{itemize}
+        \item Antennas are divided into clusters, each processed by a Distributed Unit (DU).
+        \item Each DU inverts a smaller matrix.
+      \end{itemize}
+    \item \textbf{BCD-MMSE:} extends decentralized LMMSE equalization to account for interference from non-target UEs, beyond the AWGN-only assumption of earlier methods \refcurta{2, 3}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Goal}
+  \begin{itemize}
+    \item \textbf{This work:} a fixed-point FPGA accelerator for the matrix inversion in BCD-MMSE, evaluated in terms of hardware resource usage and uplink quality.
+  \end{itemize}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Background \& Related Work}
+
+\begin{frame}[plain,noframenumbering]
+  \sectionpage
+\end{frame}
+
+% FONTE: tese, figura constelacoes (FUNDAMENTACAO/simbolos.tex); ondas em src/constelacoes_slide.tex
+\begin{frame}
+  \frametitle{QPSK and 16-QAM}
+  {\centering\small Each symbol sets the phase (QPSK) or the amplitude and phase (16-QAM) of the wave.\par}
+  \vspace{6pt}
+  \fig[0.74]{constelacoes_slide}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/simbolos.tex (subsubsec:grade-recursos: OFDM, subportadoras, tse-viswanath)
+\begin{frame}
+  \frametitle{Orthogonal Frequency Division Multiplexing}
+  {\centering\small OFDM: one symbol per orthogonal subcarrier \refcurta{4}.\par}
+  \vspace{4pt}
+  \fig[0.75]{ofdm_subportadoras}
+\end{frame}
+
+% FONTE: figuras/refs_imagens.txt (mimo-1-cell.png e multi-cell-mimo.png); src/uplink_multicelula.tex
+\begin{frame}
+  \frametitle{Massive MIMO Uplink}
+  \figtitulo{Uplink with interference from UEs in neighboring cells}
+  % largura natural 572.6 pt; o slide seguinte usa a mesma escala
+  {\centering\includegraphics[width=\linewidth]{uplink_multicelula}\par}
+  \fonte{Source: adapted from [5, 6]}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/covariancia.tex:31 (UEs nao-alvo na mesma celula); zhao2025jsac paper.md:33, 577
+\begin{frame}
+  \frametitle{Uplink Model of This Work}
+  \figtitulo{Non-target UEs placed in the same cell as the target UEs}
+  % mesma escala do slide anterior: 384.1/572.6 da largura
+  {\centering\begin{minipage}{0.6708\linewidth}
+    \includegraphics[width=\linewidth]{uplink_celula_unica}
+    \fonte{Source: adapted from [5]; model from [2]}
+  \end{minipage}\par}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/modelo-de-sistema.tex (subsec:uplink)
+\begin{frame}
+  \frametitle{Uplink Processing}
+  \diagrama{uplink_etapas}
+\end{frame}
+
+
+% FONTE: tese, FUNDAMENTACAO/covariancia.tex (eq:modelo-interferencia, eq:Rn) com M = 2 e r = 1
+\begin{frame}
+  \frametitle{Covariance From a Non-Target UE}
+  % FONTE: tese, FUNDAMENTACAO/ioth-snr.tex (eq:iot); zhao2025jsac paper.md:577; covariancia.tex (eq:modelo-interferencia)
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      {\footnotesize\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{4pt}
+        \item \textbf{Thermal noise:} independent at each antenna.
+        \item \textbf{IoTh (Interference over Thermal):} power of interference plus thermal noise, over thermal noise power, in dB. Larger IoTh, larger covariance \refcurta{2}.
+      \end{itemize}}
+      \vspace{2pt}
+      {\centering\adjustbox{max width=\linewidth, max height=0.33\textheight}{\input{figuras/slides/interferente_desenho}}\par}
+      \vspace{4pt}
+      {\footnotesize Noise at antenna $m$ ({\color{diagdark}$m=1$}, {\color{bcdfixo!85!black}$m=2$}, \dots):\par
+      \vspace{2pt}
+      $\displaystyle n_m^i = \underbrace{\color{interf}\overline h_m\,\overline s^{\,i}}_{\text{interference}} + \underbrace{\overline n_m^{\,i}}_{\text{thermal}}$\par}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering\adjustbox{max width=\linewidth, max height=0.78\textheight}{\input{figuras/slides/interferente_amostras_graf}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Variance and Covariance}
+  \textoefig{
+    \item \textbf{Point:} one sample $i$, at $(n_1^i,\, n_2^i)$.
+    \item \textbf{Covariance:} average of $n_1^i\, n_2^i$.
+    \item \textbf{Diagonal of $\mathbf R_n$:} noise power at each antenna.
+    \item \textbf{Off-diagonal:} \colorbox{orange!40}{covariance}.  }{\figdireita{variancia_covariancia}}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/bloco-coerencia.tex e amostras-tc.tex (figuras bloco_coerencia, prb_dmrs e dmrs_n)
+\begin{frame}
+  \frametitle{Noise Samples per PRB}
+  \textoefig{
+    \item \textbf{Coherence block:} over 1 Physical Resource Block (PRB) and a time $T_c$, the channels and $\mathbf R_n$ stay constant \refcurta{2}.
+    \item \textbf{Noise samples:} Resource Elements (REs) of the Demodulation Reference Signal (DM-RS), the pilot that the UEs send; at most 48 per PRB per slot \refcurta{8}.
+    \item \textbf{$N$:} DM-RS REs inside the same $T_c$ as the data symbol.
+    \item \textbf{Shorter $T_c$:} fewer DM-RS REs inside it, smaller $N$.
+  }{\figdireita{amostras_ruido}}
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/condicoes-teste.tex; FUNDAMENTACAO/amostras-tc.tex (N depende de T_c) (Tabela tab:condicoes_teste: TDLA30-10 3.1 km/h, TDLA30-300 11.6 km/h, TDLC300-100 30.8 km/h)
+\begin{frame}
+  \frametitle{Test Conditions and UE Speed}
+  {\footnotesize\setlength{\leftmargini}{1.1em}\begin{itemize}
+    \item \textbf{Test condition:} 3GPP channel model, with a UE speed and a carrier frequency~\refcurta{4,~10}.
+    \item \textbf{$N$:} depends on the test condition, because the UE speed and the carrier frequency change $T_c$~\refcurta{4}.
+  \end{itemize}}
+  \vspace{6pt}
+  \centering
+  \begin{tabular}{ccc}
+    \footnotesize TDLA30-10, 3.1 km/h & \footnotesize TDLA30-300, 11.6 km/h & \footnotesize TDLC300-100, 30.8 km/h \\[1pt]
+    \includegraphics[width=0.3\textwidth]{figuras/pessoa-andando.jpg} &
+    \includegraphics[width=0.3\textwidth]{figuras/pessoa-correndo-conv.jpg} &
+    \includegraphics[width=0.3\textwidth]{figuras/pessoa-carro.jpg}
+  \end{tabular}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/dbp.tex, equalizacao.tex, bcd.tex, bcd-calculo.tex
+\begin{frame}
+  \frametitle{Centralized and Decentralized Equalization}
+  \diagrama{dbp_topologias}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/rcc-local.tex (eq:Rcc_est, blocos fora da diagonal) e figura rn_blocos
+\begin{frame}
+  \frametitle{Colored Noise Covariance}
+  \textoefig{
+    \item \textbf{Clusters:} each DU keeps only the noise of its own antennas, $\mathbf n_c^i$ \refcurta{2}.
+    \item \colorbox{diagfill}{\textbf{Diagonal blocks:}} each DU estimates its own block with its $N$ samples \refcurta{3}:\\[4pt]
+      $\hat{\mathbf R}_{cc} = \frac{1}{N}\sum_{i=1}^{N} \mathbf n_c^i (\mathbf n_c^i)^H$
+    \item \colorbox{orange!40}{\textbf{Off-diagonal blocks:}} covariance between antennas of two DUs.
+      \setlength{\leftmarginii}{1.8em}\begin{itemize}\footnotesize\setlength{\itemsep}{2pt}
+        \item[$\rightarrow$] \textbf{Not estimated:} it would need $M \times N$ samples exchanged between DUs, more than the link between them carries \refcurta{2}.
+      \end{itemize}
+  }{\figdireita[0.85]{rn_blocos}}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/bcd.tex e bcd-calculo.tex
+\begin{frame}
+  \frametitle{Operation in Each DU}
+  \diagrama[0.5]{du_operacao}
+  \vspace{6pt}
+  {\footnotesize\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{4pt}
+    \item \textbf{$\mathbf G_c$:} built only from the data of DU $c$ ($E_s$: symbol energy), so each DU inverts it once per PRB and reuses the inverse \refcurta{2}.
+    \item \textbf{$\mathbf A$:} how the transmitted symbols reach the equalizer output.
+    \item \textbf{$\mathbf b$:} noise left at the equalizer output, including the noise of the other DUs, which replaces the off-diagonal blocks of $\mathbf R_n$ \refcurta{2}.
+  \end{itemize}}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/fpga.tex (subsec:fpga, subsec:alveo-u50, subsec:hls, subsubsec:ponto-fixo); Kastner pp. 11-14, 41, 88-90, 113-115; UG1399 pp. 13-14, 787-788, 855-856;
+%        ap_fixed<W,I,[Q,O,N]>: UG1399 v2026.1, p. 85 do PDF (Fixed-Point Identifier Summary); DS965 Tabela 1
+\begin{frame}
+  \frametitle{High-Level Synthesis}
+  \textoefig{
+    \item \textbf{HLS:} creates the circuit (RTL) from C or C++ \refcurta{11}.
+    \item \textbf{Pragmas:} guide parallelism, registers and memory: \texttt{pipeline}, \texttt{unroll}, \texttt{array\_partition}, \texttt{dataflow} \refcurta{11,~12}.
+    \item \textbf{\texttt{ap\_fixed<W,I,Q,O>}:} fixed-point type with $W$ bits, $I$ of them integer; the quantization (Q) and overflow (O) modes are set in the type \refcurta{12}.
+    \item \textbf{Resources:} LUTs and FFs (logic), DSPs (multiply and add), BRAMs (memory) \refcurta{11}.
+    \item \textbf{Alveo U50:} XCU50 FPGA, with 872K LUTs, 1,743K FFs, 5,952 DSPs, 1,344 BRAMs \refcurta{13}.
+  }{\figdireita[0.8]{hls_fluxo}}
+\end{frame}
+
+% FONTE: tese, FUNDAMENTACAO/fpga.tex (subsubsec:arranjo-sistolico, fig:sistolico-linear); Kastner pp. 126, 153, 179-180
+\begin{frame}
+  \frametitle{Systolic Array}
+  \textoefig{
+    \item \textbf{Systolic array:} a set of identical processing elements (PEs), in which each PE exchanges data only with its neighbors \refcurta{11}.
+  }{\figdireita[0.8]{arranjo_sistolico}\fonte{Source: adapted from [11]}}
+\end{frame}
+
+
+% FONTE: tese, TRABALHOS_RELACIONADOS/lacuna.tex (Tabela 3.3)
+\begin{frame}
+  \frametitle{Related Work}
+  \centering\small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{lccc}
+    \toprule
+    Main topic of the work & Colored noise & Decentralized & FPGA/ASIC \\
+    \midrule
+    Decentralized algorithms (10 works) & 2 of 10 & 10 of 10 & 0 of 10 \\
+    Inversion methods (3 works) & 0 of 3 & 1 of 3 & 1 of 3 (FPGA) \\
+    Hardware implementations (5 works) & 0 of 5 & 2 of 5 & 5 of 5 \\
+    \midrule
+    \color{InfRed}This work & \color{InfRed}yes & \color{InfRed}yes, daisy chain & \color{InfRed}yes, FPGA \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.6em}
+  {\footnotesize\raggedright\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{4pt}
+    % FONTE: tese, INTRODUCAO.tex:24-26; zhao2025jsac paper.md:37 ("for the first time consider the more practical colored noise case")
+    \item \textbf{BCD-MMSE:} introduced in 2021 as the first decentralized LMMSE equalizer under colored noise~\refcurta{3} and extended in 2025~\refcurta{2}.
+    \item \textbf{Gap:} BCD-MMSE was only evaluated by simulation \refcurta{2, 3}; no hardware work models colored noise.
+    \item \textbf{Deadline:} none of the hardware works derives a deadline for the inversion or the detection from user mobility.
+  \end{itemize}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Methodology}
+
+\begin{frame}[plain,noframenumbering]
+  \sectionpage
+\end{frame}
+
+% FONTE: tese, METODOLOGIA.tex (abertura), configuracoes.tex, requisitos-tempo.tex, simulacao.tex, formato.tex, arquiteturas-hardware.tex
+\begin{frame}
+  \frametitle{Methodology Overview}
+  {\small\begin{itemize}\setlength{\itemsep}{8pt}
+    \item \textbf{Cases:} each link configuration (BS setup and UE profile) is simulated in each test condition, with parameters adapted from \refcurta{2}; TDLA30-5 and TDLA30-10 have the same $N$ and carrier frequency, so 5 test conditions are simulated.
+    \item \textbf{Cycle limit:} each test condition sets the maximum interval between two inversions of $\mathbf G_c$.
+    \item \textbf{Simulation:} the uplink is simulated with $\mathbf G_c^{-1}$ in fixed point and in 64-bit floating point, and the SER of the two is compared.
+    \item \textbf{Format selection:} the fixed-point format is chosen by the SNR increase it causes, for each BS setup, test condition and threshold.
+    \item \textbf{Hardware:} the inversion module is written in C++ for Vitis HLS, with one architecture per test condition, and evaluated in Vivado for resources, power and energy.
+  \end{itemize}}
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/configuracoes.tex (hard e soft constraints, Tabela 4.2)
+\begin{frame}
+  \frametitle{Link Configurations}
+  \centering\adjustbox{width=0.8\linewidth}{\input{figuras/slides/link_configurations}}
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/requisitos-tempo.tex (Tabela 4.4)
+% FONTE: tese, METODOLOGIA/condicoes-teste.tex (Tabela 4.3) e requisitos-tempo.tex (Tabela 4.4)
+\begin{frame}
+  \frametitle{Test Conditions and Inversion Cycle Limit}
+  \textoefig{
+    \item \textbf{Throughput:} one inversion of $\mathbf G_c$ per PRB, $N_{\text{PRB}} = 275$ PRBs every $T_c$:
+      \[ T_{\text{inv}} \leq \frac{T_c}{N_{\text{PRB}}} \]
+    \item \textbf{$T_{\text{inv}}$:} interval between the start of two inversions.
+    \item \textbf{Clock:} 100 MHz.
+  }{%
+      {\scriptsize
+      \renewcommand{\arraystretch}{1.25}
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{lcccc}
+        \toprule
+        Test condition & \shortstack{UE speed\\(km/h)} & $N$ & $T_c$ (ms) & \shortstack{Limit\\(cycles)} \\
+        \midrule
+        \multicolumn{5}{l}{\textbf{Low mobility}} \\
+        TDLA30-5    & 1.5   & 192 & 25.000 & 9090 \\
+        TDLA30-10   & 3.1   & 192 & 12.500 & 4545 \\
+        TDLA30-75   & 2.9   & 192 & 1.667  & 606 \\
+        \multicolumn{5}{l}{\textbf{High mobility}} \\
+        TDLA30-300  & 11.6  & 168 & 0.417  & 151 \\
+        TDLC300-100 & 30.8  & 132 & 1.250  & 454 \\
+        TDLB100-400 & 123.3 & 24  & 0.313  & 113 \\
+        \bottomrule
+      \end{tabular}}
+      \fonte{Source: the author, from [2, 4, 8, 10]}
+  }
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/formato.tex (limiares de 0,1 e 3 dB)
+\begin{frame}
+  \frametitle{SNR Increase}
+  % FONTE: tese, FUNDAMENTACAO/ioth-snr.tex (eq:snr; goldsmith Sec. 6.1.1) e deteccao.tex (zhao2025jsac)
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{SNR:} energy per symbol over thermal noise power \refcurta{14}.
+    \item \textbf{SER:} probability of detecting a symbol different from the transmitted one \refcurta{2}.
+  \end{itemize}}
+  \vspace{4pt}
+  \diagrama[0.66]{aumento_snr}
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/formato.tex (seleção de candidatos, validação e escolha)
+\begin{frame}
+  \frametitle{Fixed-Point Format Selection Overview}
+  \diagrama{selecao_formato}
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/formato.tex (parte inteira e fracionária); FUNDAMENTACAO/ioth-snr.tex
+%        (IoTh maior, elementos fora da diagonal maiores; zhao2025jsac) e condicionamento.tex
+%        (número de condição, tse-viswanath Sec. 7.1.1; erro cresce com ele, osinsky2023 p. 1603);
+%        FUNDAMENTACAO/fpga.tex:30 (overflow e arredondamento, kastner-hls; 7 x 5 = 35 modos, ug1399)
+\begin{frame}
+  \frametitle{Word Format and $\mathbf{G}_c$}
+  {\footnotesize\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{0pt}
+    \item \textbf{Overflow:} the value does not fit in the integer part; \textbf{quantization:} the value does not fit in the fractional part and is rounded \refcurta{11}.
+    \item \textbf{Modes:} \texttt{ap\_fixed} has 7 quantization and 5 overflow modes, 35 combinations \refcurta{12}.
+    \item \textbf{Largest $|$part$|$:} largest real or imaginary part among the elements of $\mathbf G_c$.
+    \item \textbf{Condition number:} how much $\mathbf G_c$ stretches a vector in its strongest direction compared with its weakest \refcurta{4}.
+  \end{itemize}}
+  \vspace{4pt}
+  {\centering\adjustbox{max height=0.5\textheight, max width=\linewidth}{\input{figuras/slides/formato_palavra}}\par}
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/formato.tex (80 casos, 5 link configurations, Tabela 4.6)
+% FONTE: tese, FUNDAMENTACAO/condicionamento.tex (valores singulares e número de condição, tse-viswanath
+%        Sec. 7.1.1 pp. 291-292; erro da inversão com poucos bits cresce com ele, osinsky2023 p. 1603);
+%        METODOLOGIA/formato.tex (parte inteira pela maior |parte|)
+\begin{frame}
+  \frametitle{Candidate Selection: Link Configurations}
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{Cases:} 16 of the 24 link configurations reach $\mathrm{SER} = 10^{-2}$ between $-10$ and $10$ dB; the 5 with extreme values of $\mathbf G_c$ give the 25 selected cases.
+  \end{itemize}}
+  {\centering\adjustbox{height=0.4\textheight}{\input{figuras/slides/candidatos_casos}}\par}
+  \fonte{Source: the author}
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/simulacao.tex (figuras simulacao_a e simulacao_b)
+\begin{frame}
+  \frametitle{Simulation Workflow}
+  \vfill{\centering\adjustbox{width=0.8\linewidth}{\input{figuras/slides/simulador}}\par}\vfill
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/setup-hardware.tex (LDL: ingemarsson2016ldl; subsec:hw-modulo: entrada G_c, saída inversa, Cholesky,
+%        16x16 e 32x32, seis passos em sequência, divisões no 1o e 5o, raiz no 3o; Tabela tipos-intermediarios)
+\begin{frame}
+  \frametitle{Inversion Module}
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{Function:} inverts $\mathbf G_c$ with the Cholesky decomposition, in six steps.
+    \item \textbf{From LU to Cholesky:} $\mathbf G_c = \mathbf L\mathbf D\mathbf L^H$, so the diagonal of $\mathbf U$ is $\mathbf D$, and $\mathbf F = \mathbf L\mathbf D^{1/2}$ is the Cholesky factor \refcurta{16}.
+  \end{itemize}}
+  \vspace{6pt}
+  \fig[0.68]{modulo_inversao}
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/setup-hardware.tex (subsec:hw-ferramentas: Vitis HLS 2026.1, Vivado 2023.2, XCU50, 100 MHz,
+%        filtro 5,952 DSPs e 90% LUTs; subsec:hw-potencia: netlist simulada, SAIF, estática = total - dinâmica, energia = dinâmica x tempo; SAIF: ug907 pp. 6 e 21);
+%        arquiteturas-hardware.tex (sem otimização em 16x16 e 32x32; otimizadas só em 16x16, 32x32 acima dos limites no HLS)
+\begin{frame}
+  \frametitle{Implemented Versions}
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{6pt}
+    \item \textbf{Without optimizations:} $16 \times 16$ and $32 \times 32$; inverts the 275 matrices one by one and exceeds the cycle limit of every test condition.
+    \item \textbf{Optimized:} one architecture per test condition, only in $16 \times 16$ (BS setups 1 and 3).
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item \textbf{$32 \times 32$:} exceeded the cycle limits already in the Vitis HLS synthesis.
+      \item \textbf{To Vivado:} only versions whose HLS estimate fits in the XCU50.
+    \end{itemize}
+    \item \textbf{Power:} the netlist simulation records how many times each signal changes value in a SAIF (Switching Activity Interchange Format) file, and Vivado reports the power from it \refcurta{17}; static power is the total minus the dynamic power.
+    \item \textbf{Energy per inversion:} dynamic power $\times$ average time per inversion.
+  \end{itemize}}
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/arquiteturas-hardware.tex (subsubsec:hw-pipeline-lacos; kastner-hls)
+\begin{frame}
+  \frametitle{Loop Pipelining: TDLA30-5 (9090 Cycles)}
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{Idea:} a new loop iteration starts every cycle \refcurta{11}.
+    \item \textbf{Pragma:} \texttt{pipeline II=1} in the inner loops of every step except \texttt{D\_extraction}.
+  \end{itemize}}
+  \vspace{2pt}
+  \fig[0.56]{hw_pipeline_lacos}
+  \fonte{Source: the author; example: inner loop of \texttt{LU\_decomposition}}
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/arquiteturas-hardware.tex (subsubsec:hw-dataflow; kastner-hls)
+\begin{frame}
+  \frametitle{Dataflow Between Steps: TDLA30-10 (4545 Cycles)}
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{Idea:} the steps work at the same time, each on a different matrix \refcurta{11}.
+    \item \textbf{Pragmas:} \texttt{inline off} in each of the four steps and \texttt{dataflow} in the top function.
+  \end{itemize}}
+  \vspace{6pt}
+  \fig[0.62]{hw_c2}
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/arquiteturas-hardware.tex (subsubsec:hw-lotes; ug1399, kastner-hls; Tabela hw-arquiteturas)
+\begin{frame}
+  \frametitle{Batches: TDLA30-75, TDLC300-100 (606, 454 Cycles)}
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{Idea:} parallel instances process several matrices in the same cycle \refcurta{12}.
+    \item \textbf{Pragma:} \texttt{array\_partition cyclic} on the batch memories, one bank per instance \refcurta{11}.
+  \end{itemize}}
+  \vspace{6pt}
+  \fig[0.62]{hw_copias_grupos}
+\end{frame}
+
+% FONTE: tese, METODOLOGIA/arquiteturas-hardware.tex (subsubsec:hw-sistolico; kastner-hls)
+\begin{frame}
+  \frametitle{Systolic: TDLA30-300, TDLB100-400 (151, 113 Cycles)}
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{Idea:} a chain of $M_c = 16$ PEs computes one sum per cycle.
+    \item \textbf{Pragmas:} \texttt{array\_partition complete} and \texttt{dependence} in \texttt{LU\_decomposition}; \texttt{dependence} in \texttt{forward\_substitution} \refcurta{11}.
+  \end{itemize}}
+  \vspace{6pt}
+  \fig[0.6]{hw_c4}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Results}
+
+\begin{frame}[plain,noframenumbering]
+  \sectionpage
+\end{frame}
+
+% FONTE: tese, RESULTADOS/formatos.tex:50-78 (Tabela 5.1, copiada da tese); CONCLUSAO/conclusao.tex (2o parágrafo)
+\begin{frame}
+  \frametitle{Selected Fixed-Point Formats}
+  {\centering\adjustbox{width=\linewidth}{\input{figuras/slides/tabela_formatos}}\par}
+  \par\vspace{2pt}{\scriptsize Modes: \texttt{AP\_RND\_ZERO}/\texttt{AP\_WRAP}; $^{*}$\texttt{AP\_TRN}/\texttt{AP\_SAT}.\hfill{\color{InfGray}Source: the author}\par}
+  \vspace{6pt}
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{4pt}
+    \item \textbf{Each cell:} smallest validated format within the threshold for all UE profiles; all went through placement and routing in Vivado.
+    \item \textbf{More bits:} BS setup 2, the 0.1 dB threshold and the IoTh of 20 dB; with only A to D (10 dB), 2 to 6 fewer bits.
+  \end{itemize}}
+\end{frame}
+
+% FONTE: tese, RESULTADOS/formatos.tex:92 (figura descentralizacao_grupo1 da tese), :97 e :124 (fechamento); :140 (perfis de mobilidade);
+%        CONCLUSAO/conclusao.tex (2o parágrafo: 2 casos, 2 bits)
+\begin{frame}
+  \frametitle{SNR Increase: Decentralization and Format}
+  {\footnotesize\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{0pt}
+    \item \textbf{16-QAM:} the gap comes from decentralization; the format adds almost nothing.
+    \item \textbf{QPSK:} with the 3 dB formats, the format weighs as much as decentralization, or more.
+  \end{itemize}}
+  \vspace{2pt}
+  \fig[0.6]{descentralizacao_grupo1_slide}
+  \fonte{Source: the author; BS setup 1, each bar in the test condition with the largest increase}
+\end{frame}
+
+% FONTE: tese, RESULTADOS/formatos.tex:128 (figura perfis_mobilidade_formatos) e :140 (pontos próximos,
+%        N muda com a velocidade, 2 casos com 2 bits); figura via figuras/scripts/figuras_tese_slide.py
+\begin{frame}
+  \frametitle{Mobility Profiles}
+  {\footnotesize\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{0pt}
+    \item \textbf{Profiles:} the low- and high-mobility points are close for most formats.
+    \item \textbf{Reason:} the UE speed changes only the number of noise samples $N$.
+    \item \textbf{Format:} changes in only two cases, by 2 bits.
+  \end{itemize}}
+  \vspace{2pt}
+  \fig[0.6]{perfis_mobilidade_slide}
+  \fonte{Source: the author; each format with the mode combination of its BS setup}
+\end{frame}
+
+% FONTE: tese, RESULTADOS/formatos.tex:156-160 (curvas de SER); :97 (explicação provável: SNR baixa,
+%        elementos de G_c maiores que a parte inteira); figura curvas_ser_grupos_range_C300, via figuras/scripts/curvas_ser_slide.py
+\begin{frame}
+  \frametitle{SER Curves}
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{QPSK:} in fixed point, the SER stays at 0.75, as in a random choice among 4 points, and then drops sharply.
+    \item \textbf{16-QAM:} operates at a higher SNR and joins the floating-point curve.
+    \item \textbf{Likely cause:} at low SNR, the larger elements of $\mathbf G_c$ can overflow the integer part.
+  \end{itemize}}
+  \vspace{2pt}
+  \fig[0.48]{curvas_ser_slide}
+  \fonte{Source: the author, test condition TDLC300-100}
+\end{frame}
+
+% FONTE: tese, RESULTADOS/hardware.tex:31 (vazão), :43 (<30,14> na TDLB100-400 não cabe);
+%        figuras da tese: hardware.tex:38 (vazao_arquiteturas) e :22 (recursos_faixa_arquitetura)
+\begin{frame}
+  \frametitle{Throughput}
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{Throughput:} every architecture is above the rate required by its test condition, at 100 MHz.
+  \end{itemize}}
+  \vspace{2pt}
+  \fig[0.62]{vazao_arquiteturas_slide}
+  \fonte{Source: the author}
+\end{frame}
+
+\begin{frame}
+  \frametitle{XCU50 Resource Usage}
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{Resources:} grow with the parallelism; systolic arrays use up to 72\% of the DSPs.
+    \item \textbf{Exception:} $\langle 30,14\rangle$ in TDLB100-400 exceeds the DSPs of the XCU50.
+  \end{itemize}}
+  \vspace{2pt}
+  \fig[0.6]{recursos_faixa_arquitetura_slide}
+  \fonte{Source: the author}
+\end{frame}
+
+% FONTE: tese, RESULTADOS/hardware.tex:106 (potência acompanha o paralelismo), :123 (energia);
+%        potencia_recursos_lado_data.csv via figuras/scripts/graficos_slides.py
+\begin{frame}
+  \frametitle{Power and Energy}
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{Power:} grows with the parallelism; systolic arrays approach or exceed the static power.
+    \item \textbf{Energy:} higher in TDLA30-5 and TDLA30-10, the architectures with less parallelism.
+  \end{itemize}}
+  \vspace{2pt}
+  \fig[0.56]{potencia_energia}
+  \fonte{Source: the author}
+\end{frame}
+
+% FONTE: tese, RESULTADOS/compromisso.tex:68-74; CONCLUSAO/conclusao.tex (3o parágrafo);
+%        quadrantes_cond_g1_data.csv via figuras/scripts/graficos_slides.py
+\begin{frame}
+  \frametitle{SNR Increase and Energy}
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{Trade-off:} the test condition, which sets the architecture, changes the energy more than the format.
+    \item \textbf{Best trade-off:} the format with the lowest energy within each threshold.
+  \end{itemize}}
+  \vspace{2pt}
+  \fig[0.55]{quadrantes_energia}
+  \fonte{Source: the author; BS setup 1}
+\end{frame}
+
+% FONTE: tese, RESULTADOS/compromisso.tex:68-74; quadrantes_cond_g1_data.csv via figuras/scripts/graficos_slides.py
+\begin{frame}
+  \frametitle{SNR Increase and Power}
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{Power:} each test condition appears at a distinct level.
+    \item \textbf{Format per condition:} since each condition has its own architecture, the format is also selected per condition.
+  \end{itemize}}
+  \vspace{2pt}
+  \fig[0.55]{quadrantes_potencia}
+  \fonte{Source: the author; BS setup 1}
+\end{frame}
+
+% FONTE: tese, RESULTADOS/latencia-vazao.tex (Tabela 5.4; ITU-R 1 ms, itu-m2083); dados em figuras/scripts/graficos_slides.py
+\begin{frame}
+  \frametitle{Delay}
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{Scope:} the architectures were sized only for throughput.
+    \item \textbf{Collection:} in TDLA30-5, TDLA30-10 and TDLC300-100, collecting the noise samples alone exceeds 1 ms \refcurta{18}.
+    \item \textbf{Below 1 ms:} only the two conditions with systolic arrays.
+  \end{itemize}}
+  \vspace{2pt}
+  \fig[0.48]{atraso}
+  \fonte{Source: the author}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion}
+
+\begin{frame}[plain,noframenumbering]
+  \sectionpage
+\end{frame}
+
+% FONTE: tese, CONCLUSAO/conclusao.tex (parágrafos 1 a 6; arquitetura única: último parágrafo);
+%        limite de ciclos pela velocidade: METODOLOGIA (Tabela de condições de teste)
+\begin{frame}
+  \frametitle{Conclusions}
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{6pt}
+    \item The format depends on the BS setup and the threshold.
+    \item With 16-QAM, the gap to LMMSE comes from decentralization.
+    \item Mobility changes the format little, but it changes the architecture.
+    \item The test condition changes power and energy more than the format.
+    \item The TDLB100-400 architecture alone meets the throughput of all test conditions, except at 0.1 dB in BS setup 3, with less energy than TDLA30-5 and TDLA30-10.
+    \item Only the systolic arrays stay below 1 ms \refcurta{18}.
+  \end{itemize}}
+\end{frame}
+
+% FONTE: tese, CONCLUSAO/future-work.tex (só os itens cujo assunto aparece nos slides: atraso, BS setup 2 em
+%        32 x 32, modulações mais densas, raiz e divisões do Cholesky, arranjo sistólico triangular)
+\begin{frame}
+  \frametitle{Future Work}
+  {\small\setlength{\leftmargini}{1.1em}\begin{itemize}\setlength{\itemsep}{4pt}
+    \item Include a delay deadline in the hardware sizing.
+    \item Optimize the $32 \times 32$ architectures of BS setup 2 and evaluate their power and trade-off.
+    \item Evaluate denser modulations, such as 256-QAM, which operate at a higher SNR, where the elements of $\mathbf G_c$ are smaller.
+    \item Use inversion algorithms without the square root and the divisions of Cholesky.
+    \item Use a triangular systolic array for Cholesky instead of the linear chain of PEs.
+  \end{itemize}}
+\end{frame}
+
+% FONTE: TG2_-__ECP_UFRGS/biblio.bib; figuras/refs_imagens.txt (Telit, Hari Asti et al., Zhang et al.)
+\begin{frame}
+  \frametitle{Key References}
+  \fontsize{7.2}{8.6}\selectfont
+  \renewcommand{\arraystretch}{1.0}
+  \begin{tabular}{@{}l@{\hspace{8pt}}p{0.94\linewidth}@{}}
+    {[2]} & X. Zhao, M. Li, B. Wang, E. Song, T.-H. Chang and Q. Shi. Efficient LMMSE equalization for massive MIMO systems under decentralized baseband processing architecture. \emph{IEEE Journal on Selected Areas in Communications}, 43(3):736--751, 2025. \\
+    {[3]} & X. Zhao, X. Guan, M. Li and Q. Shi. Decentralized linear MMSE equalizer under colored noise for massive MIMO systems. In \emph{IEEE Global Communications Conference (GLOBECOM)}, 2021. \\
+    {[4]} & D. Tse and P. Viswanath. \emph{Fundamentals of Wireless Communication}. Cambridge University Press, 2005. \\
+    {[7]} & S. Tomasin, R. Hasler, A. M. Tulino and M. S\'anchez-Fern\'andez. Estimation of interference correlation in mmWave cellular systems. \emph{IEEE Transactions on Wireless Communications}, 23(3):1771--1782, 2024. \\
+    {[8]} & 3GPP. NR; Physical channels and modulation. Technical Specification TS 38.211, version 18.6.0, 2025. \\
+    {[9]} & E. Bj\"ornson, J. Hoydis and L. Sanguinetti. Massive MIMO networks: spectral, energy, and hardware efficiency. \emph{Foundations and Trends in Signal Processing}, 11(3--4):154--655, 2017. \\
+    {[10]} & 3GPP. NR; Base Station (BS) radio transmission and reception. Technical Specification TS 38.104, version 16.4.0, 2020. \\
+    {[11]} & R. Kastner, J. Matai and S. Neuendorffer. \emph{Parallel Programming for FPGAs}. arXiv:1805.03648, 2018. \\
+    {[18]} & ITU-R. IMT Vision -- Framework and overall objectives of the future development of IMT for 2020 and beyond. Recommendation ITU-R M.2083-0, 2015. \\
+  \end{tabular}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Other References}
+  \fontsize{7.2}{8.6}\selectfont
+  \renewcommand{\arraystretch}{1.0}
+  \begin{tabular}{@{}l@{\hspace{8pt}}p{0.94\linewidth}@{}}
+    {[1]} & Telit. Blog post. https://www.telit.com/blog/beamforming-massive-mimo-5g-technology/ \\
+    {[5]} & S. M. Hari Asti, W. Peng and F. Adachi. Impact of antenna placement on frequency domain adaptive antenna array in hybrid FRF cellular system. \emph{International Journal of Antennas and Propagation}, 2012:538161, 2012. \\
+    {[6]} & X. Zhang, S. Wu, S. Yu, J. Liu and L. Hanzo. Achievable rate analysis of the generalized spatial modulation uplink in multi-cell multi-user systems in the face of pilot contamination. \emph{IEEE Transactions on Vehicular Technology}, 68(9):8435--8448, 2019. \\
+    {[12]} & AMD. \emph{Vitis High-Level Synthesis User Guide} (UG1399), version 2026.1, 2026. \\
+    {[13]} & AMD. \emph{Alveo U50 Data Center Accelerator Card Data Sheet} (DS965), version 1.8, 2023. \\
+    {[14]} & A. Goldsmith. \emph{Wireless Communications}. Cambridge University Press, 2005. \\
+    {[15]} & A. Osinsky, R. Bychkov, M. Trefilov, V. Lyashev and A. Ivanov. Regularization for Cholesky decomposition in massive MIMO detection. \emph{IEEE Wireless Communications Letters}, 12(9):1603--1607, 2023. \\
+    {[16]} & C. Ingemarsson and O. Gustafsson. Hardware architecture for positive definite matrix inversion based on LDL decomposition and back-substitution. In \emph{50th Asilomar Conference on Signals, Systems and Computers}, pp. 859--863, 2016. \\
+    {[17]} & Xilinx. \emph{Vivado Design Suite User Guide: Power Analysis and Optimization} (UG907), version 2022.2, 2022. \\
+  \end{tabular}
+\end{frame}
+
+\section*{}
+\begin{frame}
+  \frametitle{Thank You!}
+  \InfContacts
+\end{frame}
+
+\end{document}
